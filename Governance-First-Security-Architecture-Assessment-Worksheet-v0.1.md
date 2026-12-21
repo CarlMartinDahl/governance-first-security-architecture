@@ -81,6 +81,20 @@ Map each step using the customer's **actual job titles** alongside canonical GFS
 | **5. Stop & Circuit Breakers** | Fail-closed canonical stop states wired to reversible pre-authorized circuit breakers (machine-time containment) + escalation path? | Tier 1 (Circuit Breaker) + Tier 2 (SOC/IR) | | |
 | **6. Privacy-Safe Audit & Rollback** | Privacy-minimised, retention-bounded tamper-evident audit trail (metadata/hashes in WORM, PII separated/erasable per GDPR Art. 5(1)(e)/17) + verified rollback? | Tier 1 (Log pipeline) + Tier 2 (Recovery test) | | |
 
+### 4.1 10-Minute High-Stakes Red-Flag Check (`v0.1.6` Benchmarks)
+
+Run these 7 plain yes/no checks on the workflow before closing Section 4. Any `NO` or `UNVERIFIED` becomes a priority item in Section 5:
+
+| # | High-Stakes Red-Flag Check | Verified (`YES` / `NO` / `N/A`) | Required Evidence / Immediate Remediation |
+|---|---|---|---|
+| **1** | **Control Plane & Out-of-Band Kill Switch:** Are policy/gate/MCP updates signed with two-person approval, and can the AI workload be disconnected *out-of-band* if the software control plane is compromised? (`Trust-Boundaries` B-18) | | |
+| **2** | **M-of-N Break-Glass:** Does Tier 0 emergency access require dual custody (split-key), and is it technically blocked from silently disabling AI gates or audit sinks? (`PAM` Sec. 9) | | |
+| **3** | **Multi-Tenant & RAG Query-Time ACL Isolation:** Are vector indices, semantic caches, and agent memory isolated per tenant/department with live **pre-retrieval ACL enforcement** (never prompt-only filtering)? (`Data-Classification` Sec. 8.1) | | |
+| **4** | **Shadow AI & Non-Bypassable Egress:** Are direct-IP origin bypasses, unapproved DNS tunneling (`HR-03`), and unregistered public AI endpoints blocked/monitored alongside a sanctioned internal AI path? (`Data-Egress` Sec. 6 & 6.1) | | |
+| **5** | **≤ 60 s Token & Active-Session Revocation:** When a human or agent identity is revoked, are cached tokens invalidated and open WebSocket/gRPC/MCP streams severed within **60 seconds**? (`Identity-And-Credential-Governance`) | | |
+| **6** | **Ground-Truth Classification & Untrusted Compaction:** Are asset sensitivity and minimum risk derived deterministically *outside* the agent (never agent self-declared `LOW`), with compaction summaries/memory treated as `Untrusted Zone` and monitoring hooks outside coding-agent write scope? (`MVGK` K-003/K-006; `System-Prompt` Sec. 6) | | |
+| **7** | **Irreversible Domains ("Point of No Return"):** Are financial transfers, GDPR Art. 22 / legally binding decisions, clinical/life-safety, OT/ICS, permanent backup/log/KMS destruction, and production IAM/gate changes strictly excluded from Tier A autonomous execution? (`Agentic-Operational-Boundary` Sec. 4.1) | | |
+
 ---
 
 ## 5. Stop-State Gaps, Do-Not-Automate Register & Next Safe Actions

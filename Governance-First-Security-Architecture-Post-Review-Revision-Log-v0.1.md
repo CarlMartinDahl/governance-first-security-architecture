@@ -258,6 +258,32 @@ Each feedback item should identify prototype impact:
 
 ## Recorded Feedback
 
+### Feedback Item GFSA-REV-025
+
+```text
+feedback_id: GFSA-REV-025
+reviewer_id: OWNER-ACTION-2026-12-21 (Martin Dahl + AI-assisted practical adoption & cards-on-the-table pass)
+reviewer_type: Owner-authorized operationalization of likely stakeholder scepticism into practical workshop tools and immediate diagnostic questions (documentation-only update — not Phase 3)
+date_received: 2026-12-21
+source_document: Owner review of how CISO, Legal/DPO, AI engineering, and executive readers interpret GFSA v0.1.6 and how to put all cards on the table immediately for teams that need practical help now
+feedback_summary: Converted the four most likely real-world objections and the seven v0.1.6 high-stakes benchmarks into directly usable, low-friction assessment artifacts without adding new documents or expanding model scope: (1) Added Section 4.1 (10-Minute High-Stakes Red-Flag Check) to Assessment-Worksheet-v0.1.md mapping all 7 v0.1.6 benchmarks (Control Plane & out-of-band kill switch, M-of-N Break-Glass, Multi-Tenant/RAG query-time ACLs, Shadow AI & non-bypassable egress, <=60s revocation, ground-truth classification & untrusted compaction, Irreversible Domains Point of No Return) into a plain YES/NO/evidence checklist; (2) Added Cards On The Table (4 Common Objections & Plain Answers for CISO, Legal/DPO, AI Engineer Tier A fast lane, and Executive) plus 5 Diagnostic Questions Any Organization Can Ask Tomorrow Morning to Governance-Decision-Assessment-Workshop-Offer-v0.1.md; (3) Surfaced the Start Small 5-question entry point directly in README.md and synchronized Security-Reviewer-Bundle-v0.1.md and CITATION.cff to v0.1.7.
+source_reference: OWNER-CARDS-ON-THE-TABLE-2026-12-21
+affected_document: Governance-First-Security-Architecture-Assessment-Worksheet-v0.1.md; Governance-First-Security-Architecture-Governance-Decision-Assessment-Workshop-Offer-v0.1.md; README.md; Security-Reviewer-Bundle-v0.1.md; CITATION.cff; Governance-First-Security-Architecture-Post-Review-Revision-Log-v0.1.md
+affected_section: Assessment Worksheet Sec. 4.1 (10-Minute High-Stakes Red-Flag Check); Workshop Offer Cards On The Table & 5 Diagnostic Questions; README Start Small & Current Status; Security-Reviewer-Bundle v0.1.7; CITATION.cff 0.1.7
+feedback_category: DOCUMENTATION_CLARITY; SCOPE; TECHNICAL_FEASIBILITY
+severity: LOW
+action_type: CLARIFY_TEXT
+decision: ACCEPT
+assigned_owner: Project owner
+required_reviewer: ROLE_GOVERNANCE_REVIEWER; ROLE_SECURITY_REVIEWER
+status: RESOLVED
+resolution_summary: Operationalized the 7 high-stakes benchmarks into a 10-minute workshop red-flag check and surfaced the 4 plain objection answers and 5 diagnostic questions across Workshop Offer, Assessment Worksheet, and README.md; synchronized metadata to v0.1.7 and verified green via CI.
+linked_change: Branch feat/cards-on-the-table-workshop-v0.1.7; v0.1.7 GitHub Release
+do_not_claim_impact: Adding practical workshop red-flag checks and diagnostic questions does NOT constitute legal advice, compliance certification, security validation, product-market fit, or Phase 3 authorization.
+prototype_impact: PROTOTYPE_DOC_UPDATE_ONLY
+notes: Zero changes to simulator code; preserves 46/46 PASS (18 standard + 28 adversarial, 0 bypasses), stdlib-only, and NO_NETWORK boundaries.
+```
+
 ### Feedback Item GFSA-REV-024
 
 ```text
@@ -960,6 +986,7 @@ notes: Blocks prototype implementation discussion until updated.
 
 | Feedback ID | Category | Severity | Affected Document | Decision | Status | Prototype Impact |
 | --- | --- | --- | --- | --- | --- | --- |
+| GFSA-REV-025 | DOCUMENTATION_CLARITY; SCOPE; TECHNICAL_FEASIBILITY | LOW | Assessment-Worksheet (Sec. 4.1 10-min High-Stakes Red-Flag Check); Workshop-Offer (Cards On The Table 4 Objections + 5 Diagnostic Questions); README (Start Small); Security-Reviewer-Bundle; CITATION.cff (v0.1.7); Post-Review-Revision-Log | ACCEPT | RESOLVED | PROTOTYPE_DOC_UPDATE_ONLY |
 | GFSA-REV-024 | SECURITY_RISK; MISSING_CONTROL; STOP_STATE; TEST_COVERAGE; TECHNICAL_FEASIBILITY | HIGH | governance-simulator (Round 2 severity dominance & ground-truth derivation + RT-22..RT-28); ci-verify.yml; Trust-Boundaries (Boundary 18); PAM (Sec. 9 M-of-N Break-Glass); Data-Classification (Sec. 5 & 8.1 Multi-Tenant/RAG); Data-Egress (Sec. 6.1 Shadow AI); Identity-And-Credential-Governance (<=60s Revocation); MVGK (K-003/K-006); Agentic-Operational-Boundary (Sec. 4.1 Point of No Return); README; Security-Reviewer-Bundle; CITATION.cff (v0.1.6); Post-Review-Revision-Log | ACCEPT | RESOLVED | PROTOTYPE_TEST_CHANGE |
 | GFSA-REV-023 | SECURITY_RISK; MISSING_CONTROL; STOP_STATE; TEST_COVERAGE; TECHNICAL_FEASIBILITY | CRITICAL | governance-simulator (positive-allowlist fail-closed rewrite + RT-01..RT-21 adversarial suite); ci-verify.yml; Data-Egress; Monitoring-And-Detection; Pre-Authorized-Circuit-Breaker; System-Prompt-Governance-Layer; Agentic-Operational-Boundary; README; Security-Reviewer-Bundle; CITATION.cff; Post-Review-Revision-Log | ACCEPT | RESOLVED | PROTOTYPE_TEST_CHANGE |
 | GFSA-REV-022 | DOCUMENTATION_CLARITY; TEST_COVERAGE; SCOPE | MEDIUM | README (4 plain rules + 5 deterministic gates); synthetic_test_cases.yaml (STC-016..018); run_simulator.py; Security-Reviewer-Bundle; CITATION.cff (v0.1.4); Post-Review-Revision-Log | ACCEPT | RESOLVED | PROTOTYPE_TEST_CHANGE |
@@ -1025,13 +1052,13 @@ Commercial validation authorized:        WORKSHOP/ASSESSMENT DISCOVERY ONLY
 Public GitHub repository:                ACTIVE_AND_VERIFIED
 Public release blockers open:            NO
 Private vulnerability reporting:         ENABLED_AND_PUBLIC_PATH_VERIFIED
-Public review outreach:                  ACTIVE — GFSA-REV-009 IN_REVISION; GFSA-REV-012 through GFSA-REV-024 resolved; independent external legal/DPO and CISO reviews pending
-Internal pre-reviews:                    COMPLETED — GFSA-REV-010 (PDG-028, CLOSED via -011), GFSA-REV-018 (Legal/GDPR/EU AI Act & CISO pre-review, RESOLVED), GFSA-REV-023 (Internal Red-Team R1, RESOLVED), and GFSA-REV-024 (7 High-Stakes Benchmarks & Red-Team R2, RESOLVED for v0.1.6; self-assessment caveat applies)
+Public review outreach:                  ACTIVE — GFSA-REV-009 IN_REVISION; GFSA-REV-012 through GFSA-REV-025 resolved; independent external legal/DPO and CISO reviews pending
+Internal pre-reviews:                    COMPLETED — GFSA-REV-010 (PDG-028, CLOSED via -011), GFSA-REV-018 (Legal/GDPR/EU AI Act & CISO pre-review, RESOLVED), GFSA-REV-023 (Internal Red-Team R1, RESOLVED), and GFSA-REV-024 (7 High-Stakes Benchmarks & Red-Team R2, RESOLVED; self-assessment caveat applies)
 SWOT gap remediation:                    COMPLETED — GFSA-REV-011 (2026-09-26); all seven gaps resolved
 External PDG-028 review:                 COMPLETED — GFSA-REV-012 (EXT-TECH-003, 2026-09-27); four conditions resolved
 Corpus sweep and reconciliation:         COMPLETED — GFSA-REV-015 (PR #13/#14) and GFSA-REV-016 (PR #16; issues #3, #4, #5, #8, #9, #10)
 Automated repository verification:       ENABLED — .github/workflows/ci-verify.yml (stdlib-only simulator, NO_NETWORK guard, 28/28 adversarial Red-Team R1+R2 regression suite, canonical vocabulary, and entry-point link checks; GFSA-REV-017, GFSA-REV-023, GFSA-REV-024)
-Baseline release:                        v0.1.6 (citable baseline synchronized with CITATION.cff; GFSA-REV-024)
+Baseline release:                        v0.1.7 (citable baseline synchronized with CITATION.cff; GFSA-REV-025)
 Open blocking items:                     NONE for repository consistency — Gap O empirical validation (GFSA-REV-009) and independent external legal/DPO & CISO validation remain open
 Gap O status:                            ANALYTICALLY_ADDRESSED_IN_SIMULATOR — synthetic coverage via STC-010/STC-011 (Phase 2); empirical validation of CA-06 not performed; narrowed, not closed; must be acknowledged in all future detection and implementation work
 ```

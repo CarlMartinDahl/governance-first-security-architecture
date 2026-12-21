@@ -87,6 +87,29 @@ what may leave the organization,
 and what audit record is needed afterward?
 ```
 
+## Cards On The Table — 4 Common Objections & Plain Answers
+
+Rather than hiding from scepticism, this assessment puts the four toughest real-world objections directly on the table up front:
+
+| Stakeholder | Likely Objection | Plain Operational Answer |
+|---|---|---|
+| **CISO / Security Architect** | *"82 documents look heavy — how does this avoid becoming bureaucracy and bottlenecks?"* | You never deploy 82 documents. The workshop scopes **1 concrete AI workflow in 2–3 hours** into a **1-page decision & guardrail sheet** (`Assessment-Worksheet-v0.1.md`). The remaining reference library stays on the shelf for lookup only. |
+| **Legal / DPO / Compliance** | *"What if a team mistakes this framework for legal advice or bypasses our own SOPs?"* | GFSA never replaces counsel-approved DSAR, DPIA/FRIA, or *Schrems II* TIA procedures — it **wires deterministic stops into the technical path** (`STOP_LAWFUL_BASIS_MISSING`, `STOP_DPIA_OR_FRIA_REQUIRED`, `STOP_PROHIBITED_AI_USE`, `STOP_UNAPPROVED_CROSS_BORDER_TRANSFER`) so systems automatically halt and call Legal/DPO *before* violation instead of after an incident. |
+| **AI Engineer / Builder** | *"This looks like a brake that will slow down innovation."* | **Good brakes are what let you drive fast safely.** Under GFSA's **Tier A fast lane**, 80–90% of reversible, low-risk work runs autonomously in milliseconds within a rolling budget — precisely *because* deterministic gates guarantee hard stops on the 10% touching secrets, external egress, `OVERRIDE`, or irreversible harm (*Point of No Return*). |
+| **Executive / Board** | *"Why start now, and what does it cost?"* | A single 2–3 hour single-workflow assessment costs a fraction of one prevented RAG cross-tenant leak, Shadow AI exposure, or unlogged EU AI Act / GDPR / NIS2 incident — and gives leadership concrete answers they can verify immediately. |
+
+## 5 Diagnostic Questions Any Organization Can Ask Tomorrow Morning
+
+Before booking any workshop or buying any tool, leadership and security teams can test their real readiness with five plain questions:
+
+1. **60-Second Kill Test:** *If an employee's or AI agent's credential is compromised at 12:00:00, are all cached tokens invalidated and all open WebSocket/gRPC/MCP streams guaranteed dead by 12:01:00?*
+2. **RAG & Tenant Isolation Test:** *Can our internal AI assistant or RAG search technically leak Customer A's or HR's documents into another user's prompt through a shared vector index or cache?*
+3. **Break-Glass Backdoor Test:** *Can a single superadmin — or a pressured executive — disable our AI safety gates or audit logs without a second independent custodian signing off?*
+4. **Shadow AI Visibility Test:** *Do we actually know which unregistered public AI tools or local agent frameworks staff are pasting sensitive data into today — and have we given them a safe, fast internal alternative?*
+5. **Point-of-No-Return Test:** *Which irreversible actions (payments, permanent deletions, production IAM changes, legally binding decisions affecting individuals) do our AI agents technically have permission to execute right now?*
+
+If any of these five questions cannot be answered **"yes, with proof"**, a single 2–3 hour workflow assessment is the lowest-friction place to start.
+
 ## Workshop Formats
 
 ### Option A - Short Assessment
