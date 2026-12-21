@@ -258,6 +258,32 @@ Each feedback item should identify prototype impact:
 
 ## Recorded Feedback
 
+### Feedback Item GFSA-REV-022
+
+```text
+feedback_id: GFSA-REV-022
+reviewer_id: OWNER-CLARITY-2026-12-21 (Martin Dahl + AI-assisted message-clarity & functional proof pass)
+reviewer_type: Owner-authorized README sharpening ("functionality before nice words") and bounded Phase 2 synthetic test-case expansion (STC-016..018)
+date_received: 2026-12-21
+source_document: Owner review of project core message clarity and operational functionality against December 2026 real-world agentic failure patterns
+feedback_summary: Owner emphasized ensuring GFSA's core message is plain, functional, and free of empty buzzwords ("functionality before nice words") before wider outreach, and demonstrating concrete deterministic pre-action blocking in the existing offline synthetic simulator: (1) Replaced the 29-bullet What The Model Covers wall in README.md with four plain-language core rules, a compact 5-gate deterministic pre-action table (Identity & Mode, Pinned Tool & Metadata, Egress & Key Proxy, Risk & Two-Person Authority, Fail-Closed Kill Switch & Audit), and a concise 3-layer repository organization guide. (2) Added three bounded synthetic regression cases (STC-016..STC-018) to governance-simulator/synthetic_test_cases.yaml proving that the existing stdlib-only deterministic simulator engine (with zero changes to decision rules) blocks lone-operator egress relays outside mandate (STOP_EGRESS_UNAUTHORIZED / BLOCK), credential-proxy secret-egress domain drift without authority or audit log (STOP_SECRET_EXPORT / BLOCK), and unpinned MCP / tool-metadata mutation inside an authorized session (STOP_CAPABILITY_CHANGE / NEEDS_CAPABILITY_REVIEW). (3) Updated run_simulator.py acceptance check to evaluate all loaded cases dynamically (18/18 PASS, 0 FAIL).
+source_reference: OWNER-FUNCTIONALITY-PASS-2026-12-21
+affected_document: README.md; governance-simulator/synthetic_test_cases.yaml; governance-simulator/run_simulator.py; Security-Reviewer-Bundle-v0.1.md; CITATION.cff; Governance-First-Security-Architecture-Post-Review-Revision-Log-v0.1.md
+affected_section: Core Message; The 5 Deterministic Gates; 3-Layer Repository Organization; STC-016..018 synthetic regression cases; run_simulator.py acceptance criteria; CITATION.cff v0.1.4
+feedback_category: DOCUMENTATION_CLARITY; TEST_COVERAGE; SCOPE
+severity: MEDIUM
+action_type: CLARIFY_TEXT; ADD_TEST_CASE
+decision: ACCEPT
+assigned_owner: Project owner
+required_reviewer: ROLE_TECHNICAL_REVIEWER; ROLE_SECURITY_REVIEWER; ROLE_GOVERNANCE_REVIEWER
+status: RESOLVED
+resolution_summary: README.md sharpened to front-load the 4 plain rules and 5 deterministic gates; STC-016..018 added and verified green (18 PASS / 0 FAIL, NO_NETWORK GATE PASS) on both simulator entry points and CI prior to tagging v0.1.4.
+linked_change: Branch chore/core-message-and-dec2026-sim-cases-v0.1.4; v0.1.4 GitHub Release
+do_not_claim_impact: Synthetic simulator test cases STC-016..018 prove deterministic rule behavior on offline synthetic inputs only. They do NOT constitute live security enforcement, production readiness, compliance certification, external validation, or Phase 3 authorization.
+prototype_impact: PROTOTYPE_TEST_CHANGE
+notes: Zero changes to governance_simulator.py decision logic; stdlib-only and NO_NETWORK boundaries remain strictly intact.
+```
+
 ### Feedback Item GFSA-REV-021
 
 ```text

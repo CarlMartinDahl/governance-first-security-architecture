@@ -26,16 +26,39 @@ The repository is intentionally documentation-first. It is open for critical rev
 
 The canonical project source is `https://github.com/CarlMartinDahl/governance-first-security-architecture`. Independent forks and derivatives are welcome. They should remain distinguishable from official project revisions and must follow the applicable attribution and license terms for material they use.
 
+## Core Message — Functionality Before Nice Words
+
+Most security and AI-governance documents fail the same test: they sound impressive while leaving real boundaries undefended. GFSA is built around **four plain rules**:
+
+1. **A boundary is a boundary.** Neither an uninvited actor nor an uninvited action gets through merely because it sits inside the network or holds a static key. Positive identity and explicit mandate are required *before* action.
+2. **A single person's "yes" is not enough to open a boundary.** Neither an AI's recommendation, a lone operator's override, nor pressure for speed may bypass a security, egress, or integrity gate.
+3. **Stopping is a feature, not a failure.** When authority, evidence, or scope is unclear, the gate halts *before* violation rather than logging the damage afterward.
+4. **Functionality and human protection before nice words.** This project makes no claims it cannot prove — its value lives only in the uninvited actions actually blocked and the named humans actually held accountable.
+
+## How It Works In Practice — The 5 Deterministic Gates
+
+You do not need to memorize ~95 reference documents to understand or use GFSA. In operational practice, the entire core model reduces to **one deterministic policy gate built in plain code *outside* the AI** (an AI Gateway / Policy Engine — never an LLM policing itself). Every agentic or AI-assisted action must pass **five millisecond checks before execution**:
+
+| Gate | Question Checked (Deterministically) | On Failure |
+|---|---|---|
+| **1. Identity & Mode** | Does the actor hold a verified identity and valid mandate for this exact runtime mode? | `STOP_AUTHORITY_MISSING` / `STOP_UNKNOWN` (`BLOCK` / `REVIEW_REQUIRED`) |
+| **2. Pinned Tool & Metadata** | Is the tool / MCP server pinned to its approved digest/commit SHA with unchanged tool metadata? | `STOP_CAPABILITY_CHANGE` (`NEEDS_CAPABILITY_REVIEW`) |
+| **3. Egress & Key Proxy** | Is the target domain explicitly allowlisted, and does any proxy secret injection match `(kit digest + exact target domain + key scope)`? | `STOP_EGRESS_UNAUTHORIZED` / `STOP_SECRET_EXPORT` (`BLOCK`) |
+| **4. Risk & Two-Person Authority** | Is the action low-risk and reversible (Tier A)? If it widens capability, opens egress, or carries high risk, has a *separate* named approver signed off? | `NEEDS_AUTHORITY` / `NEEDS_CAPABILITY_REVIEW` |
+| **5. Fail-Closed Kill Switch & Audit** | Is the control plane healthy, are circuit breakers clear, and is a privacy-minimised audit record written? | **Fail closed** (`BLOCK` / `LOCKDOWN` / `INCIDENT_RESPONSE`) |
+
+You can run these deterministic rules offline right now across **18 synthetic test cases** (`STC-001`–`STC-018`, including late-2026 failure patterns for lone-operator egress relays, credential-proxy domain drift, and unpinned MCP metadata mutation) via `python3 governance-simulator/run_simulator.py` (Python 3.10+ stdlib only, zero network).
+
 ## Current Status
 
 | Area | Status |
 | --- | --- |
 | Repository | Documentation-first (with bounded Phase 1/2 synthetic simulator & CI verification) |
-| Documentation package | Frozen for external review |
-| External feedback | Received and logged |
-| Targeted external review | PDG-028 boundary review completed (GFSA-REV-012); broader external review (legal/DPO, CISO) remains open |
+| Documentation package | Frozen for external review (`v0.1.4`) |
+| External feedback | Received and logged (`GFSA-REV-001`–`GFSA-REV-022`) |
+| Targeted external review | PDG-028 boundary review completed (`GFSA-REV-012`); broader external review (legal/DPO, CISO) remains open |
 | Commercial validation | Workshop and assessment discovery only |
-| Prototype implementation | Phase 1 and Phase 2 synthetic simulator executed and accepted; Phase 3 not authorized |
+| Prototype implementation | Phase 1 and Phase 2 synthetic simulator executed and accepted (18/18 synthetic cases); Phase 3 not authorized |
 | Production use | Not authorized |
 
 ## Model At A Glance
@@ -67,37 +90,13 @@ Authority + evidence + mode + risk + egress + accountability
 before governed action.
 ```
 
-## What The Model Covers
+## How The Repository Is Organized (3 Layers)
 
-- decision authority and role separation,
-- evidence quality, source authority, staleness, and counter-evidence,
-- ingress and egress as separate control boundaries,
-- data classification, handling requirements, and breach impact mapping,
-- explicit allow, review, block, quarantine, lockdown, and incident outcomes,
-- AI recommendation versus human review, approval, and accountability,
-- agentic system action authority tiers and operational mandate requirements,
-- agentic operational boundaries, tool use governance, and prompt injection response,
-- AI model provenance, integrity verification, and behavioural drift monitoring,
-- capability-change gates,
-- network segmentation including a dedicated AI and agentic segment,
-- data egress classification, approved egress channels, and exfiltration detection,
-- identity and credential lifecycle, scope minimisation, and compromise response,
-- privileged access management, just-in-time access, and break-glass governance,
-- insider threat structural controls and separation of duties,
-- lateral movement containment and default-deny east-west posture,
-- log integrity, tamper-evidence, and forensic preservation,
-- social engineering, BEC, deepfake governance, and out-of-band confirmation,
-- secrets sprawl prevention, rotation schedules, and CI/CD pipeline governance,
-- cryptographic standards, prohibited algorithms, and post-quantum transition alignment,
-- third-party and supply chain governance including agentic AI supply chain threats,
-- vulnerability disclosure, patch governance, and zero-day protocol,
-- ransomware recovery, backup architecture, and sanctions screening,
-- business continuity, disaster recovery, and return-to-normal criteria,
-- audit and decision traceability,
-- recovery and rollback expectations,
-- GDPR and EU AI Act alignment goals,
-- synthetic-only test and prototype boundaries,
-- restrained legal, regulatory, security, and commercial language.
+Rather than asking teams to replace existing security programs, the package separates cleanly into three layers (detailed in [Framework Delta And Scope Map](Governance-First-Security-Architecture-Framework-Delta-And-Scope-Map-v0.1.md)):
+
+- **Layer 1 — Core AI Decision-Governance Overlay (~15 documents — Start Here):** Pre-action decision kernel, typed fail-closed stop states, agentic authority tiers, machine-time circuit breakers, capability-change gates, human/AI accountability, and the runnable 2-hour [Assessment Worksheet](Governance-First-Security-Architecture-Assessment-Worksheet-v0.1.md).
+- **Layer 2 — European Regulatory Value Floor:** Grounded hooks aligned to **GDPR**, **EU AI Act** (`Regulation (EU) 2024/1689` as amended by `Regulation (EU) 2026/1744` & `EN 18286:2026`), **NIS2** (incl. Swedish *Cybersäkerhetslagen (2025:1506)*), **DORA**, and **Cyber Resilience Act (CRA)** — used as a design checklist, never as a compliance claim.
+- **Layer 3 — Optional Enterprise Baseline Templates & Exploratory Research:** Standard InfoSec policy templates (retain your own audited ISO 27001 / NIST CSF policies where present) plus clearly labeled non-operational exploratory hypotheses. See [DOCUMENT-INDEX.md](DOCUMENT-INDEX.md) for the complete index.
 
 ## Practical Use Boundary
 
