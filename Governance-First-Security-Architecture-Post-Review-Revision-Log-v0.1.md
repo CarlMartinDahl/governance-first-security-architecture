@@ -258,6 +258,32 @@ Each feedback item should identify prototype impact:
 
 ## Recorded Feedback
 
+### Feedback Item GFSA-REV-021
+
+```text
+feedback_id: GFSA-REV-021
+reviewer_id: OWNER-FLOOR-2026-12-21 (Martin Dahl + AI-assisted EU regulatory quintet & repo-hygiene pass)
+reviewer_type: Owner-authorized completion of Layer 1 (EU regulatory floor: DORA, CRA Art. 14, Swedish Cybersäkerhetslagen) and repository template-header hygiene (not legal advice or external validation)
+date_received: 2026-12-21
+source_document: Primary-source verification of DORA (Regulation (EU) 2022/2554, in force 17 Jan 2025), CRA Art. 14 reporting (binding since 11 Sep 2026 via ENISA SRP), Swedish Cybersäkerhetslagen (2025:1506, NCSC/FRA), and repository Status-header consistency audit
+feedback_summary: Final Layer 1 baseline audit identified three enacted EU/national anchors missing from the foundational regulatory floor plus minor repository hygiene leftovers: (1) DORA (Regulation (EU) 2022/2554 — lex specialis over NIS2 for EU financial entities, incl. Arts. 28–44 ICT third-party risk for AI providers and Art. 19 incident reporting); (2) CRA Art. 14 active vulnerability & severe-incident reporting via ENISA SRP (binding since 11 Sep 2026 for digital-product manufacturers; open-source stewards Art. 24(3) from 11 Dec 2027); (3) Swedish NIS2 transposition (Cybersäkerhetslagen (2025:1506), in force 15 Jan 2026, incident reporting 1 Jul 2026 under NCSC at FRA, final regulations 1 Oct 2026); (4) ten remaining operational policy templates still showing Status: Active instead of Draft / Review-Stage Template, and Security-Reviewer-Bundle-v0.1.md outreach templates referencing v0.1.1.
+source_reference: Regulation (EU) 2022/2554 (DORA); EC CRA Reporting (11 Sep 2026); NCSC Sweden Cybersäkerhetslagen (2025:1506)
+affected_document: Framework-Delta-And-Scope-Map-v0.1.md; GDPR-EU-AI-Act-Alignment-v0.1.md; Third-Party-Governance-v0.1.md; Ransomware-Recovery-Policy-v0.1.md; Vulnerability-Disclosure-And-Patch-Governance-v0.1.md; Security-Reviewer-Bundle-v0.1.md; CITATION.cff; Post-Review-Revision-Log-v0.1.md; ten policy templates updated from Active to Draft / Review-Stage Template
+affected_section: EU regulatory quintet row (NIS2/DORA/CRA); CRA Art. 14 & Swedish Cybersäkerhetslagen notes; DORA Arts. 28-44 third-party register fields; DORA Art. 19 & CRA Art. 14 reporting clocks; template Status headers; Security-Reviewer-Bundle version tag; CITATION.cff v0.1.3
+feedback_category: LEGAL_COMPLIANCE_RISK; DOCUMENTATION_CLARITY; SCOPE
+severity: MEDIUM
+action_type: CLARIFY_TEXT
+decision: ACCEPT
+assigned_owner: Project owner
+required_reviewer: ROLE_LEGAL_COMPLIANCE_REVIEWER; ROLE_SECURITY_REVIEWER; ROLE_GOVERNANCE_REVIEWER
+status: RESOLVED
+resolution_summary: Completed the EU regulatory quintet floor (GDPR, EU AI Act 2026/1744, NIS2/Cybersäkerhetslagen, DORA, CRA Art. 14) across Framework Delta, GDPR/AI Act Alignment, Third-Party Governance, Ransomware Recovery, and Patch Governance; aligned all remaining Status headers to Draft / Review-Stage Template; updated Security-Reviewer-Bundle and CITATION.cff to v0.1.3. Layer 1 (EU regulatory floor) is now complete and closed against further regulatory expansion while focusing on core GFSA methodology and external review.
+linked_change: Branch chore/eu-quintet-dora-cra-hygiene-v0.1.3; v0.1.3 GitHub Release
+do_not_claim_impact: Completing the EU regulatory floor hooks does NOT constitute legal advice, GDPR/AI Act/NIS2/DORA/CRA compliance, external validation, security certification, or Phase 3 authorization.
+prototype_impact: PROTOTYPE_DOC_UPDATE_ONLY
+notes: Marks the deliberate completion point of Layer 1 regulatory baseline hygiene.
+```
+
 ### Feedback Item GFSA-REV-020
 
 ```text

@@ -1,7 +1,7 @@
 # Governance-First Security Architecture
 ## Business Continuity And Disaster Recovery Governance
 **Version:** 0.1 — Initial Release
-**Status:** Active
+**Status:** Draft / Review-Stage Template
 **Classification:** Governance Policy
 
 ---

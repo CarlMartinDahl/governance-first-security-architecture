@@ -1,7 +1,7 @@
 # Governance-First Security Architecture
 ## Network Segmentation Architecture
 **Version:** 0.1 — Initial Release
-**Status:** Active
+**Status:** Draft / Review-Stage Template
 **Classification:** Governance Policy
 **Document Owner:** Martin Dahl
 **Verification Owner:** Martin Dahl (interim — pending external reviewer assignment)
