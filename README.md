@@ -51,13 +51,23 @@ Beyond the 5 per-action gates, GFSA defines **7 high-stakes architectural benchm
 
 You can run the deterministic, **positive-allowlist fail-closed** rules offline right now across **46 synthetic test cases** — **18 canonical workflow & Dec-2026 pattern cases (`STC-001`–`STC-018`)** plus **28 adversarial Red-Team regression cases (`RT-01`–`RT-28`, covering Round 1 fail-open bypasses and Round 2 signal-masking/ground-truth attacks, 0 `ALLOW` bypasses)** — via `python3 governance-simulator/run_simulator.py` (Python 3.10+ stdlib only, zero network).
 
+## Start Small — 5 Questions You Can Ask Tomorrow Morning
+
+You do not need to deploy 82 documents to use GFSA today. Start with **one sensitive AI workflow**, a **2–3 hour run** of the [Assessment Worksheet](Governance-First-Security-Architecture-Assessment-Worksheet-v0.1.md) (including the 10-minute High-Stakes Red-Flag Check), and five plain diagnostic questions (detailed alongside plain answers to CISO, Legal/DPO, Engineer, and Executive objections in the [Workshop Offer](Governance-First-Security-Architecture-Governance-Decision-Assessment-Workshop-Offer-v0.1.md)):
+
+1. If an employee or agent credential is compromised at 12:00:00, are all tokens and open streams guaranteed dead by 12:01:00?
+2. Can our RAG search or shared cache technically leak Customer A's or HR's documents into another user's prompt?
+3. Can a single superadmin or pressured executive silently disable our AI gates or audit logs without dual custody?
+4. Do we know which unregistered AI tools or local agent frameworks staff paste sensitive data into today — and do they have a safe internal path?
+5. Which irreversible actions (payments, deletions, IAM changes, binding decisions affecting people) can our AI agents technically execute right now?
+
 ## Current Status
 
 | Area | Status |
 | --- | --- |
 | Repository | Documentation-first (with bounded Phase 1/2 synthetic simulator & CI verification) |
-| Documentation package | Frozen for external review (`v0.1.6`) |
-| External feedback | Received and logged (`GFSA-REV-001`–`GFSA-REV-024`) |
+| Documentation package | Frozen for external review (`v0.1.7`) |
+| External feedback | Received and logged (`GFSA-REV-001`–`GFSA-REV-025`) |
 | Targeted external review | PDG-028 boundary review completed (`GFSA-REV-012`); broader external review (legal/DPO, CISO) remains open |
 | Commercial validation | Workshop and assessment discovery only |
 | Prototype implementation | Phase 1 and Phase 2 synthetic simulator executed and hardened fail-closed (18/18 standard + 28/28 adversarial Red-Team cases, 0 bypasses); Phase 3 not authorized |

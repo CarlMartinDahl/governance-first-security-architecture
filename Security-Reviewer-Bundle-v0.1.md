@@ -21,7 +21,7 @@ The purpose of this bundle is to ask for critical security-oriented feedback on 
 ```text
 Hi,
 
-I would value a critical security/CISO perspective on an independent AI decision-governance overlay I have been structuring: Governance-First Security Architecture (v0.1.6).
+I would value a critical security/CISO perspective on an independent AI decision-governance overlay I have been structuring: Governance-First Security Architecture (v0.1.7).
 
 It is a documentation-first review framework (plus a small offline stdlib-only synthetic simulator), not a built product and not a security or compliance claim.
 
@@ -40,7 +40,7 @@ If you have 15 minutes, I can share just 3 short documents: the Executive Overvi
 ```text
 Hej,
 
-Jag skulle värdesätta ett kritiskt säkerhets-/CISO-perspektiv på en beslutsstyrningsmodell för AI-flöden som jag strukturerar upp: Governance-First Security Architecture (v0.1.6).
+Jag skulle värdesätta ett kritiskt säkerhets-/CISO-perspektiv på en beslutsstyrningsmodell för AI-flöden som jag strukturerar upp: Governance-First Security Architecture (v0.1.7).
 
 Det är ett dokumentationsdrivet granskningsramverk (plus en liten offline-simulator i Python stdlib), inte en färdig produkt och inte någon säkerhets- eller compliance-claim.
 
