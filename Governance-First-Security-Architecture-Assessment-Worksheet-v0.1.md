@@ -52,6 +52,8 @@ Complete before mapping workflow actions (escalate any `YES` or `UNCLEAR` to `RO
 | **GDPR Chapter V Cross-Border Transfer:** Do prompts, tool calls, sub-processors, or support access cross outside the EEA? | | If `YES` without adequacy or SCC + *Schrems II* TIA → `STOP_UNAPPROVED_CROSS_BORDER_TRANSFER` |
 | **GDPR Art. 22 Automated Decisions:** Can the workflow or an automated block produce legal or similarly significant effects on a natural person? | | If `YES` → Enforce non-rubber-stamped human review (*SCHUFA* / AI Act Art. 14(4)(b)) + human contestability path (Art. 22(3)) |
 
+> **Art. 27 FRIA Evidence Cross-Check (Draft Alignment — Obligatory from 2 Dec 2027 for In-Scope Deployers):** For public bodies, private entities providing public services, and credit-scoring or life/health insurance pricing deployers (excl. Annex III(2) critical infrastructure), Sections 1–5 of this worksheet capture the core evidence inputs required under **Art. 27(1)** and the **16 Nov 2026 AI Office Draft FRIA Template** *(draft only — verify against the final adopted questionnaire before notifying the national market surveillance authority under Art. 27(3))*: **(a–b)** intended purpose, process, duration & frequency (Sections 1 & 3); **(c)** affected & vulnerable groups (Gate 0 + Section 3); **(d)** fundamental-rights risks & residual risk cross-referenced to GDPR DPIA under Art. 27(4) (Gate 0 + Section 5); **(e)** human oversight authority, training, override powers & any deviation from provider Art. 13 instructions (Sections 3 & 4); and **(f)** monitoring, suspension/stop states, complaint handling & redress (Sections 4 & 5).
+
 ---
 
 ## 3. Decision Map & Guardrail Matrix (5–8 Concrete Workflow Steps)

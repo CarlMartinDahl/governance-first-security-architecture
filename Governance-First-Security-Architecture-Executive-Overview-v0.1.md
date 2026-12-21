@@ -140,6 +140,10 @@ AI must not:
 - turn analysis into execution without a gate
 - act on high-risk requests without human accountability
 
+### Internal Governed AI vs. External AI-Enabled Attackers
+
+GFSA focuses primarily on governing **internal AI assistants and agents** (blast-radius limits, evidence/authority checks, egress control, and pre-authorized reversible circuit breakers). Against **external autonomous offensive AI agents** targeting ordinary enterprise weaknesses (unpatched edge services, stolen non-human identities, or SSO infrastructure), GFSA complements — and does not replace — rapid edge patching, phishing-resistant MFA, and baseline IAM/EDR controls.
+
 ## Human Accountability
 
 The model does not remove human responsibility.
