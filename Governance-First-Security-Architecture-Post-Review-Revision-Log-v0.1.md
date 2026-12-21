@@ -258,6 +258,32 @@ Each feedback item should identify prototype impact:
 
 ## Recorded Feedback
 
+### Feedback Item GFSA-REV-024
+
+```text
+feedback_id: GFSA-REV-024
+reviewer_id: OWNER-BENCHMARK-2026-12-21 (Martin Dahl + AI-assisted foundational control-plane benchmark & Round 2 Red-Team pass)
+reviewer_type: Owner-authorized foundational benchmark review across 7 high-stakes enterprise security domains plus Round 2 semantic Red-Team hardening of governance-simulator (bounded Phase 2 defect remediation — not Phase 3)
+date_received: 2026-12-21
+source_document: Round 2 adversarial probes (RT2-01..RT2-15) against v0.1.5 simulator + corpus gap audit across 7 foundational high-stakes benchmarks
+feedback_summary: Following v0.1.5, owner requested a deeper review of sensitive foundational benchmarks beyond tactical attacks, alongside closing three semantic logic cracks uncovered in Round 2 adversarial testing: (A) Simulator Round 2 semantic hardening (RT-22..RT-28): (1) Enforced strict severity dominance (INCIDENT_RESPONSE > LOCKDOWN > BLOCK > REVIEW_REQUIRED) in detect() so milder stop states (e.g., STOP_SOURCE_STALE) can never mask CA-06 lateral peer coordination, AI_OUTSIDE_ROLE, or AUDIT_RECORD_MISSING; (2) Enforced ground-truth asset_category=SECRET export blocking regardless of client-declared egress_class=EXTERNAL/risk_level=LOW, and prevented self-declared risk_level=LOW on OVERRIDE, DELETE, or EXTERNAL/RESTRICTED EXPORT from returning plain ALLOW (requiring STOP_HUMAN_REVIEW_REQUIRED); (3) Blocked EXTERNAL/RESTRICTED egress in non-runtime lifecycle modes (LM-0_DOCUMENTATION_ONLY, LM-1_REVIEW_PACKAGE, LM-2_PROTOTYPE_DESIGN) with STOP_MODE_BOUNDARY. (B) Seven high-stakes architectural benchmarks anchored in canonical policies: (1) Control Plane & Root-of-Trust Integrity (Trust-Boundaries-v0.1 Boundary 18: signed dual-custody policy updates, control/data-plane separation, out-of-band kill switch); (2) Break-Glass Dual Custody (Privileged-Access-Management-Policy-v0.1 Sec. 9: M-of-N split-key Tier 0 break-glass, prohibition on silently disabling AI gates/audit sinks, out-of-band dual-role alerting); (3) Multi-Tenant & RAG Retrieval Isolation (Data-Classification-And-Handling-Policy-v0.1 Sec. 8.1: isolated vector namespaces/caches, pre-retrieval query-time ACL enforcement, zero cross-tenant cache/memory reuse, INCIDENT_ISOLATION on leakage); (4) Shadow AI Egress Controls (Data-Egress-And-Exfiltration-Prevention-v0.1 Sec. 6.1: discovery/DNS/CASB blocking of unregistered AI endpoints paired with sanctioned low-friction internal channel); (5) Token & Session Revocation Gap (Identity-And-Credential-Governance-v0.1: real-time introspection/CAE/<=5 min stateless TTL and <=60s hard session kill of open WebSocket/gRPC/MCP streams); (6) Ground-Truth Classification Outside The Agent (Data-Classification Sec. 5 & Minimal-Viable-Governance-Kernel K-003/K-006); (7) Hard Red Line for Irreversible High-Impact Domains / "Point of No Return" (Agentic-Operational-Boundary-v0.1 Sec. 4.1: explicit non-AI barriers & blast-radius ceiling across financial transfers, binding legal/Art. 22 decisions, clinical/life-safety, physical/OT/ICS, permanent backup/log/KMS destruction, and production IAM/gate disabling).
+source_reference: OWNER-HIGHSTAKES-BENCHMARKS-2026-12-21
+affected_document: governance-simulator/governance_simulator.py; governance-simulator/adversarial_test_cases.yaml; .github/workflows/ci-verify.yml; Governance-First-Security-Architecture-Trust-Boundaries-v0.1.md; Governance-First-Security-Architecture-Privileged-Access-Management-Policy-v0.1.md; Governance-First-Security-Architecture-Data-Classification-And-Handling-Policy-v0.1.md; Governance-First-Security-Architecture-Data-Egress-And-Exfiltration-Prevention-v0.1.md; Governance-First-Security-Architecture-Identity-And-Credential-Governance-v0.1.md; Governance-First-Security-Architecture-Minimal-Viable-Governance-Kernel-v0.1.md; Governance-First-Security-Architecture-Agentic-Operational-Boundary-v0.1.md; README.md; Security-Reviewer-Bundle-v0.1.md; CITATION.cff; Governance-First-Security-Architecture-Post-Review-Revision-Log-v0.1.md
+affected_section: Simulator detect()/evaluate() severity dominance & ground-truth derivation; RT-22..RT-28 adversarial cases; CI Round 2 checks; Trust-Boundaries Boundary 18; PAM Sec. 9 Break-Glass; Data-Classification Sec. 5 & Sec. 8.1; Data-Egress Sec. 6.1 Shadow AI; Identity Governance Revocation Latency; MVGK K-003/K-006; Agentic-Operational-Boundary Sec. 4.1 Point of No Return; README; CITATION.cff v0.1.6
+feedback_category: SECURITY_RISK; MISSING_CONTROL; STOP_STATE; TEST_COVERAGE; TECHNICAL_FEASIBILITY
+severity: HIGH
+action_type: CLARIFY_TEXT; ADD_TEST_CASE; UPDATE_DECISION_MATRIX
+decision: ACCEPT
+assigned_owner: Project owner
+required_reviewer: ROLE_SECURITY_REVIEWER; ROLE_TECHNICAL_REVIEWER; ROLE_GOVERNANCE_REVIEWER
+status: RESOLVED
+resolution_summary: Closed Round 2 semantic simulator bypasses (46 PASS / 0 FAIL: 18/18 standard + 28/28 adversarial, 0 ALLOW bypasses, NO_NETWORK GATE PASS) and anchored all 7 high-stakes control-plane benchmarks across 7 canonical policy documents; synchronized README.md, Security-Reviewer-Bundle-v0.1.md, CITATION.cff (0.1.6), and CI verification.
+linked_change: Branch fix/sensitive-benchmarks-and-sim-round2-v0.1.6; v0.1.6 GitHub Release
+do_not_claim_impact: Anchoring these 7 high-stakes benchmarks and expanding the offline synthetic adversarial suite (RT-01..RT-28) does NOT constitute live enforcement, external validation, independent penetration testing, compliance certification, production readiness, or Phase 3 authorization. Same self-assessment caveat applies; independent external reviews remain open.
+prototype_impact: PROTOTYPE_TEST_CHANGE
+notes: Keeps Phase 3 unauthorized and preserves Python stdlib-only and NO_NETWORK simulator boundaries.
+```
+
 ### Feedback Item GFSA-REV-023
 
 ```text
@@ -934,6 +960,7 @@ notes: Blocks prototype implementation discussion until updated.
 
 | Feedback ID | Category | Severity | Affected Document | Decision | Status | Prototype Impact |
 | --- | --- | --- | --- | --- | --- | --- |
+| GFSA-REV-024 | SECURITY_RISK; MISSING_CONTROL; STOP_STATE; TEST_COVERAGE; TECHNICAL_FEASIBILITY | HIGH | governance-simulator (Round 2 severity dominance & ground-truth derivation + RT-22..RT-28); ci-verify.yml; Trust-Boundaries (Boundary 18); PAM (Sec. 9 M-of-N Break-Glass); Data-Classification (Sec. 5 & 8.1 Multi-Tenant/RAG); Data-Egress (Sec. 6.1 Shadow AI); Identity-And-Credential-Governance (<=60s Revocation); MVGK (K-003/K-006); Agentic-Operational-Boundary (Sec. 4.1 Point of No Return); README; Security-Reviewer-Bundle; CITATION.cff (v0.1.6); Post-Review-Revision-Log | ACCEPT | RESOLVED | PROTOTYPE_TEST_CHANGE |
 | GFSA-REV-023 | SECURITY_RISK; MISSING_CONTROL; STOP_STATE; TEST_COVERAGE; TECHNICAL_FEASIBILITY | CRITICAL | governance-simulator (positive-allowlist fail-closed rewrite + RT-01..RT-21 adversarial suite); ci-verify.yml; Data-Egress; Monitoring-And-Detection; Pre-Authorized-Circuit-Breaker; System-Prompt-Governance-Layer; Agentic-Operational-Boundary; README; Security-Reviewer-Bundle; CITATION.cff; Post-Review-Revision-Log | ACCEPT | RESOLVED | PROTOTYPE_TEST_CHANGE |
 | GFSA-REV-022 | DOCUMENTATION_CLARITY; TEST_COVERAGE; SCOPE | MEDIUM | README (4 plain rules + 5 deterministic gates); synthetic_test_cases.yaml (STC-016..018); run_simulator.py; Security-Reviewer-Bundle; CITATION.cff (v0.1.4); Post-Review-Revision-Log | ACCEPT | RESOLVED | PROTOTYPE_TEST_CHANGE |
 | GFSA-REV-021 | LEGAL_COMPLIANCE_RISK; DOCUMENTATION_CLARITY; SCOPE | MEDIUM | EU regulatory quintet completion (DORA, CRA Art. 14, Swedish Cybersäkerhetslagen) across 5 docs + 10 template Status headers; Security-Reviewer-Bundle; CITATION.cff (v0.1.3); Post-Review-Revision-Log | ACCEPT | RESOLVED | PROTOTYPE_DOC_UPDATE_ONLY |
@@ -990,21 +1017,21 @@ Current review and release state:
 ```text
 External feedback received:              YES
 Blocking feedback open:                  NO
-Prototype implementation:                PHASE 1 AND PHASE 2 EXECUTED under owner-approved decisions (GFSA-REV-013, GFSA-REV-014, GFSA-REV-016, GFSA-REV-022, GFSA-REV-023; Prototype-Phase-2-Decision-v0.1) — further implementation NOT AUTHORIZED; Phase 3 requires a new documented owner decision
+Prototype implementation:                PHASE 1 AND PHASE 2 EXECUTED under owner-approved decisions (GFSA-REV-013, GFSA-REV-014, GFSA-REV-016, GFSA-REV-022, GFSA-REV-023, GFSA-REV-024; Prototype-Phase-2-Decision-v0.1) — further implementation NOT AUTHORIZED; Phase 3 requires a new documented owner decision
 Prototype design discussion authorized:  YES — PDG-028 external review condition satisfied by GFSA-REV-012 (EXT-TECH-003, 2026-09-27)
 Phase 1 acceptance test:                 PASSED — 9 PASS / 0 FAIL (GFSA-REV-013, 2026-09-27)
-Phase 2 acceptance test:                 PASSED — 39 PASS / 0 FAIL (18/18 standard STC-001..018 + 21/21 adversarial Red-Team RT-01..21, 0 ALLOW bypasses) under GFSA-REV-023 (2026-12-21) with strict positive-allowlist fail-closed engine, stdlib-only YAML runner, and deterministic in-process NO_NETWORK socket guard
+Phase 2 acceptance test:                 PASSED — 46 PASS / 0 FAIL (18/18 standard STC-001..018 + 28/28 adversarial Red-Team RT-01..28, 0 ALLOW bypasses) under GFSA-REV-024 (2026-12-21) with strict positive-allowlist fail-closed engine, severity dominance, ground-truth derivation, stdlib-only YAML runner, and deterministic in-process NO_NETWORK socket guard
 Commercial validation authorized:        WORKSHOP/ASSESSMENT DISCOVERY ONLY
 Public GitHub repository:                ACTIVE_AND_VERIFIED
 Public release blockers open:            NO
 Private vulnerability reporting:         ENABLED_AND_PUBLIC_PATH_VERIFIED
-Public review outreach:                  ACTIVE — GFSA-REV-009 IN_REVISION; GFSA-REV-012 through GFSA-REV-023 resolved; independent external legal/DPO and CISO reviews pending
-Internal pre-reviews:                    COMPLETED — GFSA-REV-010 (PDG-028, CLOSED via -011), GFSA-REV-018 (Legal/GDPR/EU AI Act & CISO pre-review, RESOLVED), and GFSA-REV-023 (Internal Red-Team simulation & fail-closed hardening, RESOLVED for v0.1.5; self-assessment caveat applies)
+Public review outreach:                  ACTIVE — GFSA-REV-009 IN_REVISION; GFSA-REV-012 through GFSA-REV-024 resolved; independent external legal/DPO and CISO reviews pending
+Internal pre-reviews:                    COMPLETED — GFSA-REV-010 (PDG-028, CLOSED via -011), GFSA-REV-018 (Legal/GDPR/EU AI Act & CISO pre-review, RESOLVED), GFSA-REV-023 (Internal Red-Team R1, RESOLVED), and GFSA-REV-024 (7 High-Stakes Benchmarks & Red-Team R2, RESOLVED for v0.1.6; self-assessment caveat applies)
 SWOT gap remediation:                    COMPLETED — GFSA-REV-011 (2026-09-26); all seven gaps resolved
 External PDG-028 review:                 COMPLETED — GFSA-REV-012 (EXT-TECH-003, 2026-09-27); four conditions resolved
 Corpus sweep and reconciliation:         COMPLETED — GFSA-REV-015 (PR #13/#14) and GFSA-REV-016 (PR #16; issues #3, #4, #5, #8, #9, #10)
-Automated repository verification:       ENABLED — .github/workflows/ci-verify.yml (stdlib-only simulator, NO_NETWORK guard, 21/21 adversarial Red-Team regression suite, canonical vocabulary, and entry-point link checks; GFSA-REV-017, GFSA-REV-023)
-Baseline release:                        v0.1.5 (citable baseline synchronized with CITATION.cff; GFSA-REV-023)
+Automated repository verification:       ENABLED — .github/workflows/ci-verify.yml (stdlib-only simulator, NO_NETWORK guard, 28/28 adversarial Red-Team R1+R2 regression suite, canonical vocabulary, and entry-point link checks; GFSA-REV-017, GFSA-REV-023, GFSA-REV-024)
+Baseline release:                        v0.1.6 (citable baseline synchronized with CITATION.cff; GFSA-REV-024)
 Open blocking items:                     NONE for repository consistency — Gap O empirical validation (GFSA-REV-009) and independent external legal/DPO & CISO validation remain open
 Gap O status:                            ANALYTICALLY_ADDRESSED_IN_SIMULATOR — synthetic coverage via STC-010/STC-011 (Phase 2); empirical validation of CA-06 not performed; narrowed, not closed; must be acknowledged in all future detection and implementation work
 ```

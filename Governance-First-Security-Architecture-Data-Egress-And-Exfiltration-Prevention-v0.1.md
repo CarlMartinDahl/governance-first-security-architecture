@@ -73,6 +73,14 @@ Agentic systems present a distinct exfiltration risk: a system with legitimate i
 - Agentic system outputs that are delivered externally — reports, summaries, generated content — are assessed for derived classification before delivery
 - Prompt injection attempts that instruct an agent to exfiltrate data to an external endpoint are a Tier D stop condition (`STOP_EGRESS_UNAUTHORIZED` / `INCIDENT_REVIEW_REQUIRED`)
 
+### 6.1 Unregistered And Shadow AI Egress Controls
+
+Deterministic governance gates protect only the workflows routed through them. Unregistered ("Shadow AI") use — staff pasting Confidential/Restricted data into personal or consumer AI web apps, browser extensions, or unmanaged local agent frameworks — bypasses every internal gate:
+
+- **Discovery & Network-Layer Blocking:** Corporate egress proxies, DNS resolvers, and CASB/DLP controls must maintain an explicit inventory of approved AI endpoints and **detect, alert, or block** uploads of Confidential/Restricted data to unregistered public AI APIs, web interfaces, and unapproved MCP/agent endpoints (`STOP_EGRESS_UNAUTHORIZED`).
+- **Endpoint & Browser Guardrails:** Managed endpoints must restrict installation of unapproved local agent frameworks and browser AI extensions that hold broad clipboard, file-system, or credential access.
+- **Sanctioned Low-Friction Path (Operational Realism):** Blocking Shadow AI without providing an approved, usable internal AI gateway guarantees workaround behaviour. Governance owners must pair Shadow AI technical restrictions with a documented, approved internal AI channel sized to actual business workflows.
+
 ---
 
 ## 7. Derived And Synthesised Data

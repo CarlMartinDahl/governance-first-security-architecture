@@ -124,6 +124,8 @@ Risk must consider:
 - AI autonomy level.
 - Egress exposure.
 
+**Ground-truth derivation rule:** Minimum risk level must be derived deterministically by the governance gate from the action class, target asset sensitivity, and egress boundary — never trusted solely from an agent's or untrusted client's self-declared `LOW` label (e.g., `OVERRIDE`, destructive `DELETE`, or external/restricted `EXPORT` can never self-downgrade to unreviewed `ALLOW`).
+
 ### K-004 - Authority Check
 
 The system must verify that the actor has authority for the requested action.
@@ -170,6 +172,8 @@ Minimum egress classes:
 The system must treat egress as a first-class security boundary.
 
 Internal access does not imply export permission.
+
+Egress classification must inherit the authoritative sensitivity of the underlying source asset (ground-truth classification derived outside the agent) so an agent cannot bypass `SECRET` or `REGULATED` egress blocks by relabeling a request as `INTERNAL_ONLY` or `PUBLIC_SAFE`.
 
 ### K-007 - Stop State
 

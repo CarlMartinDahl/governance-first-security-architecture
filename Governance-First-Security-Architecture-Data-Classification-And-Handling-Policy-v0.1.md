@@ -57,6 +57,7 @@ Highest sensitivity. Unauthorised disclosure causes severe harm or triggers heig
 
 - Data created internally must be classified by the creator at the point of creation
 - Data received externally must be classified by the recipient within 24 hours of receipt
+- **Ground-Truth Classification Outside The Agent:** For automated and AI-assisted workflows, asset sensitivity and minimum risk level must be **derived deterministically outside the AI/agent** from authoritative source-system metadata, asset registers, or DLP classifiers — never trusted solely from an agent's or client's self-declared label (e.g., an agent cannot downgrade a `Restricted` or `SECRET` asset to `Internal`/`LOW` by relabeling its request payload)
 - AI-generated outputs inherit the classification of the most sensitive input data used to produce them
 - Aggregated data is classified at the level of the most sensitive component — combining Internal and Restricted data produces Restricted data
 - Classification labels must be applied in document metadata, file naming conventions, or system tags as appropriate to the medium
@@ -101,6 +102,15 @@ AI systems introduce data classification and regulatory complexity because data 
 - Model outputs that could reveal Restricted training data (membership inference, extraction attacks) are themselves treated as Restricted
 - AI-generated content based on Confidential inputs is classified Confidential until reviewed
 - Agentic AI systems that access data must operate under access credentials scoped to the minimum classification tier required for their task
+
+### 8.1 Multi-Tenant And RAG Retrieval Isolation
+
+Shared vector databases, embeddings, semantic caches, conversation stores, and pooled agent runtimes create severe **cross-tenant and cross-department leakage risks** when source-system access controls are lost during indexing:
+
+- **Logical or Physical Tenant Partitioning:** Customer tenants and strictly segregated internal departments (e.g., HR, Legal, M&A, Security) must use **isolated vector namespaces/indices, separate encryption keys (where Restricted), and tenant-scoped semantic caches** — never a flat shared embedding store without cryptographic or strict tenant-boundary enforcement.
+- **Query-Time ACL Enforcement (Pre-Retrieval Authorization):** Source-system permissions (RBAC/ABAC) must be enforced **deterministically before retrieval results enter the model's context window** (pre-retrieval filtering against current live permissions, not stale ingestion-time snapshots). Asking an LLM to "ignore unauthorized chunks" in the prompt is **prohibited** as an access control.
+- **Zero Cross-Tenant Memory & Cache Reuse:** Prompt caches, KV-caches, semantic response caches, and persistent agent memory must be strictly keyed by `(tenant_id, principal_acl_scope)` so one user or tenant can never receive cached outputs or retrieved fragments generated from another tenant's data.
+- **Cross-Tenant Leakage Is A Critical Incident:** Any verified or suspected cross-tenant or cross-ACL retrieval leakage triggers immediate `INCIDENT_ISOLATION` and GDPR Art. 33/34 / NIS2 / DORA breach assessment.
 
 ---
 
