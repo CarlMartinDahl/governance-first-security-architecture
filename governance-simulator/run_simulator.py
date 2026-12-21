@@ -110,9 +110,9 @@ def main() -> None:
         "pass": pass_count,
         "fail": fail_count,
         "phase_2_acceptance_criteria": {
-            "required_pass": 15,
+            "required_pass": len(test_cases),
             "required_fail": 0,
-            "met": pass_count == 15 and fail_count == 0,
+            "met": pass_count == len(test_cases) and fail_count == 0,
         },
         "boundary_reminder": BOUNDARY_REMINDER,
         "results": results,
