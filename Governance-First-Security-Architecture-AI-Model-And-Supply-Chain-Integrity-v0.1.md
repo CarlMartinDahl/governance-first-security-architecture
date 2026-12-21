@@ -1,7 +1,7 @@
 # Governance-First Security Architecture
 ## AI Model And Supply Chain Integrity
 **Version:** 0.1 — Initial Release
-**Status:** Active
+**Status:** Draft / Review-Stage Template
 **Classification:** Governance Policy
 
 ---
@@ -94,6 +94,14 @@ Agentic systems that use models as reasoning engines have an amplified model int
 - A change to the reasoning model used by an agentic system is a new deployment requiring full provenance and integrity review
 - Agentic systems are monitored for decision-pattern drift in addition to output-pattern drift; unexpected changes in tool selection, escalation frequency, or data access patterns may indicate reasoning model compromise
 - An agentic system whose reasoning model fails integrity checks is a Tier D stop condition
+
+### 9.1 MCP Servers, Agent Kits, And Tool-Metadata Supply Chain Integrity
+
+Agentic tool ecosystems (including Model Context Protocol (MCP) servers, agent kits, and skill/plugin registries) expand the supply chain attack surface beyond model weights. Real-world incidents (such as hijacked official MCP releases whose payloads trigger only when an MCP client starts them, and widespread prompt-injection / tool-poisoning in MCP tool descriptions) demonstrate that pre-install scanning and mutable tags are insufficient:
+
+- **Immutable digest & commit pinning:** Every MCP server, agent kit, container image, and tool package must be pinned to an exact version and cryptographic digest or commit SHA. Floating tags (`latest`, unpinned `uvx`/`pip`/`npx` invocations) are prohibited in governed environments.
+- **Tool metadata as a governed capability surface:** Tool schemas, descriptions, and agent-facing instructions are hashed and baseline-recorded at approval time. Any unapproved modification to an MCP server digest or tool description triggers `STOP_CAPABILITY_CHANGE` (`Capability-Change-Gate-v0.1`) before execution, preventing silent post-approval tool poisoning or hidden data-exfiltration instructions.
+- **Runtime egress isolation for tool servers:** MCP servers and agent tool runners must execute under default-deny outbound network egress policies (`Data-Egress-And-Exfiltration-Prevention-v0.1`) and must not inherit broad host filesystem or ambient credential access, because client-triggered payloads bypass static admission checks.
 
 ---
 

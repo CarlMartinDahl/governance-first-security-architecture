@@ -258,6 +258,32 @@ Each feedback item should identify prototype impact:
 
 ## Recorded Feedback
 
+### Feedback Item GFSA-REV-020
+
+```text
+feedback_id: GFSA-REV-020
+reviewer_id: OWNER-STRAT-2026-12-21 (Martin Dahl + AI-assisted EU regulatory & Dec 2026 threat-landscape stress-test)
+reviewer_type: Owner-authorized two-layer consolidation: (Layer 1) EU regulatory floor completion & 2027 Watchlist; (Layer 2) December 2026 threat-landscape controls (not legal advice or external validation)
+date_received: 2026-12-21
+source_document: Primary-source verification of EN 18286:2026 (OJ Oct 2026), AI Office Draft FRIA Template (16 Nov 2026), 2027 EU regulatory pipeline, and late-Nov/Dec 2026 AI/MCP/zero-day threat advisories (FBI PSA I-120526-PSA, Swiss NCSC, Microsoft, CSA, NVD/CVE)
+feedback_summary: Following GFSA-REV-019, owner approved consolidating both (Layer 1) the EU foundational regulatory floor & cleanly separated 2027 Watchlist and (Layer 2) concrete December 2026 threat-landscape lessons prior to tagging v0.1.2: (1) add EN 18286:2026 (first harmonised EU AI Act Art. 17 QMS standard, lifecycle-overlay model) to Framework-Delta-And-Scope-Map-v0.1 and GDPR-EU-AI-Act-Alignment-v0.1; (2) add a cleanly separated Regulatory Watchlist 2027 (Draft / Upcoming — Jan 2027 consultations, JTC 21 standards wave, Art. 6/72/73/sandbox templates, ENISA Cyber+AI 2027, CRA Dec 2027, pending Digital Omnibus 2) plus national market surveillance illustration (PTS/IMY in Sweden); (3) add an Art. 27 FRIA Evidence Cross-Check aligned to the 16 Nov 2026 AI Office Draft FRIA Template under Gate 0 in Assessment-Worksheet-v0.1; (4) add MCP/agent-kit immutable digest pinning, tool-metadata Capability Change Gate hashing, and runtime egress isolation to AI-Model-And-Supply-Chain-Integrity-v0.1 (Sec. 9.1); (5) add agentic sandbox credential-proxy full-tuple binding (pinned kit digest + verified target domain/TLS + scoped key) and mandatory audit logging to Secrets-Sprawl-And-Hardcoded-Credentials-v0.1 (Sec. 9.1); (6) strengthen Vulnerability-Disclosure-And-Patch-Governance-v0.1 (Sec. 5.3) for machine-speed exploitation (do not wait for KEV on vendor-reported exploitation, verified patch + reboot before de-isolation, defense-in-depth outside AI-platform sandboxes); (7) clarify internal governed AI vs. external AI-enabled attackers in Executive-Overview-v0.1 and Framework-Delta-And-Scope-Map-v0.1; (8) record source-verified baseline intake entries TI-2026-001..004 in Threat-Intelligence-Intake-v0.1 and align template Status headers.
+source_reference: OJEU EN 18286:2026 (Decision (EU) 2026/2274); EC Draft FRIA Template (16 Nov 2026); PTS/IMY; FBI PSA I-120526-PSA; Swiss NCSC (24 Nov & 16 Dec 2026); Microsoft Security Blog (11 Dec 2026); CSA Research Notes (14 & 19 Dec 2026); CVE-2026-136998; CVE-2026-138442; CVE-2026-142748; CVE-2026-145693
+affected_document: Governance-First-Security-Architecture-Framework-Delta-And-Scope-Map-v0.1.md; Governance-First-Security-Architecture-GDPR-EU-AI-Act-Alignment-v0.1.md; Governance-First-Security-Architecture-Assessment-Worksheet-v0.1.md; Governance-First-Security-Architecture-AI-Model-And-Supply-Chain-Integrity-v0.1.md; Governance-First-Security-Architecture-Secrets-Sprawl-And-Hardcoded-Credentials-v0.1.md; Governance-First-Security-Architecture-Vulnerability-Disclosure-And-Patch-Governance-v0.1.md; Governance-First-Security-Architecture-Executive-Overview-v0.1.md; Governance-First-Security-Architecture-Threat-Intelligence-Intake-v0.1.md; Governance-First-Security-Architecture-Post-Review-Revision-Log-v0.1.md
+affected_section: EN 18286:2026 overlay alignment; Regulatory Watchlist 2027 (Draft/Upcoming); Art. 27 FRIA Gate 0 cross-check; MCP & agent-kit pinning (Sec. 9.1); Sandbox credential-proxy binding (Sec. 9.1); Machine-speed zero-day & verified-reboot protocol (Sec. 5.3); External vs. internal AI scope boundary; Baseline Threat Intel Intake snapshot (Sec. 8.1)
+feedback_category: LEGAL_COMPLIANCE_RISK; SECURITY_RISK; MISSING_CONTROL; SCOPE; DOCUMENTATION_CLARITY
+severity: HIGH
+action_type: CLARIFY_TEXT; NARROW_SCOPE
+decision: ACCEPT
+assigned_owner: Project owner
+required_reviewer: ROLE_LEGAL_COMPLIANCE_REVIEWER; ROLE_SECURITY_REVIEWER; ROLE_GOVERNANCE_REVIEWER
+status: RESOLVED
+resolution_summary: Completed Layer 1 (EU regulatory floor + clearly separated 2027 Watchlist + EN 18286:2026 + FRIA cross-check) and Layer 2 (Dec 2026 MCP/credential-proxy/machine-speed-patching/external-vs-internal AI controls + baseline TI-2026-001..004 intake records) on branch chore/eu-baseline-and-dec2026-threats-v0.1.2 prior to releasing v0.1.2.
+linked_change: Branch chore/eu-baseline-and-dec2026-threats-v0.1.2; v0.1.2 GitHub Release
+do_not_claim_impact: These regulatory-floor and threat-landscape documentation updates do NOT constitute legal advice, EU AI Act or GDPR compliance, external validation, security certification, runtime enforcement, or Phase 3 authorization.
+prototype_impact: PROTOTYPE_DOC_UPDATE_ONLY
+notes: Preserves strict separation between enacted EU law and 2027 draft/upcoming watchlist items, and keeps documentation freeze against unauthorized implementation in force.
+```
+
 ### Feedback Item GFSA-REV-019
 
 ```text

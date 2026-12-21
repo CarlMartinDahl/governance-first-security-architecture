@@ -1,7 +1,7 @@
 # Governance-First Security Architecture
 ## Threat Intelligence Intake
 **Version:** 0.1 — Initial Release
-**Status:** Active
+**Status:** Draft / Review-Stage Template
 **Classification:** Governance Policy
 **Document Owner:** Martin Dahl
 **Verification Owner:** Martin Dahl
@@ -21,9 +21,9 @@ Without a defined intake process, threat intelligence is ad hoc. A CVE may be pu
 Applies to all external threat intelligence relevant to:
 - The governed AI and agentic system environment
 - Infrastructure components (OS, runtime, API gateway, inference engine, identity systems)
-- AI model and inference supply chain (model providers, fine-tuning pipelines, weight sources)
+- AI model and inference supply chain (model providers, fine-tuning pipelines, weight sources, MCP servers, and agent kits)
 - Cryptographic dependencies and post-quantum transition risks
-- Regulatory and compliance threat signals (new requirements, enforcement actions, guidance updates)
+- Regulatory and compliance threat signals (new requirements, harmonised standards, enforcement actions, guidance updates)
 
 Does not apply to internal anomaly detection, which is governed by Monitoring-And-Detection-Operations.
 
@@ -38,11 +38,11 @@ The following source categories are recognised as authoritative intake channels.
 | CVE / NVD feeds | NIST NVD, MITRE CVE | Continuous | Vulnerability-Disclosure-And-Patch-Governance |
 | STIX/TAXII feeds | MITRE ATT&CK, commercial TI platforms | Continuous / scheduled | Detection-Engine rule updates, Agent-Baseline-Profile |
 | ISAC advisories | AI-ISAC, FS-ISAC, ENISA advisories | Event-driven | Monitoring-And-Detection-Operations, Stop-State-Policy |
-| Vendor security bulletins | Cloud provider advisories, inference engine vendors, model providers | Event-driven | Vulnerability-Disclosure-And-Patch-Governance |
-| National cyber authority advisories | NCSC (SE/UK), CISA, BSI | Event-driven | All relevant controls depending on advisory scope |
+| Vendor security bulletins | Cloud provider advisories, inference engine vendors, model & AI-platform providers | Event-driven | Vulnerability-Disclosure-And-Patch-Governance |
+| National cyber authority advisories | NCSC (SE/CH/UK), FBI/IC3, CISA, BSI | Event-driven | All relevant controls depending on advisory scope |
 | Post-quantum cryptography updates | NIST PQC standardisation, BSI PQC guidance | Periodic | Cryptographic-Policy, Post-Quantum-Readiness |
-| Regulatory threat signals | EU AI Act enforcement guidance, GDPR supervisory authority rulings | Event-driven | GDPR-And-EU-AI-Act-Alignment |
-| AI-specific threat research | Published adversarial ML research, prompt injection campaigns, model theft disclosures | Event-driven | Agent-Baseline-Profile, Detection-Engine, System-Prompt-Governance-Layer |
+| Regulatory & standardisation signals | EUR-Lex, EU AI Office guidelines/consultations, CEN-CENELEC JTC 21 harmonised standards, GDPR supervisory rulings, national market surveillance (e.g., PTS/IMY in Sweden) | Event-driven | GDPR-And-EU-AI-Act-Alignment, Framework-Delta-And-Scope-Map |
+| AI-specific & MCP supply-chain threat research | Published adversarial ML research, prompt injection / tool-poisoning reports, MCP/agent-kit supply-chain disclosures | Event-driven | AI-Model-And-Supply-Chain-Integrity, Secrets-Sprawl, Agent-Baseline-Profile, System-Prompt-Governance-Layer |
 
 ---
 
@@ -175,6 +175,17 @@ Each log entry records:
 | Status | Open / Closed / Escalated |
 
 Entries with status Open beyond their Action SLA are escalated to the Governance Authority automatically.
+
+### 8.1 Source-Verified Baseline Intake Snapshot (`2026-12-21`)
+
+The following verified late-2026 threat and regulatory signals were ingested during `GFSA-REV-019` / `GFSA-REV-020` to stress-test GFSA documentation (documentation-only review snapshot; not live SOC telemetry):
+
+| Entry ID | Date | Source | Summary | Severity | Routed To | Status |
+|---|---|---|---|---|---|---|
+| `TI-2026-001` | 2026-12-21 | FBI/IC3 `I-120526-PSA` (5 Dec 2026), Swiss NCSC (24 Nov & 16 Dec 2026), Microsoft Security Blog (11 Dec 2026) | Autonomous offensive AI frameworks (`ARTEX`) compress intrusions to <3 hours, hijack non-human identities/tokens, and prompt official guidance for automatic containment without waiting for manual review | Critical | `Executive-Overview-v0.1`, `Framework-Delta-And-Scope-Map-v0.1`, `Pre-Authorized-Circuit-Breaker-Policy-v0.1` | Closed (`GFSA-REV-020`) |
+| `TI-2026-002` | 2026-12-21 | Microsoft (`CVE-2026-142748` NemesIIS & `CVE-2026-145693` Exchange OWA), ServiceNow `KB3241765` / NVD `CVE-2026-138442`, CSA Research Notes (14 & 19 Dec 2026) | Machine-speed re-compromise of unpatched/pending-reboot IIS hosts within 5–15 min and unauthenticated AI-platform sandbox escape (`CVE-2026-138442`, CVSS 4.0 9.3) with vendor-reported exploitation absent from CISA KEV | Critical | `Vulnerability-Disclosure-And-Patch-Governance-v0.1` (Sec. 5.3) | Closed (`GFSA-REV-020`) |
+| `TI-2026-003` | 2026-12-21 | CVE `CVE-2026-136998` (Docker Sandboxes), CSA Digest (14 Dec 2026, `zotero-mcp-server` v`0.18.1`), Ox Security *Plug and Pray* (24 Nov 2026) | Trust-on-first-use credential-proxy key redirection without logging, client-triggered malware in hijacked official MCP release via floating tags, and tool-metadata poisoning in 22% of flagged MCP servers | High | `AI-Model-And-Supply-Chain-Integrity-v0.1` (Sec. 9.1), `Secrets-Sprawl-And-Hardcoded-Credentials-v0.1` (Sec. 9.1) | Closed (`GFSA-REV-020`) |
+| `TI-2026-004` | 2026-12-21 | EUR-Lex `Regulation (EU) 2026/1744` (Digital Omnibus on AI), EC Art. 50 Guidelines & Code of Practice, `EN 18286:2026` (OJ Oct 2026), EC Draft FRIA Template (16 Nov 2026), PTS/IMY | Enacted EU AI Act timing/Art. 4/4a/5(1)(ba)-(bb)/15-CRA/50(2)/111/113 updates, first harmonised QMS standard `EN 18286:2026`, and 2027 regulatory watchlist (Jan 2027 consultations, JTC 21 wave, ENISA Cyber+AI, CRA Dec 2027, Digital Omnibus 2) | Regulatory | `GDPR-EU-AI-Act-Alignment-v0.1`, `Assessment-Worksheet-v0.1`, `External-Review-Checklist-v0.1`, `Framework-Delta-And-Scope-Map-v0.1` | Closed (`GFSA-REV-019` / `-020`) |
 
 ---
 

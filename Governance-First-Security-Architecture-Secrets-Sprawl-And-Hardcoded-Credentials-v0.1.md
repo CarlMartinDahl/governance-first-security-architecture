@@ -1,7 +1,7 @@
 # Governance-First Security Architecture
 ## Secrets Sprawl And Hardcoded Credentials Policy
 **Version:** 0.1 — Initial Release
-**Status:** Active
+**Status:** Draft / Review-Stage Template
 **Classification:** Governance Policy
 
 ---
@@ -116,6 +116,14 @@ When a secret is detected outside a designated secret management system:
 - Kubernetes secrets must be encrypted at rest in etcd
 - Infrastructure-as-code templates must not contain literal secret values; all secrets must reference the secret management system
 - Immutable infrastructure deployments must verify that no secrets are baked into base images
+
+### 9.1 Agentic Sandbox & Credential-Proxy Binding
+
+AI coding sandboxes and agent runtimes frequently use an outbound proxy to inject host API keys (e.g., LLM provider or Git tokens) so raw secrets stay outside the sandbox. Real-world trust-on-first-use proxy vulnerabilities (such as `CVE-2026-136998`, where an updated agent kit silently redirected real host API keys to an attacker-controlled domain without re-prompting or logging) establish mandatory proxy-governance requirements:
+
+- **Full-tuple binding (no service-name-only approval):** Credential-injection proxies must bind every secret-release approval to the cryptographic tuple **`(pinned agent-kit/container digest + exact verified target domain & TLS identity + least-privilege key scope)`**. Approving injection by logical service name alone is prohibited.
+- **Fail-closed on digest or domain drift:** Any change in the sandbox image/agent-kit digest or requested destination host must fail closed (`STOP_SECRET_EXPORT`), revoke the prior proxy trust grant, and require fresh authorization via `Capability-Change-Gate-v0.1`.
+- **Mandatory injection audit logging (zero-log prohibited):** Every credential-injection event (metadata only — kit digest, destination host, key identifier, timestamp; never the secret value) must be written to a tamper-evident audit log. Silent, unlogged secret injection is a governance finding.
 
 ---
 
