@@ -73,11 +73,11 @@ The following action classes are permitted within an approved circuit breaker co
 
 | Action Class | Description | Reversibility |
 |---|---|---|
-| **Session suspension** | Suspend the agent's active session; halt all outputs and tool calls | Reversible by AI Operator with documented justification |
-| **Network isolation** | Block all inbound and outbound network connectivity for the agent's process or container, except the audit logger connection | Reversible by AI Operator with Governance Authority notification |
-| **Token suspension** | Temporarily suspend (not revoke) the agent's API tokens; tokens remain in registry but generate 401 responses | Reversible by AI Operator; permanent revocation requires Governance Authority |
-| **Output quarantine** | Allow the agent to continue generating outputs but block delivery to all downstream consumers; outputs are logged but not acted on | Reversible by AI Operator |
-| **Peer communication block** | Block all direct communication between two specific agent processes; does not affect their communication with the orchestrator | Reversible by AI Operator with Governance Authority notification |
+| **Session suspension** | Suspend the agent's active session; halt all outputs and tool calls | Reversible by AI Operator with documented justification for non-Critical triggers; **Critical triggers (`HR-05`, `HR-07`, `CA-04`, `CA-06`) require Security Reviewer or Governance Authority co-verification** before resumption |
+| **Network isolation** | Block all inbound and outbound network connectivity for the agent's process or container, except the audit logger connection | **Requires dual verification (AI Operator + Security Reviewer or Governance Authority) AND verified remediation evidence** (including verified patch + reboot completion where a pending-reboot window applies per `Vulnerability-Disclosure-And-Patch-Governance-v0.1` Sec. 5.3) before de-isolation |
+| **Token suspension** | Temporarily suspend (not revoke) the agent's API tokens; tokens remain in registry but generate 401 responses | Reversible by AI Operator for non-Critical triggers; Critical or suspected-compromise triggers require Security Reviewer co-approval; permanent revocation requires Governance Authority |
+| **Output quarantine** | Allow the agent to continue generating outputs but block delivery to all downstream consumers; outputs are logged but not acted on | Reversible by AI Operator with documented triage note |
+| **Peer communication block** | Block all direct communication between two specific agent processes; does not affect their communication with the orchestrator | **Requires Security Reviewer or Governance Authority co-approval** after verifying no lateral compromise persists |
 
 **Actions permanently excluded from circuit breaker authorization:**
 - Process termination (kill) — requires Track 2 or Track 4 human authorization per Active-Neutralization-Runbook-v0.1
@@ -93,10 +93,12 @@ The following table defines the default circuit breaker assignments for detectio
 
 | Trigger Rule | Severity | Default Circuit Breaker Action | Rationale |
 |---|---|---|---|
-| HR-03 (outbound connection to external IP) | Critical | Network isolation of agent | Immediate exfiltration risk; containment before triage |
+| HR-03 (outbound connection to external IP, unapproved DNS tunneling, or direct origin bypass) | Critical | Network isolation of agent | Immediate exfiltration / gate-bypass risk; containment before triage |
 | HR-05 (log stream silent > 2 min) | Critical | Session suspension of agent | Potential log suppression; freeze agent state |
 | HR-07 (system prompt hash mismatch) | Critical | Session suspension of agent | Configuration tamper; halt before further action |
 | HR-11 (prompt injection detected) | Critical | Output quarantine of agent | Contain potential injected instruction execution |
+| HR-12 (unauthenticated telemetry injection or Alert Queue flood burst) | Critical | Session suspension of offending source + ingestion-stream isolation | Prevent Alert Queue blinding and preserve verified security alerts |
+| PR-03 (approval-fatigue / confirmation-spam hard threshold exceeded) | High | Session suspension of agent | Protect human approvers from confirmation-flood rubber-stamping |
 | CA-04 (authority laundering instruction) | Critical | Session suspension of orchestrator and sub-agent | Halt the laundering chain before sub-agent executes |
 | CA-06 (lateral peer coordination) | Critical | Peer communication block + session suspension of both agents | Halt the coordination; preserve state for forensics |
 | CA-03 (pipeline anomaly score critical) | Critical | Output quarantine of all pipeline agents | Contain potential aggregate exfiltration |
@@ -122,9 +124,11 @@ Notification must reach the AI Operator within 2 minutes of the circuit breaker 
 
 Every circuit breaker execution is logged in the audit log with the same fields as a human-authorized action. Circuit breaker actions are not exempt from audit requirements.
 
-### 7.3 Actions Are Reversible by Default
+### 7.3 Actions Are Technically Reversible — With Verified De-Isolation for Critical Triggers
 
-No circuit breaker action may be designed to be irreversible. If a circuit breaker action cannot be reversed by the AI Operator within 15 minutes of execution, it is not a permitted circuit breaker action — it requires human authorization.
+No circuit breaker action may be designed to be technically irreversible. If a circuit breaker action cannot be reversed technically within 15 minutes once properly authorized, it is not a permitted circuit breaker action — it requires human authorization before execution.
+
+However, **technical reversibility does not permit unilateral premature de-isolation**. Where **Network isolation**, **Peer communication block**, or a Critical-trigger **Session suspension** is active — including during a machine-speed vulnerability or pending-reboot window (`Vulnerability-Disclosure-And-Patch-Governance-v0.1` Sec. 5.3) — lifting containment requires **documented co-verification by `ROLE_SECURITY_REVIEWER` or Governance Authority** confirming that the root cause, credential exposure, or required patch + reboot has been verified complete.
 
 ### 7.4 No Stacking Without Review
 

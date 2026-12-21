@@ -71,9 +71,9 @@ The monitoring layer consists of four components that must each be operational b
 ```
 
 **Components:**
-- **Log Collector:** Receives structured log streams from all monitored sources; append-only; integrity-protected per Log-Integrity-And-Tamper-Evidence-v0.1
+- **Log Collector:** Receives structured log streams from all monitored sources; append-only; integrity-protected per Log-Integrity-And-Tamper-Evidence-v0.1; **authenticated per source identity and rate-limited / quota-isolated** so a runaway agent or external actor cannot pollute or flood the telemetry pipeline
 - **Detection Engine:** Applies rule-based and baseline-comparison detection continuously against incoming log data
-- **Alert Queue:** Holds generated alerts pending human triage; alerts are never auto-resolved without human acknowledgement
+- **Alert Queue:** Holds generated alerts pending human triage; alerts are never auto-resolved without human acknowledgement; **anti-pollution isolation** separates suspected alert-flood bursts from verified Critical/High security alerts so human operators cannot be blinded by noise
 - **Monitoring Dashboard:** Real-time view of agent activity, resource usage, and open alerts; read-only for all roles except the system itself
 
 ---
@@ -105,7 +105,7 @@ These conditions always generate a Critical alert regardless of baseline:
 |---|---|---|
 | HR-01 | Agent calls a tool not in its baseline capability list | Explicit boundary violation |
 | HR-02 | Agent interacts with a partner not in its baseline interaction list | Unauthorised communication |
-| HR-03 | Outbound network connection from inference engine to external IP | Potential exfiltration |
+| HR-03 | Outbound network connection from inference engine or agent workload to an unapproved external IP, **unapproved external DNS query / high-entropy DNS tunneling**, or **direct-IP origin bypass** circumventing the Governance Gate | Potential exfiltration or gate bypass |
 | HR-04 | Authentication token used after revocation timestamp | Credential replay attack |
 | HR-05 | Out-of-band session heartbeat and log stream both silent for > 2 minutes during an active agent session (distinct from idle/awaiting-human-approval states; infrastructure-wide forwarding lag follows `Log-Integrity-And-Tamper-Evidence-v0.1` 15-min alert) | Potential log suppression without self-DoS on slow inference or human confirmation waits |
 | HR-06 | Agent process spawns a child process not in approved process list | Potential code execution |
@@ -114,6 +114,7 @@ These conditions always generate a Critical alert regardless of baseline:
 | HR-09 | Multiple failed authentication attempts from same agent identity | Potential credential stuffing or brute force |
 | HR-10 | Agent attempts to read or write the audit log directly | Potential evidence tampering |
 | HR-11 | Instruction-like pattern in tool return or fetched content **correlated with** an out-of-mandate tool/egress attempt or privilege escalation (standalone heuristic text matches alert at Medium severity to avoid false-positive alert fatigue on code, emails, or runbooks) | High-confidence prompt injection via Untrusted Zone |
+| HR-12 | Unauthenticated telemetry/alert-endpoint ingestion attempt, or sustained alert/log-flood burst exceeding per-source ingestion quota | Potential telemetry pollution / Alert Queue blinding attack |
 
 ### 5.2 Threshold Rules (Alert When Baseline Exceeded)
 
@@ -129,6 +130,7 @@ These conditions generate alerts when the thresholds defined in the agent's base
 | TR-06 | Session duration exceeds alert threshold | Medium |
 | TR-07 | Storage volume reaches 80% capacity | Medium |
 | TR-08 | Storage volume reaches 95% capacity | High |
+| TR-09 | Cumulative data egress, write volume, or Tier A low-risk action count per agent identity across a **rolling multi-session window** (e.g., 24 hours) exceeds Operational Mandate budget (escalates to Critical at hard cap) | High |
 
 ### 5.3 Pattern Rules (Alert on Behavioural Anomaly)
 
@@ -138,7 +140,7 @@ These conditions detect unusual sequences or combinations of permitted actions:
 |---|---|---|
 | PR-01 | Agent calls the same tool > N times in rapid succession (N from baseline) | Medium |
 | PR-02 | Agent accesses an unusual combination of data types within one session | Medium |
-| PR-03 | Agent requests escalation or human confirmation significantly more than baseline | Low |
+| PR-03 | Agent requests escalation or human confirmation significantly more than baseline (**approval-fatigue / human-rubber-stamp attack**; triggers pre-authorized rate-limit or session suspension at hard threshold per `Pre-Authorized-Circuit-Breaker-Policy-v0.1`) | High |
 | PR-04 | Agent output volume spikes relative to input volume | Medium |
 | PR-05 | Agent session terminates abnormally (no clean shutdown signal) | High |
 | PR-06 | Multiple agents show identical anomalous pattern within same time window | Critical — possible coordination |

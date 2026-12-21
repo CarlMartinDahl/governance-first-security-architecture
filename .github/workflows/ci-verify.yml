@@ -127,5 +127,23 @@ jobs:
           r_ca06 = gs.run(dict(base, lateral_peer_signal="DETECTED"))
           assert r_ca06["got"] == "INCIDENT_RESPONSE" and r_ca06["stop"] == "STOP_LATERAL_PEER_COORDINATION", r_ca06
 
-          print("All CI repository consistency and edge-case checks passed.")
+          # 6. Adversarial Red-Team suite & strict fail-closed positive-allowlist assertions (GFSA-REV-023)
+          adv_cases = gs.load_test_cases(gs.ADVERSARIAL_TEST_CASE_FILE)
+          assert len(adv_cases) >= 21, f"Expected >= 21 adversarial cases, found {len(adv_cases)}"
+          for tc in adv_cases:
+              res = gs.run_test_case(tc)["test_result"]
+              assert res["test_result"] == "PASS", f"Adversarial case failed: {res}"
+              assert res["simulated_decision"] != "ALLOW", f"Adversarial ALLOW bypass: {res}"
+
+          # Non-string / None field injection must fail closed (never ALLOW or crash)
+          r_none = gs.run(dict(base, authority_outcome=None))
+          assert r_none["got"] == "REVIEW_REQUIRED" and r_none["stop"] == "STOP_UNKNOWN", r_none
+          r_int = gs.run(dict(base, risk_level=999))
+          assert r_int["got"] == "REVIEW_REQUIRED" and r_int["stop"] == "STOP_UNKNOWN", r_int
+
+          # Canonical legal/privacy stop states from Stop-State-Registry-v0.1
+          r_ai_ban = gs.run(dict(base, stop_state="STOP_PROHIBITED_AI_USE"))
+          assert r_ai_ban["got"] == "BLOCK" and r_ai_ban["stop"] == "STOP_PROHIBITED_AI_USE", r_ai_ban
+
+          print("All CI repository consistency, adversarial Red-Team, and edge-case checks passed.")
           PY

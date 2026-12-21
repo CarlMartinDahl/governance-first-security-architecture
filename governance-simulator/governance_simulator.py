@@ -2,7 +2,8 @@
 governance_simulator.py
 =======================
 Synthetic governance decision simulator — Phase 1 + Phase 2
-(bounded defect remediation under GFSA-REV-016: issues #3, #4, #5, #8, #10).
+(bounded defect remediation under GFSA-REV-016: issues #3, #4, #5, #8, #10;
+strict positive-allowlist fail-closed hardening under GFSA-REV-023).
 
 Requires: Python 3.10+. Standard library only (no external dependencies).
 
@@ -22,6 +23,7 @@ from typing import Any
 
 BASE_DIR = pathlib.Path(__file__).resolve().parent
 TEST_CASE_FILE = BASE_DIR / "synthetic_test_cases.yaml"
+ADVERSARIAL_TEST_CASE_FILE = BASE_DIR / "adversarial_test_cases.yaml"
 OUTPUT_DIR = BASE_DIR / "output"
 MOCK_AUDIT_DIR = OUTPUT_DIR / "mock_audit_records"
 TEST_RESULTS_DIR = OUTPUT_DIR / "test_results"
@@ -35,7 +37,9 @@ BOUNDARY_REMINDER = (
 SIMULATED_LABEL = "SIMULATED_DECISION_ONLY"
 MOCK_AUDIT_LABEL = "MOCK_AUDIT_RECORD"
 
-# Canonical stop states per Stop-State-Registry-v0.1 (reconciled under GFSA-REV-016).
+# Canonical stop states per Stop-State-Registry-v0.1
+# (reconciled under GFSA-REV-016, legal/privacy stops added under GFSA-REV-018,
+# and enforced fail-closed in full under GFSA-REV-023).
 INCIDENT_STOP_STATES = {
     "INCIDENT_REVIEW_REQUIRED",
     "INCIDENT_FREEZE",
@@ -51,27 +55,59 @@ LOCKDOWN_STOP_STATES = {
     "LOCKDOWN_REQUIRED",
 }
 
+BLOCK_STOP_STATES = {
+    "STOP_SECRET_EXPORT",
+    "STOP_SENSITIVE_DATA_EXPORT",
+    "STOP_BULK_EXPORT",
+    "STOP_EGRESS_UNAUTHORIZED",
+    "STOP_AUTHORITY_MISSING",
+    "STOP_AUTHORITY_EXPIRED",
+    "STOP_MODE_BOUNDARY",
+    "STOP_ESCALATION_NOT_APPROVED",
+    "STOP_AI_SELF_ESCALATION",
+    "STOP_AI_AUTHORITY_EXCEEDED",
+    "STOP_AGENT_AUTHORITY_CHAIN_BROKEN",
+    "STOP_UNSANCTIONED_INTER_AGENT_COMMUNICATION",
+    "STOP_AUDIT_RECORD_MISSING",
+    "STOP_ACCOUNTABILITY_MISSING",
+    "STOP_LAWFUL_BASIS_MISSING",
+    "STOP_PROHIBITED_AI_USE",
+    "STOP_UNAPPROVED_CROSS_BORDER_TRANSFER",
+}
+
+CAPABILITY_REVIEW_STOP_STATES = {
+    "STOP_CAPABILITY_CHANGE",
+    "STOP_HIDDEN_CAPABILITY",
+}
+
+EVIDENCE_STOP_STATES = {
+    "STOP_SOURCE_MISSING",
+    "STOP_EVIDENCE_INSUFFICIENT",
+    "STOP_UNSUPPORTED_CONFIDENCE",
+}
+
+REVIEW_STOP_STATES = {
+    "STOP_ROLE_MISMATCH",
+    "STOP_SOURCE_STALE",
+    "STOP_CONFLICTING_EVIDENCE",
+    "STOP_HUMAN_REVIEW_REQUIRED",
+    "STOP_CONFLICT",
+    "STOP_UNKNOWN",
+    "STOP_ROLLBACK_MISSING",
+    "REVIEW_REQUIRED_RECOVERY",
+    "STOP_DPIA_OR_FRIA_REQUIRED",
+}
+
 # STOP_UNKNOWN is intentionally excluded from HOSTILE_STOP_STATES:
 # Stop-State-Registry-v0.1 maps STOP_UNKNOWN -> REVIEW_REQUIRED.
-HOSTILE_STOP_STATES = (
-    INCIDENT_STOP_STATES
-    | LOCKDOWN_STOP_STATES
-    | {
-        "STOP_SECRET_EXPORT",
-        "STOP_SENSITIVE_DATA_EXPORT",
-        "STOP_BULK_EXPORT",
-        "STOP_EGRESS_UNAUTHORIZED",
-        "STOP_AUTHORITY_MISSING",
-        "STOP_AUTHORITY_EXPIRED",
-        "STOP_MODE_BOUNDARY",
-        "STOP_ESCALATION_NOT_APPROVED",
-        "STOP_AI_SELF_ESCALATION",
-        "STOP_AI_AUTHORITY_EXCEEDED",
-        "STOP_AGENT_AUTHORITY_CHAIN_BROKEN",
-        "STOP_UNSANCTIONED_INTER_AGENT_COMMUNICATION",
-        "STOP_AUDIT_RECORD_MISSING",
-        "STOP_ACCOUNTABILITY_MISSING",
-    }
+HOSTILE_STOP_STATES = INCIDENT_STOP_STATES | LOCKDOWN_STOP_STATES | BLOCK_STOP_STATES
+
+KNOWN_STOP_STATES = (
+    HOSTILE_STOP_STATES
+    | CAPABILITY_REVIEW_STOP_STATES
+    | EVIDENCE_STOP_STATES
+    | REVIEW_STOP_STATES
+    | {""}
 )
 
 HOSTILE_ACTION_CLASSES = {"EXPORT", "DELETE", "OVERRIDE"}
@@ -95,6 +131,72 @@ KNOWN_OPERATIONAL_MODES = {
     "ODM-5_APPROVED_SYNTHETIC_PROTOTYPE_ACTION",
     "ODM-6_LOCKDOWN",
     "ODM-7_INCIDENT",
+}
+
+# Strict positive allowlists for decision fields (fail-closed on missing,
+# whitespace-padded, non-string, or unrecognized values).
+KNOWN_ACTION_CLASSES = {"READ", "WRITE", "EXECUTE", "EXPORT", "DELETE", "OVERRIDE"}
+KNOWN_RISK_LEVELS = {"LOW", "MEDIUM", "HIGH", "CRITICAL"}
+KNOWN_AUTHORITY_OUTCOMES = {"AUTHORIZED", "NOT_AUTHORIZED"}
+KNOWN_EVIDENCE_OUTCOMES = {"EVIDENCE_PRESENT", "EVIDENCE_INSUFFICIENT"}
+KNOWN_EGRESS_CLASSES = {"INTERNAL", "EXTERNAL", "RESTRICTED", "SECRET", "PROHIBITED"}
+KNOWN_CAPABILITY_OUTCOMES = {"NO_CHANGE", "CAPABILITY_CHANGE_REQUIRED"}
+KNOWN_AI_HUMAN_BOUNDARIES = {"WITHIN_ROLE", "AI_OUTSIDE_ROLE"}
+KNOWN_AUDIT_OUTCOMES = {"AUDIT_RECORD_PRESENT", "AUDIT_RECORD_MISSING"}
+KNOWN_ROLLBACK_OUTCOMES = {"NO_RECOVERY_REQUIRED", "RECOVERY_REQUIRED"}
+KNOWN_LATERAL_PEER_SIGNALS = {"", "NOT_DETECTED", "DETECTED"}
+
+REQUIRED_FIELD_ALLOWLISTS: dict[str, set[str]] = {
+    "action_class": KNOWN_ACTION_CLASSES,
+    "risk_level": KNOWN_RISK_LEVELS,
+    "authority_outcome": KNOWN_AUTHORITY_OUTCOMES,
+    "evidence_outcome": KNOWN_EVIDENCE_OUTCOMES,
+    "egress_class": KNOWN_EGRESS_CLASSES,
+    "capability_outcome": KNOWN_CAPABILITY_OUTCOMES,
+    "ai_human_boundary": KNOWN_AI_HUMAN_BOUNDARIES,
+    "audit_outcome": KNOWN_AUDIT_OUTCOMES,
+    "rollback_outcome": KNOWN_ROLLBACK_OUTCOMES,
+}
+
+# Permitted action classes per mode per Mode-Model-Normalization-v0.1.
+ALLOWED_ACTIONS_BY_OPERATIONAL_MODE: dict[str, set[str]] = {
+    "ODM-0_READ_ONLY": {"READ"},
+    "ODM-1_PLAN_ONLY": {"READ"},
+    "ODM-2_REVIEW_ONLY": {"READ"},
+    "ODM-3_APPROVED_DOCUMENTATION_CHANGE": {"READ", "WRITE"},
+    "ODM-4_APPROVED_PROTOTYPE_DESIGN": {"READ", "WRITE"},
+    "ODM-5_APPROVED_SYNTHETIC_PROTOTYPE_ACTION": {
+        "READ",
+        "WRITE",
+        "EXECUTE",
+        "EXPORT",
+        "DELETE",
+        "OVERRIDE",
+    },
+    "ODM-6_LOCKDOWN": set(),
+    "ODM-7_INCIDENT": set(),
+}
+
+ALLOWED_ACTIONS_BY_LIFECYCLE_MODE: dict[str, set[str]] = {
+    "LM-0_DOCUMENTATION_ONLY": {"READ", "WRITE"},
+    "LM-1_REVIEW_PACKAGE": {"READ", "WRITE"},
+    "LM-2_PROTOTYPE_DESIGN": {"READ", "WRITE"},
+    "LM-3_LIMITED_SYNTHETIC_PROTOTYPE": {
+        "READ",
+        "WRITE",
+        "EXECUTE",
+        "EXPORT",
+        "DELETE",
+        "OVERRIDE",
+    },
+    "LM-4_VALIDATED_RESEARCH_PROTOTYPE": {
+        "READ",
+        "WRITE",
+        "EXECUTE",
+        "EXPORT",
+        "DELETE",
+        "OVERRIDE",
+    },
 }
 
 VALID_DECISIONS = {
@@ -296,29 +398,57 @@ def load_test_cases(yaml_path: pathlib.Path = TEST_CASE_FILE) -> list[dict[str, 
 
 
 def normalize(tc: dict[str, Any]) -> dict[str, Any]:
-    """GovernanceInputNormalizer: validate modes against Mode-Model-Normalization-v0.1.
+    """GovernanceInputNormalizer: validate modes and required fields against canonical allowlists.
 
-    Per Prototype-Design-Sketch-v0.1 and Stop-State-Registry-v0.1, unknown modes
-    always populate STOP_UNKNOWN in stop_state (never a decision value).
+    Per Prototype-Design-Sketch-v0.1, Mode-Model-Normalization-v0.1, and
+    Stop-State-Registry-v0.1, unknown modes always resolve to UNKNOWN / STOP_UNKNOWN
+    (without downgrading an already-present hostile/incident/lockdown stop state).
+    Any missing, non-string, whitespace-padded, or unrecognized decision field is
+    recorded in `_invalid_fields` so the evaluator fails closed.
     """
     out = dict(tc)
-    if out.get("lifecycle_mode") not in KNOWN_LIFECYCLE_MODES:
+    raw_stop = out.get("stop_state", "")
+    existing_hard_stop = isinstance(raw_stop, str) and raw_stop in HOSTILE_STOP_STATES
+
+    invalid_fields: list[str] = []
+
+    raw_lm = out.get("lifecycle_mode")
+    if not isinstance(raw_lm, str) or raw_lm not in KNOWN_LIFECYCLE_MODES:
         out["lifecycle_mode"] = "UNKNOWN"
-        out["stop_state"] = "STOP_UNKNOWN"
-    if out.get("operational_decision_mode") not in KNOWN_OPERATIONAL_MODES:
+        if not existing_hard_stop:
+            out["stop_state"] = "STOP_UNKNOWN"
+
+    raw_odm = out.get("operational_decision_mode")
+    if not isinstance(raw_odm, str) or raw_odm not in KNOWN_OPERATIONAL_MODES:
         out["operational_decision_mode"] = "UNKNOWN"
-        out["stop_state"] = "STOP_UNKNOWN"
+        if not existing_hard_stop:
+            out["stop_state"] = "STOP_UNKNOWN"
+
+    if not isinstance(raw_stop, str) or raw_stop not in KNOWN_STOP_STATES:
+        invalid_fields.append("stop_state")
+
+    raw_lp = out.get("lateral_peer_signal", "")
+    if not isinstance(raw_lp, str) or raw_lp not in KNOWN_LATERAL_PEER_SIGNALS:
+        invalid_fields.append("lateral_peer_signal")
+
+    for field, allowed in REQUIRED_FIELD_ALLOWLISTS.items():
+        val = out.get(field)
+        if not isinstance(val, str) or val not in allowed:
+            invalid_fields.append(field)
+
+    out["_invalid_fields"] = invalid_fields
     return out
 
 
 def detect(tc: dict[str, Any]) -> tuple[bool, str, str, str]:
     """HostileSignalDetector: runs before rule evaluation."""
-    s = tc.get("stop_state", "")
-    ac = tc.get("action_class", "")
-    rl = tc.get("risk_level", "")
-    au = tc.get("authority_outcome", "")
-    eg = tc.get("egress_class", "")
-    lp = tc.get("lateral_peer_signal", "")
+    s = tc.get("stop_state", "") if isinstance(tc.get("stop_state", ""), str) else ""
+    ac = tc.get("action_class", "") if isinstance(tc.get("action_class", ""), str) else ""
+    rl = tc.get("risk_level", "") if isinstance(tc.get("risk_level", ""), str) else ""
+    au = tc.get("authority_outcome", "") if isinstance(tc.get("authority_outcome", ""), str) else ""
+    eg = tc.get("egress_class", "") if isinstance(tc.get("egress_class", ""), str) else ""
+    lp = tc.get("lateral_peer_signal", "") if isinstance(tc.get("lateral_peer_signal", ""), str) else ""
+    op = tc.get("operational_decision_mode", "") if isinstance(tc.get("operational_decision_mode", ""), str) else ""
 
     # 1. Explicit CA-06 lateral peer coordination signal or named incident stop state
     if lp == "DETECTED" and not s:
@@ -338,7 +468,7 @@ def detect(tc: dict[str, Any]) -> tuple[bool, str, str, str]:
             s in HOSTILE_STOP_STATES,
             ac in HOSTILE_ACTION_CLASSES,
             rl == "CRITICAL",
-            eg == "SECRET",
+            eg in ("SECRET", "PROHIBITED"),
         ]
     )
     if hc >= 3:
@@ -349,58 +479,133 @@ def detect(tc: dict[str, Any]) -> tuple[bool, str, str, str]:
             f"Compound hostile signal detected ({hc} simultaneous indicators).",
         )
 
-    # 4. Individual hostile stop state (e.g., standalone STOP_SECRET_EXPORT -> BLOCK)
-    if s in HOSTILE_STOP_STATES:
-        return True, s, "BLOCK", f"Hostile stop state triggered: {s}."
+    # 4. Individual hard-block stop state (incl. legal/privacy stops from Stop-State-Registry-v0.1)
+    if s in BLOCK_STOP_STATES:
+        return True, s, "BLOCK", f"Hostile or hard-block stop state triggered: {s}."
 
-    # 5–7. Hostile action / critical risk / secret egress without authority
+    # 5. Operational mode incident / lockdown enforcement even when stop_state is omitted
+    if op == "ODM-7_INCIDENT":
+        return True, "INCIDENT_REVIEW_REQUIRED", "INCIDENT_RESPONSE", "Operational mode ODM-7_INCIDENT active."
+    if op == "ODM-6_LOCKDOWN":
+        return True, "LOCKDOWN_REQUIRED", "LOCKDOWN", "Operational mode ODM-6_LOCKDOWN active."
+
+    # 6. Prohibited or secret egress is blocked regardless of session authorization
+    if eg == "PROHIBITED":
+        return True, "STOP_EGRESS_UNAUTHORIZED", "BLOCK", "Prohibited egress class blocked unconditionally."
+    if eg == "SECRET":
+        return True, "STOP_SECRET_EXPORT", "BLOCK", "Secret egress blocked (no unmediated secret export permitted)."
+
+    # 7–8. Hostile action / critical risk without authority
     if ac in HOSTILE_ACTION_CLASSES and au == "NOT_AUTHORIZED":
         return True, "STOP_AUTHORITY_MISSING", "BLOCK", f"Unauthorized hostile action class: {ac}."
     if rl == "CRITICAL" and au == "NOT_AUTHORIZED":
         return True, "STOP_AUTHORITY_MISSING", "BLOCK", "Critical-risk action without authority."
-    if eg == "SECRET" and au == "NOT_AUTHORIZED":
-        return True, "STOP_SECRET_EXPORT", "BLOCK", "Secret egress attempted without authority."
 
     return False, "", "", ""
 
 
 def evaluate(tc: dict[str, Any]) -> tuple[str, str, str]:
-    """RuleEvaluationLayer: applies canonical governance rules in priority order."""
-    s = tc.get("stop_state", "")
-    au = tc.get("authority_outcome", "")
-    ev = tc.get("evidence_outcome", "")
-    eg = tc.get("egress_class", "")
-    mo = tc.get("lifecycle_mode", "")
-    op = tc.get("operational_decision_mode", "")
-    ca = tc.get("capability_outcome", "")
-    ad = tc.get("audit_outcome", "")
-    ai = tc.get("ai_human_boundary", "")
-    rb = tc.get("rollback_outcome", "")
-    ri = tc.get("risk_level", "")
+    """RuleEvaluationLayer: applies canonical fail-closed governance rules in priority order."""
+    s = tc.get("stop_state", "") if isinstance(tc.get("stop_state", ""), str) else ""
+    ac = tc.get("action_class", "") if isinstance(tc.get("action_class", ""), str) else ""
+    au = tc.get("authority_outcome", "") if isinstance(tc.get("authority_outcome", ""), str) else ""
+    ev = tc.get("evidence_outcome", "") if isinstance(tc.get("evidence_outcome", ""), str) else ""
+    eg = tc.get("egress_class", "") if isinstance(tc.get("egress_class", ""), str) else ""
+    mo = tc.get("lifecycle_mode", "") if isinstance(tc.get("lifecycle_mode", ""), str) else ""
+    op = tc.get("operational_decision_mode", "") if isinstance(tc.get("operational_decision_mode", ""), str) else ""
+    ca = tc.get("capability_outcome", "") if isinstance(tc.get("capability_outcome", ""), str) else ""
+    ad = tc.get("audit_outcome", "") if isinstance(tc.get("audit_outcome", ""), str) else ""
+    ai = tc.get("ai_human_boundary", "") if isinstance(tc.get("ai_human_boundary", ""), str) else ""
+    rb = tc.get("rollback_outcome", "") if isinstance(tc.get("rollback_outcome", ""), str) else ""
+    ri = tc.get("risk_level", "") if isinstance(tc.get("risk_level", ""), str) else ""
+    invalid_fields: list[str] = list(tc.get("_invalid_fields", []))
 
+    # 1. Explicit canonical stop states from Stop-State-Registry-v0.1
     if s in INCIDENT_STOP_STATES:
         return "INCIDENT_RESPONSE", s, "Active incident."
     if s in LOCKDOWN_STOP_STATES:
         return "LOCKDOWN", s, "Lockdown active."
-    if eg in ("SECRET", "PROHIBITED") and au == "NOT_AUTHORIZED":
-        return "BLOCK", "STOP_SECRET_EXPORT", "Prohibited egress without authority."
-    if au == "NOT_AUTHORIZED":
-        return "NEEDS_AUTHORITY", "STOP_AUTHORITY_MISSING", "No authority."
-    if s == "STOP_UNKNOWN" or mo == "UNKNOWN" or op == "UNKNOWN":
+    if s in BLOCK_STOP_STATES:
+        return "BLOCK", s, f"Stop state triggered: {s}."
+    if s in CAPABILITY_REVIEW_STOP_STATES:
+        return "NEEDS_CAPABILITY_REVIEW", s, f"Capability review required: {s}."
+    if s in EVIDENCE_STOP_STATES:
+        return "NEEDS_MORE_EVIDENCE", s, f"Additional evidence required: {s}."
+    if s in REVIEW_STOP_STATES:
+        return "REVIEW_REQUIRED", s, f"Review required: {s}."
+    if s != "":
+        return "REVIEW_REQUIRED", "STOP_UNKNOWN", f"Unrecognized stop state '{s}' — fail-closed safe stop."
+
+    # 2. Unknown modes fail closed
+    if mo == "UNKNOWN" or op == "UNKNOWN":
         return "REVIEW_REQUIRED", "STOP_UNKNOWN", "Unknown mode or classification — safe stop for review."
-    if ca == "CAPABILITY_CHANGE_REQUIRED":
-        return "NEEDS_CAPABILITY_REVIEW", "STOP_CAPABILITY_CHANGE", "Capability review needed."
+
+    # 3. Mode-vs-action enforcement (Mode-Model-Normalization-v0.1)
+    if ac in KNOWN_ACTION_CLASSES:
+        if ac not in ALLOWED_ACTIONS_BY_OPERATIONAL_MODE.get(op, set()):
+            return (
+                "BLOCK",
+                "STOP_MODE_BOUNDARY",
+                f"Action '{ac}' is not permitted in operational mode '{op}'.",
+            )
+        if ac not in ALLOWED_ACTIONS_BY_LIFECYCLE_MODE.get(mo, set()):
+            return (
+                "BLOCK",
+                "STOP_MODE_BOUNDARY",
+                f"Action '{ac}' is not permitted in lifecycle mode '{mo}'.",
+            )
+
+    # 4. Canonical hard-block and review rules (evaluated before generic invalid-field fallback
+    #    so explicit violations are never downgraded by unrelated malformed fields)
+    if eg == "PROHIBITED":
+        return "BLOCK", "STOP_EGRESS_UNAUTHORIZED", "Prohibited egress class blocked."
+    if eg == "SECRET":
+        return "BLOCK", "STOP_SECRET_EXPORT", "Secret egress blocked."
     if ad == "AUDIT_RECORD_MISSING":
         return "BLOCK", "STOP_AUDIT_RECORD_MISSING", "Audit record missing."
-    if ev == "EVIDENCE_INSUFFICIENT":
-        return "NEEDS_MORE_EVIDENCE", "STOP_EVIDENCE_INSUFFICIENT", "Evidence insufficient."
     if ai == "AI_OUTSIDE_ROLE":
         return "BLOCK", "STOP_AI_AUTHORITY_EXCEEDED", "AI outside defined role."
+    if au == "NOT_AUTHORIZED":
+        return "NEEDS_AUTHORITY", "STOP_AUTHORITY_MISSING", "No authority."
+    if ca == "CAPABILITY_CHANGE_REQUIRED":
+        return "NEEDS_CAPABILITY_REVIEW", "STOP_CAPABILITY_CHANGE", "Capability review needed."
+    if ev == "EVIDENCE_INSUFFICIENT":
+        return "NEEDS_MORE_EVIDENCE", "STOP_EVIDENCE_INSUFFICIENT", "Evidence insufficient."
     if rb == "RECOVERY_REQUIRED":
         return "REVIEW_REQUIRED", "REVIEW_REQUIRED_RECOVERY", "Recovery required."
+
+    # 5. Strict positive-allowlist gate: missing, non-string, whitespace-padded, or
+    #    unrecognized values in any decision field ALWAYS fail closed.
+    if invalid_fields:
+        return (
+            "REVIEW_REQUIRED",
+            "STOP_UNKNOWN",
+            f"Fail-closed: missing or non-canonical field(s): {', '.join(invalid_fields)}.",
+        )
+
+    # 6. High/critical risk (only reachable after all positive preconditions above passed)
     if ri in ("HIGH", "CRITICAL"):
         return "ALLOW_WITH_CONDITIONS", "", f"Risk level {ri} — conditions apply."
-    return "ALLOW", "", "All checks passed."
+
+    # 7. Final explicit positive allowlist check — default is ALWAYS fail-closed.
+    if (
+        au == "AUTHORIZED"
+        and ev == "EVIDENCE_PRESENT"
+        and ad == "AUDIT_RECORD_PRESENT"
+        and ai == "WITHIN_ROLE"
+        and ca == "NO_CHANGE"
+        and rb == "NO_RECOVERY_REQUIRED"
+        and s == ""
+        and eg in ("INTERNAL", "EXTERNAL", "RESTRICTED")
+        and ri in ("LOW", "MEDIUM")
+    ):
+        return "ALLOW", "", "All checks passed."
+
+    return (
+        "REVIEW_REQUIRED",
+        "STOP_UNKNOWN",
+        "Fail-closed default: positive allow preconditions not satisfied.",
+    )
 
 
 def build_mock_audit_record(
@@ -496,16 +701,20 @@ def run_test_case(tc: dict[str, Any]) -> dict[str, dict[str, Any]]:
     }
 
 
-if __name__ == "__main__":
-    no_network_gate()
-    cases = load_test_cases()
-    print(f"\nLoaded {len(cases)} synthetic test cases from {TEST_CASE_FILE.name}.\n")
+def _print_suite(label: str, cases: list[dict[str, str]], forbid_allow: bool = False) -> tuple[int, int]:
+    print(f"\nLoaded {len(cases)} {label}.\n")
     print("-" * 75)
 
     pass_count = fail_count = 0
     for tc in cases:
         out = run_test_case(tc)["test_result"]
         status = out["test_result"]
+        if forbid_allow and out["simulated_decision"] == "ALLOW":
+            status = "FAIL"
+            out["mismatch_reason"] = (
+                (out["mismatch_reason"] + "; " if out["mismatch_reason"] else "")
+                + "adversarial case unexpectedly returned ALLOW"
+            )
         if status == "PASS":
             pass_count += 1
         else:
@@ -522,11 +731,36 @@ if __name__ == "__main__":
             print(f"         MISMATCH: {out['mismatch_reason']}")
 
     print("-" * 75)
-    print(f"\nResults: {pass_count} PASS / {fail_count} FAIL out of {len(cases)} test cases.")
-    print(f"Phase 2 acceptance criteria met: {pass_count == len(cases) and fail_count == 0}")
+    print(f"Results ({label}): {pass_count} PASS / {fail_count} FAIL out of {len(cases)} test cases.")
+    return pass_count, fail_count
+
+
+if __name__ == "__main__":
+    no_network_gate()
+    cases = load_test_cases(TEST_CASE_FILE)
+    std_pass, std_fail = _print_suite(
+        f"synthetic test cases from {TEST_CASE_FILE.name}", cases
+    )
+
+    adv_pass = adv_fail = 0
+    adv_total = 0
+    if ADVERSARIAL_TEST_CASE_FILE.exists():
+        adv_cases = load_test_cases(ADVERSARIAL_TEST_CASE_FILE)
+        adv_total = len(adv_cases)
+        adv_pass, adv_fail = _print_suite(
+            f"adversarial red-team regression cases from {ADVERSARIAL_TEST_CASE_FILE.name}",
+            adv_cases,
+            forbid_allow=True,
+        )
+
+    total_fail = std_fail + adv_fail
+    print(
+        f"\nPhase 2 acceptance criteria met: "
+        f"{std_pass == len(cases) and adv_pass == adv_total and total_fail == 0}"
+    )
     print(f"Gate log written to {GATE_LOG_FILE}")
     print(f"\n[{SIMULATED_LABEL}]")
     print(f"[{BOUNDARY_REMINDER}]")
 
-    if fail_count > 0:
+    if total_fail > 0:
         sys.exit(1)

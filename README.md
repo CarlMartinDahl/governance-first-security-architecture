@@ -41,24 +41,24 @@ You do not need to memorize ~95 reference documents to understand or use GFSA. I
 
 | Gate | Question Checked (Deterministically) | On Failure |
 |---|---|---|
-| **1. Identity & Mode** | Does the actor hold a verified identity and valid mandate for this exact runtime mode? | `STOP_AUTHORITY_MISSING` / `STOP_UNKNOWN` (`BLOCK` / `REVIEW_REQUIRED`) |
-| **2. Pinned Tool & Metadata** | Is the tool / MCP server pinned to its approved digest/commit SHA with unchanged tool metadata? | `STOP_CAPABILITY_CHANGE` (`NEEDS_CAPABILITY_REVIEW`) |
-| **3. Egress & Key Proxy** | Is the target domain explicitly allowlisted, and does any proxy secret injection match `(kit digest + exact target domain + key scope)`? | `STOP_EGRESS_UNAUTHORIZED` / `STOP_SECRET_EXPORT` (`BLOCK`) |
-| **4. Risk & Two-Person Authority** | Is the action low-risk and reversible (Tier A)? If it widens capability, opens egress, or carries high risk, has a *separate* named approver signed off? | `NEEDS_AUTHORITY` / `NEEDS_CAPABILITY_REVIEW` |
-| **5. Fail-Closed Kill Switch & Audit** | Is the control plane healthy, are circuit breakers clear, and is a privacy-minimised audit record written? | **Fail closed** (`BLOCK` / `LOCKDOWN` / `INCIDENT_RESPONSE`) |
+| **1. Identity, Mode & Untrusted Context** | Does the actor hold a verified identity and valid mandate for this exact runtime mode (`action_class` permitted in both lifecycle & operational mode), with fetched data and **compaction summaries / agent memory** kept strictly in `Untrusted Zone`? | `STOP_AUTHORITY_MISSING` / `STOP_MODE_BOUNDARY` / `STOP_UNKNOWN` (`BLOCK` / `REVIEW_REQUIRED`) |
+| **2. Pinned Tool, Metadata & Hooks** | Is the tool / MCP server pinned to its approved digest/commit SHA with unchanged tool metadata, and are monitoring/policy hooks immutable outside coding-agent write scope? | `STOP_CAPABILITY_CHANGE` / `STOP_CAPABILITY_OVERRIDE` (`NEEDS_CAPABILITY_REVIEW` / `INCIDENT_RESPONSE`) |
+| **3. Non-Bypassable Egress & Key Proxy** | Is egress enforced via **non-bypassable origin binding** (no direct-IP origin bypass or unapproved DNS tunneling), is the target allowlisted, and does proxy secret injection match `(kit digest + exact target domain + key scope)`? | `STOP_EGRESS_UNAUTHORIZED` / `STOP_SECRET_EXPORT` (`BLOCK`) |
+| **4. Risk, Rolling Budget & Two-Person Authority** | Is the action low-risk, reversible (Tier A), and within the agent's **rolling multi-session cumulative budget** (`TR-09`)? If it widens capability, opens egress, or carries high risk, has a *separate* named approver signed off (with anti-approval-fatigue throttling on `PR-03`)? | `NEEDS_AUTHORITY` / `NEEDS_CAPABILITY_REVIEW` |
+| **5. Fail-Closed Kill Switch, Anti-Pollution Audit & Verified De-Isolation** | Is the control plane healthy, are circuit breakers clear (requiring **dual verification + verified patch/reboot** before lifting Critical isolation), and is a rate-limited, privacy-minimised audit record written? | **Fail closed** (`BLOCK` / `LOCKDOWN` / `INCIDENT_RESPONSE`) |
 
-You can run these deterministic rules offline right now across **18 synthetic test cases** (`STC-001`–`STC-018`, including late-2026 failure patterns for lone-operator egress relays, credential-proxy domain drift, and unpinned MCP metadata mutation) via `python3 governance-simulator/run_simulator.py` (Python 3.10+ stdlib only, zero network).
+You can run these deterministic, **positive-allowlist fail-closed** rules offline right now across **39 synthetic test cases** — **18 canonical workflow & Dec-2026 pattern cases (`STC-001`–`STC-018`)** plus **21 adversarial Red-Team regression cases (`RT-01`–`RT-21`, 0 `ALLOW` bypasses)** — via `python3 governance-simulator/run_simulator.py` (Python 3.10+ stdlib only, zero network).
 
 ## Current Status
 
 | Area | Status |
 | --- | --- |
 | Repository | Documentation-first (with bounded Phase 1/2 synthetic simulator & CI verification) |
-| Documentation package | Frozen for external review (`v0.1.4`) |
-| External feedback | Received and logged (`GFSA-REV-001`–`GFSA-REV-022`) |
+| Documentation package | Frozen for external review (`v0.1.5`) |
+| External feedback | Received and logged (`GFSA-REV-001`–`GFSA-REV-023`) |
 | Targeted external review | PDG-028 boundary review completed (`GFSA-REV-012`); broader external review (legal/DPO, CISO) remains open |
 | Commercial validation | Workshop and assessment discovery only |
-| Prototype implementation | Phase 1 and Phase 2 synthetic simulator executed and accepted (18/18 synthetic cases); Phase 3 not authorized |
+| Prototype implementation | Phase 1 and Phase 2 synthetic simulator executed and hardened fail-closed (18/18 standard + 21/21 adversarial Red-Team cases, 0 bypasses); Phase 3 not authorized |
 | Production use | Not authorized |
 
 ## Model At A Glance
