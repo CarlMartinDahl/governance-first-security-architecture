@@ -553,6 +553,34 @@ Default posture:
 No advanced AI autonomy without containment.
 ```
 
+## Boundary 18: Control Plane And Root Of Trust Integrity ("Who Guards The Guardian?")
+
+Description:
+
+The governance gate, policy engine, identity provider (IdP), key management / KMS, audit log collector, and CI/CD pipeline that enforce GFSA rules are themselves high-value targets. If an attacker compromises the control plane, policy checks and audit records can be silently altered or disabled.
+
+Risks:
+
+- compromised policy engine or unsigned policy mutation
+- IdP / KMS / secret-store takeover enabling forged mandates or token minting
+- CI/CD pipeline compromise injecting backdoored gates or disabling security checks
+- compromised audit collector suppressing evidence of tampering
+- single-plane failure where the same compromised administrator or workload controls both execution and kill switch
+
+Required controls:
+
+- cryptographic signing and two-person approval for all policy, gate, and baseline updates (immutable audit trail)
+- strict architectural separation between the governance control plane (Policy Engine, IdP, KMS, Log Collector) and the AI/agent data plane (separate network segments, separate credentials, separate administrative roles)
+- hardware-backed or independently attested root of trust for signing keys and policy bundles
+- out-of-band emergency kill switch (network- or infrastructure-layer disconnect independent of the AI orchestrator and policy UI) so containment remains possible even if the software control plane is compromised
+- independent integrity verification of gate binaries, policy digests, and log chains
+
+Default posture:
+
+```text
+Never trust an unattested control plane; keep the kill switch out-of-band.
+```
+
 ## Boundary Failure Handling
 
 If a trust boundary is crossed without required verification:
@@ -594,6 +622,7 @@ INCIDENT_REVIEW_REQUIRED
 | Single approval to critical action | Four-eyes or higher review |
 | Current crypto to future trust | Crypto-agility |
 | Bounded AI to stronger AI | Containment review |
+| Control plane and root of trust | Out-of-band kill switch, signed policy/KMS separation, dual-custody changes |
 
 ## Open Questions
 

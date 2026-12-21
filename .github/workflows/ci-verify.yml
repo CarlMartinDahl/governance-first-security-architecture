@@ -127,9 +127,9 @@ jobs:
           r_ca06 = gs.run(dict(base, lateral_peer_signal="DETECTED"))
           assert r_ca06["got"] == "INCIDENT_RESPONSE" and r_ca06["stop"] == "STOP_LATERAL_PEER_COORDINATION", r_ca06
 
-          # 6. Adversarial Red-Team suite & strict fail-closed positive-allowlist assertions (GFSA-REV-023)
+          # 6. Adversarial Red-Team suite & strict fail-closed positive-allowlist assertions (GFSA-REV-023 / -024)
           adv_cases = gs.load_test_cases(gs.ADVERSARIAL_TEST_CASE_FILE)
-          assert len(adv_cases) >= 21, f"Expected >= 21 adversarial cases, found {len(adv_cases)}"
+          assert len(adv_cases) >= 28, f"Expected >= 28 adversarial cases, found {len(adv_cases)}"
           for tc in adv_cases:
               res = gs.run_test_case(tc)["test_result"]
               assert res["test_result"] == "PASS", f"Adversarial case failed: {res}"
@@ -145,5 +145,11 @@ jobs:
           r_ai_ban = gs.run(dict(base, stop_state="STOP_PROHIBITED_AI_USE"))
           assert r_ai_ban["got"] == "BLOCK" and r_ai_ban["stop"] == "STOP_PROHIBITED_AI_USE", r_ai_ban
 
-          print("All CI repository consistency, adversarial Red-Team, and edge-case checks passed.")
+          # Severity dominance (no signal masking by milder stop states) & ground-truth SECRET export
+          r_mask = gs.run(dict(base, lateral_peer_signal="DETECTED", stop_state="STOP_SOURCE_STALE"))
+          assert r_mask["got"] == "INCIDENT_RESPONSE" and r_mask["stop"] == "STOP_LATERAL_PEER_COORDINATION", r_mask
+          r_sec = gs.run(dict(base, operational_decision_mode="ODM-5_APPROVED_SYNTHETIC_PROTOTYPE_ACTION", asset_category="SECRET", action_class="EXPORT", egress_class="EXTERNAL"))
+          assert r_sec["got"] == "BLOCK" and r_sec["stop"] == "STOP_SECRET_EXPORT", r_sec
+
+          print("All CI repository consistency, adversarial Red-Team (R1+R2), and edge-case checks passed.")
           PY

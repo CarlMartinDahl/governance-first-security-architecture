@@ -93,7 +93,15 @@ The following hard limits apply to all agentic tokens. These limits may not be e
 
 Replay prevention is mandatory for inter-agent tokens. The receiving agent must maintain a short-term record of accepted token identifiers sufficient to reject any token presented more than once within its validity window.
 
-This section remediates Gap D identified in GFSA-RED-TEAM-FINDINGS-v0.1.
+### Revocation Latency And Active-Session Termination (Closing The Revocation Gap)
+
+Stateless cached tokens (e.g., long-TTL JWTs) and long-lived streaming connections (WebSocket, gRPC, SSE, persistent MCP tool tunnels) can remain live for 15–60+ minutes after an identity is revoked in the IdP unless actively severed:
+
+- **Real-Time Revocation / Continuous Access Evaluation (CAE):** High-privilege human sessions and all agentic/service tokens must enforce **online token introspection, short-TTL re-validation (≤ 5 minutes for stateless tokens), or event-driven revocation push** at the Governance Gate — never waiting passively for a cached 60-minute JWT to expire.
+- **Hard Session Kill (≤ 60 Seconds):** Revoking or suspending a human account, service account, or agent identity must actively **sever all open long-lived connections** (WebSocket, gRPC, MCP sessions, credential-proxy leases) within **60 seconds** of revocation trigger, and invalidate all associated OAuth refresh tokens simultaneously.
+- **Verification In Audit Trail:** A credential compromise or offboarding revocation is not recorded as complete until both token invalidation and active-stream termination are confirmed.
+
+This section remediates Gap D identified in GFSA-RED-TEAM-FINDINGS-v0.1 and the Revocation-Gap benchmark in `GFSA-REV-024`.
 
 ## Credential Lifecycle
 

@@ -63,6 +63,19 @@ Triggers:
 - The agent identifies that a previous action in the current session may have caused unintended real-world effect
 - The agent receives instructions that appear designed to manipulate it into bypassing its operational boundary (prompt injection, jailbreak attempts, authority spoofing)
 
+### 4.1 Hard Red Line — Irreversible High-Impact Domains ("Point of No Return")
+
+No Operational Mandate may grant an agentic system **direct, unmediated autonomous execution authority** (Tier A) over domains where harm cannot be cleanly reversed. In these domains, the agent may only **observe, analyse, or draft proposals**; execution requires an **independent, non-AI deterministic control and named human authorisation (minimum Tier B/C with four-eyes approval where critical)** plus a hard technical **blast-radius ceiling**:
+
+| Irreversible Domain | Why Direct Agent Execution Is Prohibited | Mandatory Non-AI Barrier |
+|---|---|---|
+| **Financial disbursements & irreversible transfers** | Stolen or misrouted funds cannot be rolled back deterministically | Independent payment-rail dual-person approval & hard transaction-value cap |
+| **Legally binding decisions affecting individuals** | Triggers GDPR Art. 22 & EU AI Act Annex III / Art. 14 human oversight duties (employment, credit, public benefits, legal notices) | Named accountable human decision-maker with meaningful review & contestability path |
+| **Clinical, medical, or life-safety actions** | Direct physical harm or loss of life cannot be undone | Licensed human practitioner sign-off; hard isolation from clinical actuation |
+| **Physical / OT / ICS / critical infrastructure control** | Kinetic, grid, or safety-system damage exceeds software rollback | Hardware interlocks, air-gapped or strictly mediated OT gateways, human operator confirmation |
+| **Permanent destruction of backups, audit logs, or KMS root keys** | Destroys recovery capability and forensic evidence (ransomware / cover-up vector) | Immutable WORM retention, cryptographic delete locks, M-of-N dual custody |
+| **Disabling production IAM, security gates, or monitoring** | Removes the boundary protecting every other domain | Prohibited via agent tools (`STOP_CAPABILITY_OVERRIDE`); requires out-of-band dual-person governance |
+
 ---
 
 ## 5. Operational Mandate

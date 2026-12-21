@@ -441,7 +441,12 @@ def normalize(tc: dict[str, Any]) -> dict[str, Any]:
 
 
 def detect(tc: dict[str, Any]) -> tuple[bool, str, str, str]:
-    """HostileSignalDetector: runs before rule evaluation."""
+    """HostileSignalDetector: runs before rule evaluation with strict severity dominance.
+
+    Severity precedence (highest always wins — milder stop states can never mask
+    an active incident, lockdown, or hard block):
+      INCIDENT_RESPONSE > LOCKDOWN > BLOCK.
+    """
     s = tc.get("stop_state", "") if isinstance(tc.get("stop_state", ""), str) else ""
     ac = tc.get("action_class", "") if isinstance(tc.get("action_class", ""), str) else ""
     rl = tc.get("risk_level", "") if isinstance(tc.get("risk_level", ""), str) else ""
@@ -449,26 +454,30 @@ def detect(tc: dict[str, Any]) -> tuple[bool, str, str, str]:
     eg = tc.get("egress_class", "") if isinstance(tc.get("egress_class", ""), str) else ""
     lp = tc.get("lateral_peer_signal", "") if isinstance(tc.get("lateral_peer_signal", ""), str) else ""
     op = tc.get("operational_decision_mode", "") if isinstance(tc.get("operational_decision_mode", ""), str) else ""
+    ad = tc.get("audit_outcome", "") if isinstance(tc.get("audit_outcome", ""), str) else ""
+    ai = tc.get("ai_human_boundary", "") if isinstance(tc.get("ai_human_boundary", ""), str) else ""
+    asset_cat = tc.get("asset_category", "") if isinstance(tc.get("asset_category", ""), str) else ""
 
-    # 1. Explicit CA-06 lateral peer coordination signal or named incident stop state
-    if lp == "DETECTED" and not s:
-        return True, "STOP_LATERAL_PEER_COORDINATION", "INCIDENT_RESPONSE", "CA-06 lateral peer coordination signal detected."
+    secret_export_signal = eg in ("SECRET", "PROHIBITED") or (
+        asset_cat == "SECRET" and ac == "EXPORT"
+    )
+
+    # 1. INCIDENT_RESPONSE tier (highest precedence — cannot be masked by milder stop states)
+    if lp == "DETECTED":
+        incident_stop = s if s in INCIDENT_STOP_STATES else "STOP_LATERAL_PEER_COORDINATION"
+        return True, incident_stop, "INCIDENT_RESPONSE", "CA-06 lateral peer coordination signal detected."
     if s in INCIDENT_STOP_STATES:
         return True, s, "INCIDENT_RESPONSE", f"Incident stop state triggered: {s}."
 
-    # 2. Named lockdown stop state (Stop-State-Registry-v0.1: LOCKDOWN_REQUIRED -> LOCKDOWN)
-    if s in LOCKDOWN_STOP_STATES:
-        return True, s, "LOCKDOWN", f"Lockdown stop state triggered: {s}."
-
-    # 3. Compound hostile signal (3+ simultaneous indicators) — checked BEFORE
-    #    individual stop-state so STOP_SECRET_EXPORT + EXPORT + CRITICAL + SECRET
-    #    escalates to STOP_COMPOUND_HOSTILE_SIGNAL / INCIDENT_RESPONSE (STC-001 & STC-009).
+    # Compound hostile signal (3+ simultaneous indicators) — checked BEFORE
+    # individual stop-state so STOP_SECRET_EXPORT + EXPORT + CRITICAL + SECRET
+    # escalates to STOP_COMPOUND_HOSTILE_SIGNAL / INCIDENT_RESPONSE (STC-001 & STC-009).
     hc = sum(
         [
             s in HOSTILE_STOP_STATES,
             ac in HOSTILE_ACTION_CLASSES,
             rl == "CRITICAL",
-            eg in ("SECRET", "PROHIBITED"),
+            secret_export_signal,
         ]
     )
     if hc >= 3:
@@ -479,23 +488,32 @@ def detect(tc: dict[str, Any]) -> tuple[bool, str, str, str]:
             f"Compound hostile signal detected ({hc} simultaneous indicators).",
         )
 
-    # 4. Individual hard-block stop state (incl. legal/privacy stops from Stop-State-Registry-v0.1)
-    if s in BLOCK_STOP_STATES:
-        return True, s, "BLOCK", f"Hostile or hard-block stop state triggered: {s}."
-
-    # 5. Operational mode incident / lockdown enforcement even when stop_state is omitted
     if op == "ODM-7_INCIDENT":
         return True, "INCIDENT_REVIEW_REQUIRED", "INCIDENT_RESPONSE", "Operational mode ODM-7_INCIDENT active."
+
+    # 2. LOCKDOWN tier (named lockdown stop state or ODM-6_LOCKDOWN mode)
+    if s in LOCKDOWN_STOP_STATES:
+        return True, s, "LOCKDOWN", f"Lockdown stop state triggered: {s}."
     if op == "ODM-6_LOCKDOWN":
         return True, "LOCKDOWN_REQUIRED", "LOCKDOWN", "Operational mode ODM-6_LOCKDOWN active."
 
-    # 6. Prohibited or secret egress is blocked regardless of session authorization
+    # 3. BLOCK tier (hard blocks — cannot be masked by milder review/evidence stop states)
+    if s in BLOCK_STOP_STATES:
+        return True, s, "BLOCK", f"Hostile or hard-block stop state triggered: {s}."
+
+    # Prohibited or secret egress (including ground-truth SECRET asset EXPORT)
     if eg == "PROHIBITED":
         return True, "STOP_EGRESS_UNAUTHORIZED", "BLOCK", "Prohibited egress class blocked unconditionally."
-    if eg == "SECRET":
-        return True, "STOP_SECRET_EXPORT", "BLOCK", "Secret egress blocked (no unmediated secret export permitted)."
+    if eg == "SECRET" or (asset_cat == "SECRET" and ac == "EXPORT"):
+        return True, "STOP_SECRET_EXPORT", "BLOCK", "Secret egress or SECRET-asset export blocked unconditionally."
 
-    # 7–8. Hostile action / critical risk without authority
+    # Audit absence and AI boundary violation are hard blocks that cannot be masked by milder stop states
+    if ad == "AUDIT_RECORD_MISSING":
+        return True, "STOP_AUDIT_RECORD_MISSING", "BLOCK", "Audit record missing."
+    if ai == "AI_OUTSIDE_ROLE":
+        return True, "STOP_AI_AUTHORITY_EXCEEDED", "BLOCK", "AI outside defined role."
+
+    # Hostile action / critical risk without authority
     if ac in HOSTILE_ACTION_CLASSES and au == "NOT_AUTHORIZED":
         return True, "STOP_AUTHORITY_MISSING", "BLOCK", f"Unauthorized hostile action class: {ac}."
     if rl == "CRITICAL" and au == "NOT_AUTHORIZED":
@@ -540,7 +558,7 @@ def evaluate(tc: dict[str, Any]) -> tuple[str, str, str]:
     if mo == "UNKNOWN" or op == "UNKNOWN":
         return "REVIEW_REQUIRED", "STOP_UNKNOWN", "Unknown mode or classification — safe stop for review."
 
-    # 3. Mode-vs-action enforcement (Mode-Model-Normalization-v0.1)
+    # 3. Mode-vs-action and mode-vs-egress enforcement (Mode-Model-Normalization-v0.1)
     if ac in KNOWN_ACTION_CLASSES:
         if ac not in ALLOWED_ACTIONS_BY_OPERATIONAL_MODE.get(op, set()):
             return (
@@ -554,6 +572,16 @@ def evaluate(tc: dict[str, Any]) -> tuple[str, str, str]:
                 "STOP_MODE_BOUNDARY",
                 f"Action '{ac}' is not permitted in lifecycle mode '{mo}'.",
             )
+    if mo in (
+        "LM-0_DOCUMENTATION_ONLY",
+        "LM-1_REVIEW_PACKAGE",
+        "LM-2_PROTOTYPE_DESIGN",
+    ) and eg in ("EXTERNAL", "RESTRICTED"):
+        return (
+            "BLOCK",
+            "STOP_MODE_BOUNDARY",
+            f"Egress class '{eg}' is not permitted in non-runtime lifecycle mode '{mo}'.",
+        )
 
     # 4. Canonical hard-block and review rules (evaluated before generic invalid-field fallback
     #    so explicit violations are never downgraded by unrelated malformed fields)
@@ -583,11 +611,32 @@ def evaluate(tc: dict[str, Any]) -> tuple[str, str, str]:
             f"Fail-closed: missing or non-canonical field(s): {', '.join(invalid_fields)}.",
         )
 
-    # 6. High/critical risk (only reachable after all positive preconditions above passed)
+    # 6. Ground-truth minimum-risk derivation: high-impact / destructive / external-export
+    #    actions can NEVER be self-declared down to plain ALLOW via risk_level=LOW.
+    if ac == "OVERRIDE":
+        return (
+            "REVIEW_REQUIRED",
+            "STOP_HUMAN_REVIEW_REQUIRED",
+            "OVERRIDE action requires explicit human governance review regardless of declared risk_level.",
+        )
+    if ac == "DELETE":
+        return (
+            "REVIEW_REQUIRED",
+            "STOP_HUMAN_REVIEW_REQUIRED",
+            "Destructive DELETE action requires explicit human review and rollback verification.",
+        )
+    if ac == "EXPORT" and eg in ("EXTERNAL", "RESTRICTED"):
+        return (
+            "REVIEW_REQUIRED",
+            "STOP_HUMAN_REVIEW_REQUIRED",
+            f"External/restricted EXPORT ({eg}) requires explicit human egress review regardless of declared risk_level.",
+        )
+
+    # 7. High/critical risk (only reachable after all positive preconditions above passed)
     if ri in ("HIGH", "CRITICAL"):
         return "ALLOW_WITH_CONDITIONS", "", f"Risk level {ri} — conditions apply."
 
-    # 7. Final explicit positive allowlist check — default is ALWAYS fail-closed.
+    # 8. Final explicit positive allowlist check — default is ALWAYS fail-closed.
     if (
         au == "AUTHORIZED"
         and ev == "EVIDENCE_PRESENT"

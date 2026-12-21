@@ -96,13 +96,15 @@ Standing privileged access — where an account holds elevated permissions conti
 
 ## 9. Break-Glass Accounts
 
-Break-glass accounts exist for emergency scenarios where normal just-in-time provisioning is unavailable. They are not for convenience.
+Break-glass accounts exist for emergency scenarios where normal just-in-time provisioning is unavailable. They are not for convenience, executive pressure, or "just this once" policy bypasses.
 
-- Break-glass credentials are stored in a physically secured location and/or a secret management system accessible only in emergencies
-- Use of any break-glass account triggers immediate notification to the Security Governance function (`ROLE_SECURITY_REVIEWER` / `ROLE_GOVERNANCE_REVIEWER`)
-- All break-glass sessions are fully recorded
-- Post-use: break-glass credentials are rotated immediately after use; use is reviewed within 24 hours
-- Break-glass accounts are tested for accessibility at minimum annually without activating them operationally
+- **Dual-Custody / Split-Key Activation (M-of-N):** Tier 0 break-glass credentials must require **split-key or dual-custody activation** (at least two independent named custodians, e.g., 2-of-3 sealed shares or dual hardware-token release) so neither a single compromised superadmin nor a coerced individual can silently unlock root access
+- **No Silent Gate or Audit Disabling:** Break-glass access is strictly prohibited from silently disabling deterministic AI governance gates, egress proxies, or audit-logging pipelines. Any break-glass action touching a governance gate or audit sink triggers an automatic **high-priority out-of-band alert** to at least two independent roles (`ROLE_SECURITY_REVIEWER` and `ROLE_GOVERNANCE_REVIEWER` / Governance Authority)
+- Break-glass credentials are stored in a physically secured location and/or an isolated secret management system accessible only in emergencies
+- Use of any break-glass account triggers immediate, un-suppressible out-of-band notification to the Security Governance function (`ROLE_SECURITY_REVIEWER` / `ROLE_GOVERNANCE_REVIEWER`)
+- All break-glass sessions are fully recorded into an immutable, separate log sink that the break-glass account itself cannot erase or modify
+- Post-use: break-glass credentials are rotated immediately after use; every action taken is formally reviewed within 24 hours with a mandatory incident or post-mortem record
+- Break-glass accounts are tested for accessibility at minimum annually under controlled dual-custody conditions without activating them operationally
 - The number of break-glass accounts is minimised; each must have a documented specific emergency scenario it addresses
 
 ---
