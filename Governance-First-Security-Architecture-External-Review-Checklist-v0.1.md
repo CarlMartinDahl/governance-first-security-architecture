@@ -243,14 +243,14 @@ Reviewer questions:
 
 ## Compliance Review
 
-Please review the GDPR, EU AI Act (Regulation (EU) 2024/1689), and NIS2 alignment language.
+Please review the GDPR, EU AI Act (Regulation (EU) 2024/1689 as amended by Regulation (EU) 2026/1744 — Digital Omnibus on AI), and NIS2 alignment language.
 
 Questions:
 
 - Is the language appropriately cautious, and does it avoid claiming compliance?
 - Are WORM/tamper-evident audit logs reconciled cleanly with GDPR Art. 5(1)(e) storage limitation and Art. 17 erasure (payload separation / crypto-shredding)?
 - Is the statutory DPO boundary (GDPR Arts. 37–39 & Art. 38(3)/(6) independence) cleanly separated from operational approvers and corporate legal counsel?
-- Are currently binding 2025–2026 EU AI Act duties adequately hooked (Art. 4 literacy, Art. 5 prohibited practices, Art. 19/26(6) 6-month log floor vs. Art. 18(1) 10-year provider docs, Art. 25 reclassification, Art. 27 FRIA, Art. 50 external transparency, Art. 73 incident reporting)?
+- Are currently binding 2025–2026 EU AI Act duties cleanly separated from upcoming high-risk deadlines and adequately hooked — specifically: currently applicable **Art. 4** (amended AI literacy support), **Art. 4a** (bias-testing legal basis), **Art. 5(1)(a)–(h)** & **Art. 5(1)(ba)/(bb)** (prohibited practices, incl. 2 Dec 2026 non-consensual intimate material / CSAM bans), and **Art. 50** (external transparency & Art. 50(2) machine-readable marking, whose Art. 111(4) grace period ended 2 Dec 2026) vs. upcoming high-risk obligations (**Annex III: 2 Dec 2027**; **Annex I: 2 Aug 2028** — Art. 19/26(6) 6-month log floor vs. Art. 18(1) 10-year provider docs, Art. 15/CRA interplay, Art. 25 reclassification & Art. 111(2) significant design changes, Art. 27 FRIA, Art. 73 incident reporting)?
 - Are GDPR Art. 22 automated decision-making / *SCHUFA* anti-rubber-stamping safeguards and EU AI Act Art. 14(4)(b) automation-bias controls sufficient?
 - Are *Schrems II* Transfer Impact Assessments (TIAs), supplementary measures, and Art. 88 / works-council employee-monitoring limits properly addressed?
 - What legal/compliance expertise is required, and which parts must not be applied operationally without qualified counsel?

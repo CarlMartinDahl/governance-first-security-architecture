@@ -258,6 +258,32 @@ Each feedback item should identify prototype impact:
 
 ## Recorded Feedback
 
+### Feedback Item GFSA-REV-019
+
+```text
+feedback_id: GFSA-REV-019
+reviewer_id: OWNER-REG-2026-12-21 (Martin Dahl + AI-assisted primary-source regulatory check)
+reviewer_type: Owner-authorized regulatory-baseline alignment to enacted EU AI Act amendments and official European Commission operational guidelines (not legal advice or external validation)
+date_received: 2026-12-21
+source_document: Primary-source verification of Regulation (EU) 2026/1744 (Digital Omnibus on AI, OJ L 2026/1744, 24 July 2026, in force 27 July 2026) and official European Commission AI Act operational guidelines through 2026-12-21
+feedback_summary: Regulatory check identified that v0.1.1 still reflected the original Regulation (EU) 2024/1689 Art. 113 high-risk dates (2 August 2026 for Annex III; 2 August 2027 for Annex I) without incorporating Regulation (EU) 2026/1744 (Digital Omnibus on AI) or the 2 December 2026 milestones. Owner directed aligning GFSA to current EU AI Act text and official Commission guidelines as a practical governance design tool (what to control and how) without expanding model scope or making compliance claims.
+source_reference: OJ L 2026/1744 (EUR-Lex); EC Guidelines on AI System Definition, Prohibited AI Practices (+ Art. 5(1)(ba)/(bb) Draft Addendum), and Article 50 Transparency / Code of Practice
+affected_document: Governance-First-Security-Architecture-GDPR-EU-AI-Act-Alignment-v0.1.md; Governance-First-Security-Architecture-External-Review-Checklist-v0.1.md; Governance-First-Security-Architecture-Assessment-Worksheet-v0.1.md; Governance-First-Security-Architecture-Framework-Delta-And-Scope-Map-v0.1.md; CITATION.cff; Governance-First-Security-Architecture-Post-Review-Revision-Log-v0.1.md
+affected_section: EU AI Act source baseline, Current AI Act Timing Boundary, official guidelines-as-design-tool table, Art. 4/4a/5(1)(ba)-(bb)/6(3)/15-CRA/50(2)/111(2)/111(4)/113 hooks, Gate 0 workshop pre-screen, Compliance Review checklist, Framework Delta row, CITATION.cff v0.1.2
+feedback_category: LEGAL_COMPLIANCE_RISK; DOCUMENTATION_CLARITY; SCOPE
+severity: HIGH
+action_type: CLARIFY_TEXT
+decision: ACCEPT
+assigned_owner: Project owner
+required_reviewer: ROLE_LEGAL_COMPLIANCE_REVIEWER; ROLE_PRIVACY_REVIEWER; ROLE_GOVERNANCE_REVIEWER
+status: RESOLVED
+resolution_summary: Updated EU AI Act alignment baseline to 2026-12-21 reflecting Regulation (EU) 2026/1744: (1) separated currently binding 2025-2026 duties (amended Art. 4 literacy support, Art. 4a bias-testing basis, Art. 5(1)(a)-(h) & 2 Dec 2026 Art. 5(1)(ba)/(bb) non-consensual intimate material / CSAM bans, Art. 50 transparency & 2 Dec 2026 end of Art. 111(4) grace period for Art. 50(2) machine-readable marking) from deferred high-risk dates (Annex III: 2 Dec 2027; Annex I: 2 Aug 2028); (2) mapped official European Commission operational guidelines (AI System Definition, Prohibited Practices, Art. 50 Guidelines & Code of Practice, Draft Art. 6 Classification) plus Art. 15/CRA interplay and Art. 111(2) significant design changes directly to existing GFSA governance hooks; (3) updated Gate 0 workshop pre-screen, External Review Checklist, Framework Delta Matrix, and CITATION.cff (0.1.2).
+linked_change: Branch fix/eu-ai-act-omnibus-alignment-v0.1.2
+do_not_claim_impact: This regulatory-baseline correction does NOT constitute legal advice, EU AI Act or GDPR compliance, external validation, security certification, or Phase 3 authorization. Qualified counsel must verify legal applicability for any real use case.
+prototype_impact: PROTOTYPE_DOC_UPDATE_ONLY
+notes: Bounded factual and guideline-mapping update only; documentation freeze against model expansion and Phase 3 implementation block remain in force while awaiting external legal/CISO review.
+```
+
 ### Feedback Item GFSA-REV-018
 
 ```text

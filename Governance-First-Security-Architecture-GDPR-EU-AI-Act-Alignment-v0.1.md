@@ -23,32 +23,57 @@ It is intended to map the architecture's governance ideas to GDPR and EU AI Act 
 Source baseline last reviewed:
 
 ```text
-2026-11-24
+2026-12-21
 ```
 
 This document is based on high-level alignment with:
 
 - GDPR personal data processing principles, including lawfulness, fairness, transparency, purpose limitation, data minimisation, storage limitation, accuracy, integrity/confidentiality, and accountability.
-- EU AI Act governance concepts, including risk-based AI governance, prohibited/high-risk/limited/minimal risk framing, transparency, human oversight, documentation, and risk management.
+- EU AI Act governance concepts under **Regulation (EU) 2024/1689**, **as amended by Regulation (EU) 2026/1744 (Digital Omnibus on AI)**, including risk-based AI governance, prohibited/high-risk/limited/minimal risk framing, transparency, human oversight, documentation, cybersecurity interplay, and risk management.
 
 This document should be reviewed by qualified legal/compliance professionals before being used for any compliance purpose.
 
-Primary review sources:
+Primary review sources and official operational guidelines:
 
 - [Regulation (EU) 2016/679 (GDPR)](https://eur-lex.europa.eu/eli/reg/2016/679/oj)
-- [Regulation (EU) 2024/1689 (AI Act)](https://eur-lex.europa.eu/eli/reg/2024/1689/oj?locale=en)
+- [Regulation (EU) 2024/1689 (EU AI Act)](https://eur-lex.europa.eu/eli/reg/2024/1689/oj?locale=en)
+- [Regulation (EU) 2026/1744 (Digital Omnibus on AI, OJ L 2026/1744, 24 July 2026)](https://eur-lex.europa.eu/eli/reg/2026/1744/oj/eng)
 - [European Commission AI Act implementation overview](https://digital-strategy.ec.europa.eu/en/policies/regulatory-framework-ai)
+- [European Commission Guidelines on the AI System Definition](https://digital-strategy.ec.europa.eu/en/library/commission-publishes-guidelines-ai-system-definition-facilitate-first-ai-acts-rules-application)
+- [European Commission Guidelines on Prohibited AI Practices (incl. Draft Addendum for Art. 5(1)(ba)/(bb))](https://digital-strategy.ec.europa.eu/en/library/commission-publishes-guidelines-prohibited-artificial-intelligence-ai-practices-defined-ai-act)
+- [European Commission Guidelines on Transparency Obligations under Article 50](https://digital-strategy.ec.europa.eu/en/policies/guidelines-ai-transparency-obligations)
+- [Code of Practice on Transparency of AI-generated Content](https://digital-strategy.ec.europa.eu/en/policies/code-practice-ai-generated-content)
 
 ## Current AI Act Timing Boundary
 
-Under Regulation (EU) 2024/1689 (Art. 113) as of `2026-11-24`:
+Under **Regulation (EU) 2024/1689** as amended by **Regulation (EU) 2026/1744 (Digital Omnibus on AI)** (adopted 8 July 2026, published 24 July 2026, entered into force **27 July 2026**), as reviewed on `2026-12-21`:
 
-- **2 February 2025 (currently applicable):** Chapter I & II — **Art. 4** (AI literacy for providers and deployers) and **Art. 5** (prohibited AI practices).
-- **2 August 2025 (currently applicable):** Chapter V (**Arts. 51–56** GPAI model obligations) and Chapter VII governance and penalty provisions.
-- **2 August 2026 (currently applicable):** General application of the Act, including **Art. 50** (external transparency obligations) and **Annex III high-risk AI obligations** (including **Art. 12/19/26(6)** 6-month minimum operational log retention, **Art. 14** human oversight, **Art. 18(1)** 10-year provider compliance documentation, **Art. 25** deployer-to-provider reclassification, **Art. 26** deployer duties, **Art. 27** Fundamental Rights Impact Assessments (FRIA), and **Art. 73** serious incident reporting).
-- **2 August 2027:** High-risk AI systems embedded as safety components in Annex I harmonized product legislation (Art. 113(c)).
+- **2 February 2025 (currently applicable):** Chapter I & II — **Art. 4** (AI literacy, as amended by Regulation (EU) 2026/1744 requiring providers and deployers to *take measures to support the development of AI literacy* of staff and operators) and **Art. 5(1)(a)–(h)** (original eight prohibited AI practices).
+- **2 August 2025 (currently applicable):** Chapter V (**Arts. 51–56** GPAI model obligations) and Chapter VII governance and Article 99 penalty framework.
+- **27 July 2026 (in force):** **Regulation (EU) 2026/1744** enters into force — inserting **Art. 4a** (extending the exceptional legal basis under strict Art. 10(5) / GDPR Art. 9(2)(g) safeguards to process special-category data for **bias detection and correction** to deployers of high-risk AI systems and to providers/deployers of other AI systems/models), explicitly reflecting **Art. 15 ↔ Cyber Resilience Act (Regulation (EU) 2024/2847, Art. 12)** cybersecurity presumption-of-conformity interplay, extending SME proportionality/simplified QMS and fine-cap protections to **small mid-cap enterprises (SMCs)**, streamlining **Art. 6(3) / Annex VIII** registration (while retaining mandatory pre-deployment documented assessments), expanding AI regulatory sandboxes (including an EU-level AI Office sandbox), and setting amended **Art. 113** & **Art. 111** application dates.
+- **2 August 2026 (currently applicable):** General application date of the Act, including Commission **Art. 101** enforcement powers over GPAI model providers and **Art. 50** transparency obligations (human-AI interaction notice, synthetic-content marking, emotion/biometric notice, deepfake/public-interest text disclosure) for AI systems placed on the market on or after 2 August 2026.
+- **2 December 2026 (currently applicable):**
+  - Two new **Art. 5** prohibited practices apply to both providers and deployers: **Art. 5(1)(ba)** (generating or manipulating realistic non-consensual intimate material of identifiable natural persons without explicit consent) and **Art. 5(1)(bb)** (generating or manipulating child sexual abuse material under Directive 2011/93/EU, preserving lawful national "without right" defences such as authorized compliance red-teaming and evaluation per Recital 13).
+  - End of the **Art. 111(4)** four-month transitional period: providers of generative AI systems placed on the market *before* 2 August 2026 must now also apply **Art. 50(2)** machine-readable marking of synthetic content.
+- **2 December 2027 (upcoming — deferred by Regulation (EU) 2026/1744, Art. 113):** Stand-alone **Annex III** high-risk AI obligations (**Art. 6(2)** and Chapter III Sections 1–3, including **Art. 12/19/26(6)** 6-month minimum operational log retention, **Art. 14** human oversight, **Art. 15** accuracy/robustness/cybersecurity, **Art. 18(1)** 10-year provider compliance documentation, **Art. 25** deployer-to-provider reclassification, **Art. 26** deployer duties, **Art. 27** Fundamental Rights Impact Assessments (FRIA), and **Art. 73** serious incident reporting). Under **Art. 111(2)** (clarified at type-and-model level), legacy high-risk systems placed on the market before that date trigger full high-risk requirements upon a *significant design change*.
+- **2 August 2028 (upcoming — deferred by Regulation (EU) 2026/1744, Art. 113):** High-risk AI systems embedded as safety components in **Annex I** Union harmonisation product legislation (**Art. 6(1)**).
 
-The applicable date, role (provider vs. deployer), system category, and any subsequently enacted Official Journal amendments must be re-verified against current primary legal sources for each actual use case by qualified counsel. This document does not determine legal applicability.
+The applicable date, role (provider vs. deployer), system category, SME/SMC status, and any subsequently enacted Official Journal acts, harmonised standards, or Commission guidelines must be re-verified against current primary legal sources for each actual use case by qualified counsel. This document does not determine legal applicability.
+
+## Using Official EU AI Act Guidelines As A Design Tool
+
+Rather than treating EU AI Act requirements solely as a late-stage legal hurdle, GFSA treats enacted text and official European Commission guidelines (interpretive, non-binding; authoritative interpretation rests with the CJEU) as a structured engineering checklist to clarify **what** must be controlled and **how** governance gates should be wired:
+
+| Official EU AI Act Text / Guideline | Concrete Design Question Answered | Direct GFSA Architecture Hook |
+|---|---|---|
+| **AI System Definition Guidelines** (EC, Feb 2025) | Which components are regulated AI systems vs. deterministic traditional software? | Reinforces GFSA's **Tier 1 / Tier 2 split** (`Framework-Delta-And-Scope-Map-v0.1`): keep hard security/policy enforcement in deterministic code (policy-as-code / OPA / Cedar), not in non-deterministic LLMs |
+| **Prohibited Practices Guidelines + Draft Addendum for Art. 5(1)(ba)/(bb)** (EC, Feb 2025 / Dec 2026) | Which use cases must be hard-blocked, and what technical safeguards are expected for generative providers vs. deployers? | `STOP_PROHIBITED_AI_USE` pre-deployment gate; runtime prompt/output guardrails, content filtering, abuse detection, and documented compliance red-teaming boundaries (Recital 13) |
+| **Art. 50 Transparency Guidelines (July / OJ Nov 2026) & Code of Practice** | When and how must human-AI interaction, deepfakes, public-interest text, and machine-readable synthetic content be disclosed or marked? | Explicit external disclosure & Art. 50(2) marking check in Gate 0 (`Assessment-Worksheet-v0.1`) and Egress/Output boundary before user-facing release |
+| **Art. 4 (Amended AI Literacy) & Art. 4a (Bias Testing Basis)** (`2026/1744`) | How to structure proportionate staff/operator literacy and lawful bias testing using sensitive data? | Role-based operator training hooks (`Security-Awareness-And-Training-Governance-v0.1`) and counsel-verified Art. 4a / GDPR Art. 9(2)(g) safeguards when testing models for bias |
+| **Draft High-Risk Classification Guidelines (Art. 6, May/June 2026) & Art. 6(3) Exception** | Is a workflow high-risk under Annex I/III, or exempt as a narrow preparatory task (never profiling)? | Mandatory documented pre-deployment assessment before relying on Art. 6(3) (`Assessment-Worksheet-v0.1` Gate 0 + `ROLE_LEGAL_COMPLIANCE_REVIEWER`) |
+| **Art. 25 Reclassification & Art. 111(2) Significant Design Changes** (`2026/1744`) | When does an engineering change (fine-tuning, repurposing, major redesign) trigger full provider or high-risk obligations? | Wired directly into `Capability-Change-Gate-v0.1`: model fine-tuning, intended-purpose drift, or major architecture redesign cannot bypass legal reclassification review |
+| **Art. 15 ↔ Cyber Resilience Act (`Regulation (EU) 2024/2847`, Art. 12)** (`2026/1744`, Recital 19) | How to avoid duplicating cybersecurity compliance work across EU product/AI laws? | Aligns GFSA cybersecurity controls (patch governance, egress, secrets, tamper-evident logs) to support unified CRA + AI Act Art. 15 evidence once harmonised standards mature |
+
 
 ## Purpose
 
@@ -276,16 +301,16 @@ Policy expression:
 AI may propose. Meaningful, non-rubber-stamped human governance must decide where legally or risk-required.
 ```
 
-### 3. Transparency And Traceability (EU AI Act Art. 50)
+### 3. Transparency And Traceability (EU AI Act Art. 50 — Currently Binding)
 
 Governance goal:
 
-AI involvement must be traceable internally **and** disclosed externally to affected natural persons where required under **EU AI Act Art. 50** (human-AI interaction notice under Art. 50(1), machine-readable marking of synthetic content under Art. 50(2), emotion/biometric notice under Art. 50(3), and deepfake/public-interest text disclosure under Art. 50(4)).
+AI involvement must be traceable internally **and** disclosed externally to affected natural persons where required under **EU AI Act Art. 50** (applicable since 2 August 2026; **Art. 111(4)** grace period for pre-2-August-2026 generative systems under **Art. 50(2)** ended **2 December 2026**): human-AI interaction notice under Art. 50(1), machine-readable marking of synthetic content under Art. 50(2), emotion/biometric notice under Art. 50(3), and deepfake/public-interest text disclosure under Art. 50(4), informed by the Commission's Art. 50 Guidelines and Code of Practice on Transparency of AI-generated Content.
 
 Architecture support:
 
 - internal AI assistance audit event and non-authorization labels
-- external user-facing AI interaction and synthetic-content disclosure check (`Art. 50`)
+- external user-facing AI interaction and synthetic-content marking/disclosure check (`Art. 50`)
 - source references, uncertainty marking, and decision chain record
 
 Policy expression:
@@ -294,17 +319,18 @@ Policy expression:
 AI recommendation is not authorization, and external AI interaction must be transparently disclosed where legally required.
 ```
 
-### 4. Technical Documentation, AI Literacy And Record-Keeping (Arts. 4, 11, 12, 18, 19, 26, 27, 73)
+### 4. Technical Documentation, AI Literacy And Record-Keeping (Arts. 4, 4a, 11, 12, 18, 19, 25, 26, 27, 73, 111(2))
 
 Governance goal:
 
-AI-supported systems should preserve privacy-minimised documentation and logs that support compliance review, while respecting distinct statutory retention duties (**Arts. 19(1)/26(6)**: minimum 6 months for operational logs, subject to GDPR; **Art. 18(1)**: 10 years for provider technical/QMS/conformity documentation), **Art. 4** AI literacy, **Art. 27** Fundamental Rights Impact Assessments (FRIA) where applicable, and **Art. 73** serious-incident reporting (2 / 10 / 15 days).
+AI-supported systems should preserve privacy-minimised documentation and logs that support compliance review, while respecting distinct statutory retention duties (**Arts. 19(1)/26(6)**: minimum 6 months for operational logs, subject to GDPR; **Art. 18(1)**: 10 years for provider technical/QMS/conformity documentation), **Art. 4** AI literacy support (as amended by Regulation (EU) 2026/1744), **Art. 4a** strict safeguards if special-category data is processed for bias detection/correction, **Art. 27** Fundamental Rights Impact Assessments (FRIA) where applicable, and **Art. 73** serious-incident reporting (2 / 10 / 15 days).
 
 Architecture support:
 
 - audit and accountability policy with GDPR Art. 5(1)(e) retention ceilings and payload separation
 - decision events, source/evidence records, review/approval chain, stop-state records
-- capability-change records including **Art. 25 deployer-to-provider reclassification check** (fine-tuning, substantial modification, rebranding, or repurposing into high-risk)
+- capability-change records including **Art. 25 deployer-to-provider reclassification check** (fine-tuning, substantial modification, rebranding, or repurposing into high-risk) and **Art. 111(2) significant design-change check** for legacy high-risk systems
+- mandatory pre-deployment documented assessment before relying on any **Art. 6(3)** non-high-risk exception
 - `STOP_DPIA_OR_FRIA_REQUIRED` gate before deploying high-risk processing
 
 Policy expression:
@@ -313,11 +339,11 @@ Policy expression:
 No governance or capability change without trace, literacy readiness, and statutory impact review.
 ```
 
-### 5. Accuracy, Robustness, And Security-Oriented Controls
+### 5. Accuracy, Robustness, And Security-Oriented Controls (Art. 15 & CRA Interplay)
 
 Governance goal:
 
-AI-supported outputs should not be treated as reliable without verified evidence sufficiency, bounded uncertainty handling, and security boundaries.
+AI-supported outputs should not be treated as reliable without verified evidence sufficiency, bounded uncertainty handling, and security boundaries. Where products with digital elements are in scope, cybersecurity controls should align with **EU AI Act Art. 15** and its explicit **Cyber Resilience Act (Regulation (EU) 2024/2847, Art. 12)** interplay (as reflected in Regulation (EU) 2026/1744, Recital 19) to avoid duplicated assurance.
 
 Architecture support:
 
@@ -337,12 +363,13 @@ No verified evidence sufficiency and bounded uncertainty, no execution.
 
 Governance goal:
 
-The architecture must block AI uses that fall within **EU AI Act Art. 5** prohibited practices (binding since 2 February 2025, e.g., workplace emotion inference under Art. 5(1)(f), social scoring, manipulative exploitation) or lack a verified GDPR lawful basis.
+The architecture must block AI uses that fall within **EU AI Act Art. 5** prohibited practices — both **Art. 5(1)(a)–(h)** (binding since 2 February 2025, e.g., workplace emotion inference under Art. 5(1)(f), social scoring, manipulative exploitation) and **Art. 5(1)(ba)–(bb)** (binding since **2 December 2026** under Regulation (EU) 2026/1744: generating or manipulating realistic non-consensual intimate material of identifiable natural persons without explicit consent, or child sexual abuse material under Directive 2011/93/EU, while preserving lawful national "without right" defences for authorized compliance red-teaming and evaluation) — or that lack a verified GDPR lawful basis.
 
 Architecture support:
 
 - canonical `STOP_PROHIBITED_AI_USE` stop state (`BLOCK`, or `INCIDENT_RESPONSE` if already deployed)
 - canonical `STOP_LAWFUL_BASIS_MISSING` and `STOP_UNAPPROVED_CROSS_BORDER_TRANSFER` stop states
+- runtime prompt/output guardrails, content filtering, and abuse detection where generative capabilities are exposed
 - mandatory pre-deployment legal/privacy review gate and statutory DPO consultation boundary (GDPR Arts. 37–39)
 
 Policy expression:
@@ -355,15 +382,15 @@ Prohibited AI practices and legally unsupported processing are hard-blocked befo
 
 AI governance/legal review (with statutory DPO consultation where personal data is involved) is required before defining:
 
-- whether a use case is prohibited (Art. 5), high-risk (Annex I / Annex III, including Annex III(4)(b) workplace monitoring), limited-risk (Art. 50), or minimal-risk
-- provider versus deployer responsibilities and **Art. 25** reclassification triggers (fine-tuning, substantial modification, rebranding)
-- conformity assessment, CE marking, and **Art. 18(1)** 10-year provider documentation vs. **Arts. 19(1)/26(6)** 6-month operational log retention
-- **Art. 4** AI literacy training obligations
+- whether a component qualifies as an AI system (EC AI System Definition Guidelines) and whether a use case is prohibited (**Art. 5(1)(a)–(h) & (ba)–(bb)**), high-risk (**Annex I** / **Annex III**, incl. Annex III(4)(b) workplace monitoring and **Art. 6(3)** documented exception), limited-risk (**Art. 50**), or minimal-risk
+- provider versus deployer responsibilities, **Art. 25** reclassification triggers (fine-tuning, substantial modification, rebranding), and **Art. 111(2)** significant design changes on legacy systems
+- conformity assessment, CE marking, **Art. 15 ↔ Cyber Resilience Act** interplay, SME/SMC proportionality, and **Art. 18(1)** 10-year provider documentation vs. **Arts. 19(1)/26(6)** 6-month operational log retention
+- **Art. 4** AI literacy support measures (as amended by Regulation (EU) 2026/1744) and **Art. 4a** strict bias-testing legal basis where special-category data is processed
 - **Art. 14** human oversight & automation-bias controls and **GDPR Art. 22** automated decision-making / contestability
 - **Art. 27** Fundamental Rights Impact Assessments (FRIA) and **GDPR Art. 35/36** DPIAs / prior consultation
-- **Art. 50** external transparency and synthetic-content marking duties
+- **Art. 50** external transparency and **Art. 50(2)** machine-readable synthetic-content marking duties (EC Guidelines & Code of Practice)
 - **Art. 73** serious-incident reporting (2 / 10 / 15 days) and post-market monitoring
-- GPAI-related duties (Arts. 51–56) where relevant
+- GPAI-related duties (Arts. 51–56) and AI Office exclusive supervisory scope where relevant
 
 This architecture must not classify regulated AI use cases without expert review.
 
@@ -371,15 +398,15 @@ This architecture must not classify regulated AI use cases without expert review
 
 | Architecture Control | GDPR Alignment Goal | EU AI Act Alignment Goal |
 |---|---|---|
-| Lawful basis & purpose check (`STOP_LAWFUL_BASIS_MISSING`) | Art. 5(1)(b), Art. 6(1), Art. 9(2) | Use-case governance |
+| Lawful basis & purpose check (`STOP_LAWFUL_BASIS_MISSING`) | Art. 5(1)(b), Art. 6(1), Art. 9(2) | Use-case governance & Art. 4a strict bias-testing basis |
 | Data minimisation & payload separation | Art. 5(1)(c), Art. 5(1)(e), Art. 17 | Privacy-safe logging (Arts. 12/19/26(6)) |
-| Egress & transfer control (`STOP_UNAPPROVED_CROSS_BORDER_TRANSFER`) | Art. 32, Chapter V (*Schrems II* TIA) | Security and misuse prevention (Art. 15) |
+| Egress & transfer control (`STOP_UNAPPROVED_CROSS_BORDER_TRANSFER`) | Art. 32, Chapter V (*Schrems II* TIA) | Security, misuse prevention & CRA interplay (Art. 15) |
 | Evidence sufficiency & uncertainty marking | Art. 5(1)(d) accuracy / accountability | Accuracy and robustness (Art. 15) |
 | Audit trail & retention ceilings | Art. 5(2) accountability | Record-keeping (Arts. 12, 18, 19, 26(6)) |
 | Human review/approval & anti-rubber-stamping | Art. 22 safeguards & contestability | Human oversight & Art. 14(4)(b) |
-| External AI disclosure | Arts. 13–14 transparency | Art. 50 transparency & synthetic marking |
-| Capability-change gate & Art. 25 check | Art. 25 privacy by design | Provider reclassification & lifecycle control |
-| Prohibited-use & impact gates (`STOP_PROHIBITED_AI_USE`, `STOP_DPIA_OR_FRIA_REQUIRED`) | Arts. 35–36 DPIA / prior consultation | Art. 5 prohibited practices & Art. 27 FRIA |
+| External AI disclosure & synthetic marking | Arts. 13–14 transparency | Art. 50 transparency & Art. 50(2) marking |
+| Capability-change gate & Art. 25 / 111(2) check | Art. 25 privacy by design | Provider reclassification, Art. 6(3) review & legacy redesign control |
+| Prohibited-use & impact gates (`STOP_PROHIBITED_AI_USE`, `STOP_DPIA_OR_FRIA_REQUIRED`) | Arts. 35–36 DPIA / prior consultation | Art. 5(1)(a)–(h) & (ba)–(bb) bans & Art. 27 FRIA |
 | Recovery/incident handling | Arts. 33–34 breach readiness | Art. 73 serious incident reporting |
 
 ## Must-Not-Claim Statements
@@ -410,10 +437,10 @@ This model requires legal/compliance review before compliance claims.
 
 Future versions should preserve:
 
-- purpose of processing and statutory GDPR lawful basis reference (Art. 6(1) / Art. 9(2))
-- DPIA (GDPR Art. 35) / FRIA (EU AI Act Art. 27) and DPO consultation reference where applicable
+- purpose of processing and statutory GDPR lawful basis reference (Art. 6(1) / Art. 9(2), or EU AI Act Art. 4a strict bias-testing basis where applicable)
+- DPIA (GDPR Art. 35) / FRIA (EU AI Act Art. 27), Art. 6(3) non-high-risk assessment (if relied upon), and DPO consultation reference where applicable
 - data categories, asset sensitivity, and Chapter V transfer / TIA reference
-- AI involvement, Art. 50 disclosure status, and Art. 25 provider/deployer classification
+- AI involvement, Art. 50 disclosure / Art. 50(2) synthetic-marking status, and Art. 25 / Art. 111(2) provider/deployer classification
 - human review/approval (including anti-automation-bias check and override record)
 - risk classification and source/evidence basis
 - decision outcome and canonical stop state if blocked
@@ -430,14 +457,15 @@ Future versions should preserve:
 5. Which personal data categories should be out of scope for early versions?
 6. Which AI use cases should be out of scope for early versions?
 7. How should meaningful human oversight (preventing Art. 22 rubber-stamping and Art. 14(4)(b) automation bias) be documented?
-8. How should AI-generated output and user interactions be disclosed under Art. 50?
+8. How should AI-generated output and user interactions be disclosed and machine-readably marked under Art. 50 and the EC Art. 50 Guidelines / Code of Practice?
 9. How should records be retained via WORM metadata + separated/erasable personal-data payloads without violating Art. 5(1)(e) or Art. 17?
 10. When are a statutory **GDPR Art. 35 DPIA** (including Art. 36 prior consultation) and an **EU AI Act Art. 27 FRIA** mandatory for the target workflow?
 
 ## References For Review
 
-- Regulation (EU) 2016/679, including personal-data processing and accountability principles.
-- Regulation (EU) 2024/1689, including risk, human-oversight, transparency, documentation, and governance provisions.
-- European Commission AI Act implementation guidance and current application timeline.
+- Regulation (EU) 2016/679 (GDPR), including personal-data processing and accountability principles.
+- Regulation (EU) 2024/1689 (EU AI Act), as amended by **Regulation (EU) 2026/1744 (Digital Omnibus on AI, OJ L 2026/1744, 24 July 2026)**, including prohibited practices, transparency, high-risk governance, Art. 4/4a literacy & bias-testing provisions, Art. 15/CRA interplay, and amended Arts. 111 & 113 deadlines.
+- Regulation (EU) 2024/2847 (Cyber Resilience Act), Art. 12 interplay with EU AI Act Art. 15.
+- European Commission AI Act operational guidelines (AI System Definition, Prohibited AI Practices + Draft Addendum for Art. 5(1)(ba)/(bb), Article 50 Transparency Guidelines & Code of Practice, and Draft Article 6 High-Risk Classification Guidelines).
 
 These references must be scoped to the selected use case and expanded with formal legal citations during external legal/compliance review.
