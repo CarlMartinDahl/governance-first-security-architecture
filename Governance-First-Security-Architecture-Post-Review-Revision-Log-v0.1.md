@@ -258,6 +258,32 @@ Each feedback item should identify prototype impact:
 
 ## Recorded Feedback
 
+### Feedback Item GFSA-REV-026
+
+```text
+feedback_id: GFSA-REV-026
+reviewer_id: OWNER-SELFAUDIT-2026-12-21 (Martin Dahl + AI-assisted strict A-E pre-outreach self-audit)
+reviewer_type: Owner-authorized adversarial self-audit running our own strict A-E review protocol against v0.1.7 before external distribution (bounded Phase 2 defect remediation — not Phase 3)
+date_received: 2026-12-21
+source_document: Strict A-E self-audit of v0.1.7 (40/40 Stop-State-Registry cross-check, Round 3 simulator & YAML parser fuzzing, NO_NETWORK socket/DNS guard audit, EU regulatory date/citation scan, and corpus drift audit)
+feedback_summary: Running our own strict A-E audit protocol against v0.1.7 confirmed 40/40 exact Stop-State-Registry-to-simulator alignment, zero overclaims, and clean EU regulatory dates/citations — while exposing five concrete defects now remediated: (1) Round 3 simulator bypasses (HIGH): SECRET assets touched via non-EXPORT external actions (EXECUTE/WRITE/READ with egress_class=EXTERNAL) and self-declared low-risk WRITE/EXECUTE against EXTERNAL/RESTRICTED egress still returned ALLOW; tightened detect()/evaluate() and locked RT-29..RT-33 into adversarial_test_cases.yaml (51/51 PASS: 18 standard + 33 adversarial, 0 ALLOW bypasses). (2) NO_NETWORK_GATE DNS & socket completeness (MEDIUM): check_no_network_gate() previously patched only socket.socket and socket.create_connection, leaving socket.getaddrinfo (DNS), socket.create_server, and socket.socketpair unblocked; now blocks and self-tests all of them (aligned with HR-03 DNS-tunneling policy). (3) Parser & crash hardening (MEDIUM): normalize() crashed with TypeError/ValueError on non-dict inputs (None, str), and load_test_cases() silently overwrote duplicate YAML keys; normalize() now fails closed cleanly on non-dict inputs and load_test_cases() raises ValueError on duplicate keys. (4) RAG ACL sync-lag ceiling (MEDIUM): Added explicit ACL sync-latency ceiling and <=60s event-driven revocation invalidation to Data-Classification-And-Handling-Policy-v0.1.md Sec. 8.1. (5) Corpus drift cleanup (LOW): Synchronized Governance-Maturity-Model-v0.1.md (51 PASS / 0 FAIL, HR-01..HR-12/TR-01..TR-09) and PDG-028-Review-Package-v0.1.md header (Conditions Resolved under GFSA-REV-012/-016).
+source_reference: OWNER-STRICT-AE-SELFAUDIT-2026-12-21
+affected_document: governance-simulator/governance_simulator.py; governance-simulator/adversarial_test_cases.yaml; .github/workflows/ci-verify.yml; Governance-First-Security-Architecture-Data-Classification-And-Handling-Policy-v0.1.md; Governance-First-Security-Architecture-Governance-Maturity-Model-v0.1.md; Governance-First-Security-Architecture-PDG-028-Review-Package-v0.1.md; README.md; Security-Reviewer-Bundle-v0.1.md; CITATION.cff; Governance-First-Security-Architecture-Post-Review-Revision-Log-v0.1.md
+affected_section: Simulator NO_NETWORK DNS/socket guard, load_test_cases duplicate-key check, non-dict normalize(), detect()/evaluate() R3 hardening; RT-29..RT-33; ci-verify.yml R3 assertions; Data-Classification Sec. 8.1 ACL sync lag; Maturity Model table; PDG-028 header; README; CITATION.cff v0.1.8
+feedback_category: SECURITY_RISK; TECHNICAL_FEASIBILITY; TEST_COVERAGE; DOCUMENTATION_CLARITY
+severity: HIGH
+action_type: CLARIFY_TEXT; ADD_TEST_CASE
+decision: ACCEPT
+assigned_owner: Project owner
+required_reviewer: ROLE_SECURITY_REVIEWER; ROLE_TECHNICAL_REVIEWER; ROLE_GOVERNANCE_REVIEWER
+status: RESOLVED
+resolution_summary: Closed all five A-E self-audit findings; verified green at 51 PASS / 0 FAIL (18/18 standard + 33/33 adversarial R1-R3, 0 ALLOW bypasses, full socket+DNS NO_NETWORK GATE PASS, non-dict crash-safe, duplicate-key rejection) across both simulator entry points and CI prior to releasing v0.1.8.
+linked_change: Branch fix/self-audit-r3-dns-parser-rag-v0.1.8; v0.1.8 GitHub Release
+do_not_claim_impact: This internal A-E self-audit and Round 3 hardening is bounded Phase 2 defect maintenance only. It does NOT constitute independent external penetration testing, external validation, compliance certification, production readiness, or Phase 3 authorization.
+prototype_impact: PROTOTYPE_TEST_CHANGE
+notes: Demonstrates eating our own dogfood before external outreach; stdlib-only and NO_NETWORK boundaries remain strictly intact.
+```
+
 ### Feedback Item GFSA-REV-025
 
 ```text
@@ -986,6 +1012,7 @@ notes: Blocks prototype implementation discussion until updated.
 
 | Feedback ID | Category | Severity | Affected Document | Decision | Status | Prototype Impact |
 | --- | --- | --- | --- | --- | --- | --- |
+| GFSA-REV-026 | SECURITY_RISK; TECHNICAL_FEASIBILITY; TEST_COVERAGE; DOCUMENTATION_CLARITY | HIGH | governance-simulator (DNS+socket NO_NETWORK guard, duplicate-key parser rejection, non-dict crash safety, R3 SECRET/external-action hardening + RT-29..RT-33); ci-verify.yml; Data-Classification (Sec. 8.1 ACL sync lag); Governance-Maturity-Model; PDG-028-Review-Package; README; Security-Reviewer-Bundle; CITATION.cff (v0.1.8); Post-Review-Revision-Log | ACCEPT | RESOLVED | PROTOTYPE_TEST_CHANGE |
 | GFSA-REV-025 | DOCUMENTATION_CLARITY; SCOPE; TECHNICAL_FEASIBILITY | LOW | Assessment-Worksheet (Sec. 4.1 10-min High-Stakes Red-Flag Check); Workshop-Offer (Cards On The Table 4 Objections + 5 Diagnostic Questions); README (Start Small); Security-Reviewer-Bundle; CITATION.cff (v0.1.7); Post-Review-Revision-Log | ACCEPT | RESOLVED | PROTOTYPE_DOC_UPDATE_ONLY |
 | GFSA-REV-024 | SECURITY_RISK; MISSING_CONTROL; STOP_STATE; TEST_COVERAGE; TECHNICAL_FEASIBILITY | HIGH | governance-simulator (Round 2 severity dominance & ground-truth derivation + RT-22..RT-28); ci-verify.yml; Trust-Boundaries (Boundary 18); PAM (Sec. 9 M-of-N Break-Glass); Data-Classification (Sec. 5 & 8.1 Multi-Tenant/RAG); Data-Egress (Sec. 6.1 Shadow AI); Identity-And-Credential-Governance (<=60s Revocation); MVGK (K-003/K-006); Agentic-Operational-Boundary (Sec. 4.1 Point of No Return); README; Security-Reviewer-Bundle; CITATION.cff (v0.1.6); Post-Review-Revision-Log | ACCEPT | RESOLVED | PROTOTYPE_TEST_CHANGE |
 | GFSA-REV-023 | SECURITY_RISK; MISSING_CONTROL; STOP_STATE; TEST_COVERAGE; TECHNICAL_FEASIBILITY | CRITICAL | governance-simulator (positive-allowlist fail-closed rewrite + RT-01..RT-21 adversarial suite); ci-verify.yml; Data-Egress; Monitoring-And-Detection; Pre-Authorized-Circuit-Breaker; System-Prompt-Governance-Layer; Agentic-Operational-Boundary; README; Security-Reviewer-Bundle; CITATION.cff; Post-Review-Revision-Log | ACCEPT | RESOLVED | PROTOTYPE_TEST_CHANGE |
@@ -1044,21 +1071,21 @@ Current review and release state:
 ```text
 External feedback received:              YES
 Blocking feedback open:                  NO
-Prototype implementation:                PHASE 1 AND PHASE 2 EXECUTED under owner-approved decisions (GFSA-REV-013, GFSA-REV-014, GFSA-REV-016, GFSA-REV-022, GFSA-REV-023, GFSA-REV-024; Prototype-Phase-2-Decision-v0.1) — further implementation NOT AUTHORIZED; Phase 3 requires a new documented owner decision
+Prototype implementation:                PHASE 1 AND PHASE 2 EXECUTED under owner-approved decisions (GFSA-REV-013, GFSA-REV-014, GFSA-REV-016, GFSA-REV-022, GFSA-REV-023, GFSA-REV-024, GFSA-REV-026; Prototype-Phase-2-Decision-v0.1) — further implementation NOT AUTHORIZED; Phase 3 requires a new documented owner decision
 Prototype design discussion authorized:  YES — PDG-028 external review condition satisfied by GFSA-REV-012 (EXT-TECH-003, 2026-09-27)
 Phase 1 acceptance test:                 PASSED — 9 PASS / 0 FAIL (GFSA-REV-013, 2026-09-27)
-Phase 2 acceptance test:                 PASSED — 46 PASS / 0 FAIL (18/18 standard STC-001..018 + 28/28 adversarial Red-Team RT-01..28, 0 ALLOW bypasses) under GFSA-REV-024 (2026-12-21) with strict positive-allowlist fail-closed engine, severity dominance, ground-truth derivation, stdlib-only YAML runner, and deterministic in-process NO_NETWORK socket guard
+Phase 2 acceptance test:                 PASSED — 51 PASS / 0 FAIL (18/18 standard STC-001..018 + 33/33 adversarial Red-Team RT-01..33, 0 ALLOW bypasses) under GFSA-REV-026 (2026-12-21) with strict positive-allowlist fail-closed engine, severity dominance, ground-truth derivation, duplicate-key parser defense, non-dict crash safety, stdlib-only YAML runner, and full in-process socket + DNS NO_NETWORK guard
 Commercial validation authorized:        WORKSHOP/ASSESSMENT DISCOVERY ONLY
 Public GitHub repository:                ACTIVE_AND_VERIFIED
 Public release blockers open:            NO
 Private vulnerability reporting:         ENABLED_AND_PUBLIC_PATH_VERIFIED
-Public review outreach:                  ACTIVE — GFSA-REV-009 IN_REVISION; GFSA-REV-012 through GFSA-REV-025 resolved; independent external legal/DPO and CISO reviews pending
-Internal pre-reviews:                    COMPLETED — GFSA-REV-010 (PDG-028, CLOSED via -011), GFSA-REV-018 (Legal/GDPR/EU AI Act & CISO pre-review, RESOLVED), GFSA-REV-023 (Internal Red-Team R1, RESOLVED), and GFSA-REV-024 (7 High-Stakes Benchmarks & Red-Team R2, RESOLVED; self-assessment caveat applies)
+Public review outreach:                  ACTIVE — GFSA-REV-009 IN_REVISION; GFSA-REV-012 through GFSA-REV-026 resolved; independent external legal/DPO and CISO reviews pending
+Internal pre-reviews:                    COMPLETED — GFSA-REV-010 (PDG-028, CLOSED via -011), GFSA-REV-018 (Legal/GDPR/EU AI Act & CISO pre-review, RESOLVED), GFSA-REV-023 (Internal Red-Team R1, RESOLVED), GFSA-REV-024 (7 High-Stakes Benchmarks & Red-Team R2, RESOLVED), and GFSA-REV-026 (Strict A-E Self-Audit & Red-Team R3, RESOLVED; self-assessment caveat applies)
 SWOT gap remediation:                    COMPLETED — GFSA-REV-011 (2026-09-26); all seven gaps resolved
 External PDG-028 review:                 COMPLETED — GFSA-REV-012 (EXT-TECH-003, 2026-09-27); four conditions resolved
 Corpus sweep and reconciliation:         COMPLETED — GFSA-REV-015 (PR #13/#14) and GFSA-REV-016 (PR #16; issues #3, #4, #5, #8, #9, #10)
-Automated repository verification:       ENABLED — .github/workflows/ci-verify.yml (stdlib-only simulator, NO_NETWORK guard, 28/28 adversarial Red-Team R1+R2 regression suite, canonical vocabulary, and entry-point link checks; GFSA-REV-017, GFSA-REV-023, GFSA-REV-024)
-Baseline release:                        v0.1.7 (citable baseline synchronized with CITATION.cff; GFSA-REV-025)
+Automated repository verification:       ENABLED — .github/workflows/ci-verify.yml (stdlib-only simulator, socket+DNS NO_NETWORK guard, duplicate-key parser check, 33/33 adversarial Red-Team R1-R3 regression suite, canonical vocabulary, and entry-point link checks; GFSA-REV-017, -023, -024, -026)
+Baseline release:                        v0.1.8 (citable baseline synchronized with CITATION.cff; GFSA-REV-026)
 Open blocking items:                     NONE for repository consistency — Gap O empirical validation (GFSA-REV-009) and independent external legal/DPO & CISO validation remain open
 Gap O status:                            ANALYTICALLY_ADDRESSED_IN_SIMULATOR — synthetic coverage via STC-010/STC-011 (Phase 2); empirical validation of CA-06 not performed; narrowed, not closed; must be acknowledged in all future detection and implementation work
 ```

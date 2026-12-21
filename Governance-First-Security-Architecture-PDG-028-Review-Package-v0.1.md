@@ -1,13 +1,13 @@
 # Governance-First Security Architecture — PDG-028 Review Package v0.1
 
 **Document ID:** GFSA-PDG-028-REVIEW-PACKAGE-v0.1  
-**Status:** Review Completed — Conditions Outstanding  
+**Status:** Review Completed — Conditions Resolved (`GFSA-REV-012` / `GFSA-REV-016`; Phase 1 & 2 synthetic simulator accepted, Phase 3 remains unauthorized)  
 **Version:** 0.1  
 **Date:** 2026-09-26  
 **Classification:** Internal — Restricted  
 **Owner:** Governance Authority  
 **Checklist Reference:** PDG-028 (Prototype Design Readiness Checklist v0.1)  
-**Blocking:** Prototype implementation may not begin until all stated conditions are resolved
+**Historical Gate Note:** Prototype implementation was blocked until all stated conditions were resolved (completed under `GFSA-REV-012` and `GFSA-REV-016`; any future Phase 3 work still requires a new documented owner decision)
 
 ---
 

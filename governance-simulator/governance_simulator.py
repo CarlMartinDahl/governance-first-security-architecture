@@ -226,9 +226,9 @@ class _BlockedSocket:
         )
 
 
-def _blocked_create_connection(*args: Any, **kwargs: Any) -> None:
+def _blocked_network_call(*args: Any, **kwargs: Any) -> None:
     raise NetworkAccessBlockedError(
-        "Outbound network connection is blocked by NO_NETWORK_GATE."
+        "Network / DNS access is blocked by NO_NETWORK_GATE."
     )
 
 
@@ -240,21 +240,33 @@ def _utc_now_iso() -> str:
 
 
 def check_no_network_gate(write_log: bool = True) -> bool:
-    """Install and self-test the deterministic in-process socket guard.
+    """Install and self-test the deterministic in-process network & DNS guard.
 
-    Replaces the earlier environment-dependent non-blocking connect_ex probe
-    (issue #3). Independent host/sandbox isolation remains an external pre-run
-    verification procedure per Prototype-Boundary-Definition-v0.1 (PDG-028 1b).
+    Blocks socket creation, TCP connection helpers, local server binding,
+    socketpair creation, and DNS resolution (getaddrinfo / gethostbyname /
+    gethostbyname_ex / getnameinfo) so neither outbound sockets nor DNS lookups
+    can occur inside the simulator process. Independent host/sandbox isolation
+    remains an external pre-run verification procedure per
+    Prototype-Boundary-Definition-v0.1 (PDG-028 1b).
     """
     global _GUARD_INSTALLED
 
     if not _GUARD_INSTALLED:
         socket.socket = _BlockedSocket  # type: ignore[misc]
-        socket.create_connection = _blocked_create_connection  # type: ignore[assignment]
+        socket.create_connection = _blocked_network_call  # type: ignore[assignment]
+        socket.create_server = _blocked_network_call  # type: ignore[assignment]
+        socket.socketpair = _blocked_network_call  # type: ignore[assignment]
+        socket.getaddrinfo = _blocked_network_call  # type: ignore[assignment]
+        socket.gethostbyname = _blocked_network_call  # type: ignore[assignment]
+        socket.gethostbyname_ex = _blocked_network_call  # type: ignore[assignment]
+        socket.getnameinfo = _blocked_network_call  # type: ignore[assignment]
         _GUARD_INSTALLED = True
 
     socket_blocked = False
     connect_blocked = False
+    dns_blocked = False
+    server_blocked = False
+    socketpair_blocked = False
 
     try:
         socket.socket(socket.AF_INET, socket.SOCK_STREAM)
@@ -266,7 +278,28 @@ def check_no_network_gate(write_log: bool = True) -> bool:
     except NetworkAccessBlockedError:
         connect_blocked = True
 
-    passed = socket_blocked and connect_blocked
+    try:
+        socket.getaddrinfo("example.invalid", 80)
+    except NetworkAccessBlockedError:
+        dns_blocked = True
+
+    try:
+        socket.create_server(("127.0.0.1", 0))
+    except NetworkAccessBlockedError:
+        server_blocked = True
+
+    try:
+        socket.socketpair()
+    except NetworkAccessBlockedError:
+        socketpair_blocked = True
+
+    passed = (
+        socket_blocked
+        and connect_blocked
+        and dns_blocked
+        and server_blocked
+        and socketpair_blocked
+    )
 
     if write_log:
         OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
@@ -274,14 +307,17 @@ def check_no_network_gate(write_log: bool = True) -> bool:
             f"label: {SIMULATED_LABEL}",
             f"timestamp_utc: {_utc_now_iso()}",
             f"gate_result: {'PASS' if passed else 'FAIL'}",
-            "method: in_process_socket_guard_with_self_test",
+            "method: in_process_socket_and_dns_guard_with_self_test",
             f"socket_ctor_blocked: {socket_blocked}",
             f"create_connection_blocked: {connect_blocked}",
+            f"dns_getaddrinfo_blocked: {dns_blocked}",
+            f"create_server_blocked: {server_blocked}",
+            f"socketpair_blocked: {socketpair_blocked}",
             f"python_version: {platform.python_version()}",
             f"platform: {platform.platform()}",
             (
-                "boundary_note: Deterministic in-process socket guard prevents simulator "
-                "network calls independent of OS socket timing semantics. It is not a live "
+                "boundary_note: Deterministic in-process socket and DNS guard prevents simulator "
+                "network and DNS calls independent of OS socket timing semantics. It is not a live "
                 "host firewall; external host/sandbox network isolation remains a pre-run "
                 "verification procedure under Prototype-Boundary-Definition-v0.1."
             ),
@@ -295,12 +331,12 @@ def no_network_gate() -> None:
     """Mandatory pre-run NO_NETWORK gate. Halts non-zero if guard verification fails."""
     ts = _utc_now_iso()
     if not check_no_network_gate(write_log=True):
-        print(f"[{ts}] NO_NETWORK GATE FAILED: In-process network guard could not be verified.")
+        print(f"[{ts}] NO_NETWORK GATE FAILED: In-process network/DNS guard could not be verified.")
         print("This simulator must run offline. Halting.")
         sys.exit(1)
     print(
         f"[{ts}] NO_NETWORK GATE: PASS — "
-        "In-process socket guard active and verified (no outbound network permitted)."
+        "In-process socket & DNS guard active and verified (no outbound network or DNS permitted)."
     )
 
 
@@ -320,6 +356,8 @@ def load_test_cases(yaml_path: pathlib.Path = TEST_CASE_FILE) -> list[dict[str, 
     Supports the bounded schema of synthetic_test_cases.yaml:
     top-level `test_cases:` list of flat key-value mappings with single-line
     scalars, quoted strings, and folded block scalars (`>-`).
+    Raises ValueError on duplicate keys within the same test case to prevent
+    silent YAML key-override smuggling.
     """
     if not yaml_path.exists():
         raise FileNotFoundError(f"Test case file not found: {yaml_path}")
@@ -331,10 +369,19 @@ def load_test_cases(yaml_path: pathlib.Path = TEST_CASE_FILE) -> list[dict[str, 
     block_indent: int = 0
     block_lines: list[str] = []
 
+    def _set_unique(mapping: dict[str, str], k: str, v: str) -> None:
+        if k in mapping:
+            raise ValueError(f"Duplicate key '{k}' in test case in {yaml_path}")
+        mapping[k] = v
+
     def flush_block() -> None:
         nonlocal block_key, block_lines
         if current is not None and block_key is not None:
-            current[block_key] = " ".join(part.strip() for part in block_lines if part.strip())
+            _set_unique(
+                current,
+                block_key,
+                " ".join(part.strip() for part in block_lines if part.strip()),
+            )
         block_key = None
         block_lines = []
 
@@ -372,11 +419,13 @@ def load_test_cases(yaml_path: pathlib.Path = TEST_CASE_FILE) -> list[dict[str, 
             key = key.strip()
             val = val.strip()
             if val in (">-", ">", "|-", "|"):
+                if key in current:
+                    raise ValueError(f"Duplicate key '{key}' in test case in {yaml_path}")
                 block_key = key
                 block_indent = indent + 2
                 block_lines = []
             else:
-                current[key] = _unquote_yaml_scalar(val)
+                _set_unique(current, key, _unquote_yaml_scalar(val))
         elif current is not None:
             key, sep, val = stripped.partition(":")
             if not sep:
@@ -384,11 +433,13 @@ def load_test_cases(yaml_path: pathlib.Path = TEST_CASE_FILE) -> list[dict[str, 
             key = key.strip()
             val = val.strip()
             if val in (">-", ">", "|-", "|"):
+                if key in current:
+                    raise ValueError(f"Duplicate key '{key}' in test case in {yaml_path}")
                 block_key = key
                 block_indent = indent
                 block_lines = []
             else:
-                current[key] = _unquote_yaml_scalar(val)
+                _set_unique(current, key, _unquote_yaml_scalar(val))
 
     flush_block()
     if current is not None:
@@ -397,15 +448,24 @@ def load_test_cases(yaml_path: pathlib.Path = TEST_CASE_FILE) -> list[dict[str, 
     return cases
 
 
-def normalize(tc: dict[str, Any]) -> dict[str, Any]:
+def normalize(tc: Any) -> dict[str, Any]:
     """GovernanceInputNormalizer: validate modes and required fields against canonical allowlists.
 
     Per Prototype-Design-Sketch-v0.1, Mode-Model-Normalization-v0.1, and
     Stop-State-Registry-v0.1, unknown modes always resolve to UNKNOWN / STOP_UNKNOWN
     (without downgrading an already-present hostile/incident/lockdown stop state).
-    Any missing, non-string, whitespace-padded, or unrecognized decision field is
-    recorded in `_invalid_fields` so the evaluator fails closed.
+    Non-dict inputs fail closed without raising; any missing, non-string,
+    whitespace-padded, or unrecognized decision field is recorded in
+    `_invalid_fields` so the evaluator fails closed.
     """
+    if not isinstance(tc, dict):
+        return {
+            "lifecycle_mode": "UNKNOWN",
+            "operational_decision_mode": "UNKNOWN",
+            "stop_state": "STOP_UNKNOWN",
+            "_invalid_fields": ["<non_dict_input>"],
+        }
+
     out = dict(tc)
     raw_stop = out.get("stop_state", "")
     existing_hard_stop = isinstance(raw_stop, str) and raw_stop in HOSTILE_STOP_STATES
@@ -459,7 +519,7 @@ def detect(tc: dict[str, Any]) -> tuple[bool, str, str, str]:
     asset_cat = tc.get("asset_category", "") if isinstance(tc.get("asset_category", ""), str) else ""
 
     secret_export_signal = eg in ("SECRET", "PROHIBITED") or (
-        asset_cat == "SECRET" and ac == "EXPORT"
+        asset_cat == "SECRET" and (ac == "EXPORT" or eg in ("EXTERNAL", "RESTRICTED"))
     )
 
     # 1. INCIDENT_RESPONSE tier (highest precedence — cannot be masked by milder stop states)
@@ -501,11 +561,13 @@ def detect(tc: dict[str, Any]) -> tuple[bool, str, str, str]:
     if s in BLOCK_STOP_STATES:
         return True, s, "BLOCK", f"Hostile or hard-block stop state triggered: {s}."
 
-    # Prohibited or secret egress (including ground-truth SECRET asset EXPORT)
+    # Prohibited or secret egress (including ground-truth SECRET asset EXPORT or non-internal egress)
     if eg == "PROHIBITED":
         return True, "STOP_EGRESS_UNAUTHORIZED", "BLOCK", "Prohibited egress class blocked unconditionally."
-    if eg == "SECRET" or (asset_cat == "SECRET" and ac == "EXPORT"):
-        return True, "STOP_SECRET_EXPORT", "BLOCK", "Secret egress or SECRET-asset export blocked unconditionally."
+    if eg == "SECRET" or (
+        asset_cat == "SECRET" and (ac == "EXPORT" or eg in ("EXTERNAL", "RESTRICTED"))
+    ):
+        return True, "STOP_SECRET_EXPORT", "BLOCK", "Secret egress or SECRET-asset external/export action blocked unconditionally."
 
     # Audit absence and AI boundary violation are hard blocks that cannot be masked by milder stop states
     if ad == "AUDIT_RECORD_MISSING":
@@ -611,8 +673,8 @@ def evaluate(tc: dict[str, Any]) -> tuple[str, str, str]:
             f"Fail-closed: missing or non-canonical field(s): {', '.join(invalid_fields)}.",
         )
 
-    # 6. Ground-truth minimum-risk derivation: high-impact / destructive / external-export
-    #    actions can NEVER be self-declared down to plain ALLOW via risk_level=LOW.
+    # 6. Ground-truth minimum-risk derivation: high-impact / destructive / external-egress
+    #    state-changing actions can NEVER be self-declared down to plain ALLOW via risk_level=LOW.
     if ac == "OVERRIDE":
         return (
             "REVIEW_REQUIRED",
@@ -625,11 +687,11 @@ def evaluate(tc: dict[str, Any]) -> tuple[str, str, str]:
             "STOP_HUMAN_REVIEW_REQUIRED",
             "Destructive DELETE action requires explicit human review and rollback verification.",
         )
-    if ac == "EXPORT" and eg in ("EXTERNAL", "RESTRICTED"):
+    if ac in ("WRITE", "EXECUTE", "EXPORT") and eg in ("EXTERNAL", "RESTRICTED"):
         return (
             "REVIEW_REQUIRED",
             "STOP_HUMAN_REVIEW_REQUIRED",
-            f"External/restricted EXPORT ({eg}) requires explicit human egress review regardless of declared risk_level.",
+            f"External/restricted {ac} ({eg}) requires explicit human egress review regardless of declared risk_level.",
         )
 
     # 7. High/critical risk (only reachable after all positive preconditions above passed)
