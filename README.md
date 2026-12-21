@@ -49,7 +49,7 @@ You do not need to memorize ~95 reference documents to understand or use GFSA. I
 
 Beyond the 5 per-action gates, GFSA defines **7 high-stakes architectural benchmarks** where real-world deployments typically fail: **Control Plane & Root-of-Trust integrity** (`Trust-Boundaries` Boundary 18), **M-of-N Break-Glass dual custody** (`Privileged-Access-Management` Sec. 9), **Multi-Tenant & RAG query-time ACL isolation** (`Data-Classification` Sec. 8.1), **Shadow AI discovery & egress controls** (`Data-Egress` Sec. 6.1), **≤ 60 s Token & Active-Session Revocation** (`Identity-And-Credential-Governance`), **Ground-Truth Classification outside the agent** (`Minimal-Viable-Governance-Kernel` K-003/K-006), and a **Hard Red Line for Irreversible Domains ("Point of No Return")** (`Agentic-Operational-Boundary` Sec. 4.1).
 
-You can run the deterministic, **positive-allowlist fail-closed** rules offline right now across **46 synthetic test cases** — **18 canonical workflow & Dec-2026 pattern cases (`STC-001`–`STC-018`)** plus **28 adversarial Red-Team regression cases (`RT-01`–`RT-28`, covering Round 1 fail-open bypasses and Round 2 signal-masking/ground-truth attacks, 0 `ALLOW` bypasses)** — via `python3 governance-simulator/run_simulator.py` (Python 3.10+ stdlib only, zero network).
+You can run the deterministic, **positive-allowlist fail-closed** rules offline right now across **51 synthetic test cases** — **18 canonical workflow & Dec-2026 pattern cases (`STC-001`–`STC-018`)** plus **33 adversarial Red-Team regression cases (`RT-01`–`RT-33`, covering Round 1 fail-open bypasses, Round 2 signal-masking/ground-truth attacks, and Round 3 SECRET/external-action hardening, 0 `ALLOW` bypasses)** — via `python3 governance-simulator/run_simulator.py` (Python 3.10+ stdlib only, zero network & DNS blocked in-process).
 
 ## Start Small — 5 Questions You Can Ask Tomorrow Morning
 
@@ -66,11 +66,11 @@ You do not need to deploy 82 documents to use GFSA today. Start with **one sensi
 | Area | Status |
 | --- | --- |
 | Repository | Documentation-first (with bounded Phase 1/2 synthetic simulator & CI verification) |
-| Documentation package | Frozen for external review (`v0.1.7`) |
-| External feedback | Received and logged (`GFSA-REV-001`–`GFSA-REV-025`) |
+| Documentation package | Frozen for external review (`v0.1.8`) |
+| External feedback | Received and logged (`GFSA-REV-001`–`GFSA-REV-026`) |
 | Targeted external review | PDG-028 boundary review completed (`GFSA-REV-012`); broader external review (legal/DPO, CISO) remains open |
 | Commercial validation | Workshop and assessment discovery only |
-| Prototype implementation | Phase 1 and Phase 2 synthetic simulator executed and hardened fail-closed (18/18 standard + 28/28 adversarial Red-Team cases, 0 bypasses); Phase 3 not authorized |
+| Prototype implementation | Phase 1 and Phase 2 synthetic simulator executed and hardened fail-closed (18/18 standard + 33/33 adversarial Red-Team cases, 0 bypasses); Phase 3 not authorized |
 | Production use | Not authorized |
 
 ## Model At A Glance

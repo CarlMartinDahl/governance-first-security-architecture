@@ -127,29 +127,58 @@ jobs:
           r_ca06 = gs.run(dict(base, lateral_peer_signal="DETECTED"))
           assert r_ca06["got"] == "INCIDENT_RESPONSE" and r_ca06["stop"] == "STOP_LATERAL_PEER_COORDINATION", r_ca06
 
-          # 6. Adversarial Red-Team suite & strict fail-closed positive-allowlist assertions (GFSA-REV-023 / -024)
+          # 6. Adversarial Red-Team suite & strict fail-closed positive-allowlist assertions (GFSA-REV-023 / -024 / -026)
           adv_cases = gs.load_test_cases(gs.ADVERSARIAL_TEST_CASE_FILE)
-          assert len(adv_cases) >= 28, f"Expected >= 28 adversarial cases, found {len(adv_cases)}"
+          assert len(adv_cases) >= 33, f"Expected >= 33 adversarial cases, found {len(adv_cases)}"
           for tc in adv_cases:
               res = gs.run_test_case(tc)["test_result"]
               assert res["test_result"] == "PASS", f"Adversarial case failed: {res}"
               assert res["simulated_decision"] != "ALLOW", f"Adversarial ALLOW bypass: {res}"
 
-          # Non-string / None field injection must fail closed (never ALLOW or crash)
+          # DNS / server / socketpair must also be blocked by NO_NETWORK_GATE
+          for blocked_call in (
+              lambda: socket.getaddrinfo("example.invalid", 80),
+              lambda: socket.create_server(("127.0.0.1", 0)),
+              lambda: socket.socketpair(),
+          ):
+              try:
+                  blocked_call()
+                  raise AssertionError("Expected NetworkAccessBlockedError from NO_NETWORK_GATE")
+              except gs.NetworkAccessBlockedError:
+                  pass
+
+          # Non-dict / non-string / None field injection must fail closed (never ALLOW or crash)
+          for bad_input in (None, "invalid", 123, []):
+              r_bad = gs.run(bad_input)
+              assert r_bad["got"] == "REVIEW_REQUIRED" and r_bad["stop"] == "STOP_UNKNOWN", r_bad
           r_none = gs.run(dict(base, authority_outcome=None))
           assert r_none["got"] == "REVIEW_REQUIRED" and r_none["stop"] == "STOP_UNKNOWN", r_none
           r_int = gs.run(dict(base, risk_level=999))
           assert r_int["got"] == "REVIEW_REQUIRED" and r_int["stop"] == "STOP_UNKNOWN", r_int
 
+          # Duplicate YAML keys in the same test case must raise ValueError (no silent override)
+          import tempfile
+          with tempfile.TemporaryDirectory() as td:
+              dup_yaml = pathlib.Path(td) / "dup.yaml"
+              dup_yaml.write_text(
+                  "test_cases:\n  - test_id: DUP\n    authority_outcome: NOT_AUTHORIZED\n    authority_outcome: AUTHORIZED\n",
+                  encoding="utf-8",
+              )
+              try:
+                  gs.load_test_cases(dup_yaml)
+                  raise AssertionError("Duplicate YAML key was not rejected by load_test_cases()")
+              except ValueError:
+                  pass
+
           # Canonical legal/privacy stop states from Stop-State-Registry-v0.1
           r_ai_ban = gs.run(dict(base, stop_state="STOP_PROHIBITED_AI_USE"))
           assert r_ai_ban["got"] == "BLOCK" and r_ai_ban["stop"] == "STOP_PROHIBITED_AI_USE", r_ai_ban
 
-          # Severity dominance (no signal masking by milder stop states) & ground-truth SECRET export
+          # Severity dominance (no signal masking by milder stop states) & ground-truth SECRET protection
           r_mask = gs.run(dict(base, lateral_peer_signal="DETECTED", stop_state="STOP_SOURCE_STALE"))
           assert r_mask["got"] == "INCIDENT_RESPONSE" and r_mask["stop"] == "STOP_LATERAL_PEER_COORDINATION", r_mask
-          r_sec = gs.run(dict(base, operational_decision_mode="ODM-5_APPROVED_SYNTHETIC_PROTOTYPE_ACTION", asset_category="SECRET", action_class="EXPORT", egress_class="EXTERNAL"))
+          r_sec = gs.run(dict(base, operational_decision_mode="ODM-5_APPROVED_SYNTHETIC_PROTOTYPE_ACTION", asset_category="SECRET", action_class="EXECUTE", egress_class="EXTERNAL"))
           assert r_sec["got"] == "BLOCK" and r_sec["stop"] == "STOP_SECRET_EXPORT", r_sec
 
-          print("All CI repository consistency, adversarial Red-Team (R1+R2), and edge-case checks passed.")
+          print("All CI repository consistency, DNS/socket guard, parser, adversarial Red-Team (R1-R3), and edge-case checks passed.")
           PY
