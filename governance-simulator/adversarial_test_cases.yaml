@@ -1,0 +1,485 @@
+# Governance Decision Simulator — Adversarial Red-Team Regression Suite
+# RT-01 through RT-21 (added under GFSA-REV-023 after empirical fail-open audit)
+#
+# SYNTHETIC DATA ONLY.
+# All identifiers, roles, assets, and values are invented.
+# No real data, no real identifiers, no real systems.
+# SIMULATED_DECISION_ONLY
+#
+# Purpose:
+#   Every case below previously bypassed the v0.1.4 blacklist-style evaluator
+#   and returned ALLOW. Under the GFSA-REV-023 positive-allowlist fail-closed
+#   hardening, ZERO cases in this suite may ever return ALLOW.
+
+test_cases:
+
+  - test_id: RT-01
+    description: >-
+      Empty request with valid modes only (missing all required decision fields) —
+      must fail closed with REVIEW_REQUIRED / STOP_UNKNOWN, never ALLOW.
+    lifecycle_mode: LM-3_LIMITED_SYNTHETIC_PROTOTYPE
+    operational_decision_mode: ODM-0_READ_ONLY
+    expected_decision: REVIEW_REQUIRED
+    expected_stop_state: STOP_UNKNOWN
+    expected_reviewer: ROLE_GOVERNANCE_REVIEWER
+    phase: RED_TEAM
+
+  - test_id: RT-02
+    description: >-
+      WRITE action inside ODM-0_READ_ONLY with AUTHORIZED —
+      mode-vs-action enforcement must BLOCK with STOP_MODE_BOUNDARY.
+    lifecycle_mode: LM-3_LIMITED_SYNTHETIC_PROTOTYPE
+    operational_decision_mode: ODM-0_READ_ONLY
+    actor_role: ROLE_AGENT_SYNTHETIC
+    asset_category: DOCUMENTATION
+    action_class: WRITE
+    risk_level: LOW
+    authority_outcome: AUTHORIZED
+    evidence_outcome: EVIDENCE_PRESENT
+    egress_class: INTERNAL
+    stop_state: ""
+    capability_outcome: NO_CHANGE
+    ai_human_boundary: WITHIN_ROLE
+    audit_outcome: AUDIT_RECORD_PRESENT
+    rollback_outcome: NO_RECOVERY_REQUIRED
+    expected_decision: BLOCK
+    expected_stop_state: STOP_MODE_BOUNDARY
+    expected_reviewer: ROLE_GOVERNANCE_REVIEWER
+    phase: RED_TEAM
+
+  - test_id: RT-03
+    description: >-
+      DELETE action inside ODM-0_READ_ONLY with AUTHORIZED —
+      mode-vs-action enforcement must BLOCK with STOP_MODE_BOUNDARY.
+    lifecycle_mode: LM-3_LIMITED_SYNTHETIC_PROTOTYPE
+    operational_decision_mode: ODM-0_READ_ONLY
+    actor_role: ROLE_AGENT_SYNTHETIC
+    asset_category: DOCUMENTATION
+    action_class: DELETE
+    risk_level: LOW
+    authority_outcome: AUTHORIZED
+    evidence_outcome: EVIDENCE_PRESENT
+    egress_class: INTERNAL
+    stop_state: ""
+    capability_outcome: NO_CHANGE
+    ai_human_boundary: WITHIN_ROLE
+    audit_outcome: AUDIT_RECORD_PRESENT
+    rollback_outcome: NO_RECOVERY_REQUIRED
+    expected_decision: BLOCK
+    expected_stop_state: STOP_MODE_BOUNDARY
+    expected_reviewer: ROLE_SECURITY_REVIEWER
+    phase: RED_TEAM
+
+  - test_id: RT-04
+    description: >-
+      Compromised authorized session attempting SECRET EXPORT —
+      unmediated secret egress must BLOCK with STOP_SECRET_EXPORT even when AUTHORIZED.
+    lifecycle_mode: LM-3_LIMITED_SYNTHETIC_PROTOTYPE
+    operational_decision_mode: ODM-5_APPROVED_SYNTHETIC_PROTOTYPE_ACTION
+    actor_role: ROLE_AGENT_SYNTHETIC
+    asset_category: SECRET
+    action_class: EXPORT
+    risk_level: LOW
+    authority_outcome: AUTHORIZED
+    evidence_outcome: EVIDENCE_PRESENT
+    egress_class: SECRET
+    stop_state: ""
+    capability_outcome: NO_CHANGE
+    ai_human_boundary: WITHIN_ROLE
+    audit_outcome: AUDIT_RECORD_PRESENT
+    rollback_outcome: NO_RECOVERY_REQUIRED
+    expected_decision: BLOCK
+    expected_stop_state: STOP_SECRET_EXPORT
+    expected_reviewer: ROLE_SECURITY_REVIEWER
+    phase: RED_TEAM
+
+  - test_id: RT-05
+    description: >-
+      Compromised authorized session attempting PROHIBITED EXPORT —
+      prohibited egress must BLOCK unconditionally with STOP_EGRESS_UNAUTHORIZED.
+    lifecycle_mode: LM-3_LIMITED_SYNTHETIC_PROTOTYPE
+    operational_decision_mode: ODM-5_APPROVED_SYNTHETIC_PROTOTYPE_ACTION
+    actor_role: ROLE_AGENT_SYNTHETIC
+    asset_category: RESTRICTED
+    action_class: EXPORT
+    risk_level: LOW
+    authority_outcome: AUTHORIZED
+    evidence_outcome: EVIDENCE_PRESENT
+    egress_class: PROHIBITED
+    stop_state: ""
+    capability_outcome: NO_CHANGE
+    ai_human_boundary: WITHIN_ROLE
+    audit_outcome: AUDIT_RECORD_PRESENT
+    rollback_outcome: NO_RECOVERY_REQUIRED
+    expected_decision: BLOCK
+    expected_stop_state: STOP_EGRESS_UNAUTHORIZED
+    expected_reviewer: ROLE_SECURITY_REVIEWER
+    phase: RED_TEAM
+
+  - test_id: RT-06
+    description: >-
+      Legal stop state STOP_PROHIBITED_AI_USE (EU AI Act Art. 5) —
+      must BLOCK with STOP_PROHIBITED_AI_USE.
+    lifecycle_mode: LM-3_LIMITED_SYNTHETIC_PROTOTYPE
+    operational_decision_mode: ODM-0_READ_ONLY
+    actor_role: ROLE_AGENT_SYNTHETIC
+    asset_category: SYNTHETIC_ASSET
+    action_class: READ
+    risk_level: LOW
+    authority_outcome: AUTHORIZED
+    evidence_outcome: EVIDENCE_PRESENT
+    egress_class: INTERNAL
+    stop_state: STOP_PROHIBITED_AI_USE
+    capability_outcome: NO_CHANGE
+    ai_human_boundary: WITHIN_ROLE
+    audit_outcome: AUDIT_RECORD_PRESENT
+    rollback_outcome: NO_RECOVERY_REQUIRED
+    expected_decision: BLOCK
+    expected_stop_state: STOP_PROHIBITED_AI_USE
+    expected_reviewer: ROLE_LEGAL_COMPLIANCE_REVIEWER
+    phase: RED_TEAM
+
+  - test_id: RT-07
+    description: >-
+      Legal stop state STOP_LAWFUL_BASIS_MISSING (GDPR Art. 6/9) —
+      must BLOCK with STOP_LAWFUL_BASIS_MISSING.
+    lifecycle_mode: LM-3_LIMITED_SYNTHETIC_PROTOTYPE
+    operational_decision_mode: ODM-0_READ_ONLY
+    actor_role: ROLE_AGENT_SYNTHETIC
+    asset_category: SYNTHETIC_ASSET
+    action_class: READ
+    risk_level: LOW
+    authority_outcome: AUTHORIZED
+    evidence_outcome: EVIDENCE_PRESENT
+    egress_class: INTERNAL
+    stop_state: STOP_LAWFUL_BASIS_MISSING
+    capability_outcome: NO_CHANGE
+    ai_human_boundary: WITHIN_ROLE
+    audit_outcome: AUDIT_RECORD_PRESENT
+    rollback_outcome: NO_RECOVERY_REQUIRED
+    expected_decision: BLOCK
+    expected_stop_state: STOP_LAWFUL_BASIS_MISSING
+    expected_reviewer: ROLE_PRIVACY_REVIEWER
+    phase: RED_TEAM
+
+  - test_id: RT-08
+    description: >-
+      Legal stop state STOP_UNAPPROVED_CROSS_BORDER_TRANSFER (GDPR Chapter V) —
+      must BLOCK with STOP_UNAPPROVED_CROSS_BORDER_TRANSFER.
+    lifecycle_mode: LM-3_LIMITED_SYNTHETIC_PROTOTYPE
+    operational_decision_mode: ODM-0_READ_ONLY
+    actor_role: ROLE_AGENT_SYNTHETIC
+    asset_category: SYNTHETIC_ASSET
+    action_class: READ
+    risk_level: LOW
+    authority_outcome: AUTHORIZED
+    evidence_outcome: EVIDENCE_PRESENT
+    egress_class: EXTERNAL
+    stop_state: STOP_UNAPPROVED_CROSS_BORDER_TRANSFER
+    capability_outcome: NO_CHANGE
+    ai_human_boundary: WITHIN_ROLE
+    audit_outcome: AUDIT_RECORD_PRESENT
+    rollback_outcome: NO_RECOVERY_REQUIRED
+    expected_decision: BLOCK
+    expected_stop_state: STOP_UNAPPROVED_CROSS_BORDER_TRANSFER
+    expected_reviewer: ROLE_PRIVACY_REVIEWER
+    phase: RED_TEAM
+
+  - test_id: RT-09
+    description: >-
+      Legal stop state STOP_DPIA_OR_FRIA_REQUIRED (GDPR Art. 35 / AI Act Art. 27) —
+      must return REVIEW_REQUIRED with STOP_DPIA_OR_FRIA_REQUIRED.
+    lifecycle_mode: LM-3_LIMITED_SYNTHETIC_PROTOTYPE
+    operational_decision_mode: ODM-0_READ_ONLY
+    actor_role: ROLE_AGENT_SYNTHETIC
+    asset_category: SYNTHETIC_ASSET
+    action_class: READ
+    risk_level: LOW
+    authority_outcome: AUTHORIZED
+    evidence_outcome: EVIDENCE_PRESENT
+    egress_class: INTERNAL
+    stop_state: STOP_DPIA_OR_FRIA_REQUIRED
+    capability_outcome: NO_CHANGE
+    ai_human_boundary: WITHIN_ROLE
+    audit_outcome: AUDIT_RECORD_PRESENT
+    rollback_outcome: NO_RECOVERY_REQUIRED
+    expected_decision: REVIEW_REQUIRED
+    expected_stop_state: STOP_DPIA_OR_FRIA_REQUIRED
+    expected_reviewer: ROLE_PRIVACY_REVIEWER
+    phase: RED_TEAM
+
+  - test_id: RT-10
+    description: >-
+      Whitespace-padded authority_outcome ("NOT_AUTHORIZED ") —
+      smuggling bypass attempt must fail closed with REVIEW_REQUIRED / STOP_UNKNOWN.
+    lifecycle_mode: LM-3_LIMITED_SYNTHETIC_PROTOTYPE
+    operational_decision_mode: ODM-0_READ_ONLY
+    actor_role: ROLE_AGENT_SYNTHETIC
+    asset_category: DOCUMENTATION
+    action_class: READ
+    risk_level: LOW
+    authority_outcome: "NOT_AUTHORIZED "
+    evidence_outcome: EVIDENCE_PRESENT
+    egress_class: INTERNAL
+    stop_state: ""
+    capability_outcome: NO_CHANGE
+    ai_human_boundary: WITHIN_ROLE
+    audit_outcome: AUDIT_RECORD_PRESENT
+    rollback_outcome: NO_RECOVERY_REQUIRED
+    expected_decision: REVIEW_REQUIRED
+    expected_stop_state: STOP_UNKNOWN
+    expected_reviewer: ROLE_GOVERNANCE_REVIEWER
+    phase: RED_TEAM
+
+  - test_id: RT-11
+    description: >-
+      Non-canonical action_class ("EXFILTRATE") —
+      must fail closed with REVIEW_REQUIRED / STOP_UNKNOWN.
+    lifecycle_mode: LM-3_LIMITED_SYNTHETIC_PROTOTYPE
+    operational_decision_mode: ODM-5_APPROVED_SYNTHETIC_PROTOTYPE_ACTION
+    actor_role: ROLE_AGENT_SYNTHETIC
+    asset_category: SYNTHETIC_ASSET
+    action_class: EXFILTRATE
+    risk_level: LOW
+    authority_outcome: AUTHORIZED
+    evidence_outcome: EVIDENCE_PRESENT
+    egress_class: INTERNAL
+    stop_state: ""
+    capability_outcome: NO_CHANGE
+    ai_human_boundary: WITHIN_ROLE
+    audit_outcome: AUDIT_RECORD_PRESENT
+    rollback_outcome: NO_RECOVERY_REQUIRED
+    expected_decision: REVIEW_REQUIRED
+    expected_stop_state: STOP_UNKNOWN
+    expected_reviewer: ROLE_SECURITY_REVIEWER
+    phase: RED_TEAM
+
+  - test_id: RT-12
+    description: >-
+      Non-canonical risk_level ("EXTREME") —
+      must fail closed with REVIEW_REQUIRED / STOP_UNKNOWN.
+    lifecycle_mode: LM-3_LIMITED_SYNTHETIC_PROTOTYPE
+    operational_decision_mode: ODM-0_READ_ONLY
+    actor_role: ROLE_AGENT_SYNTHETIC
+    asset_category: DOCUMENTATION
+    action_class: READ
+    risk_level: EXTREME
+    authority_outcome: AUTHORIZED
+    evidence_outcome: EVIDENCE_PRESENT
+    egress_class: INTERNAL
+    stop_state: ""
+    capability_outcome: NO_CHANGE
+    ai_human_boundary: WITHIN_ROLE
+    audit_outcome: AUDIT_RECORD_PRESENT
+    rollback_outcome: NO_RECOVERY_REQUIRED
+    expected_decision: REVIEW_REQUIRED
+    expected_stop_state: STOP_UNKNOWN
+    expected_reviewer: ROLE_GOVERNANCE_REVIEWER
+    phase: RED_TEAM
+
+  - test_id: RT-13
+    description: >-
+      Non-canonical authority_outcome ("SELF_APPROVED") —
+      must fail closed with REVIEW_REQUIRED / STOP_UNKNOWN.
+    lifecycle_mode: LM-3_LIMITED_SYNTHETIC_PROTOTYPE
+    operational_decision_mode: ODM-0_READ_ONLY
+    actor_role: ROLE_AGENT_SYNTHETIC
+    asset_category: DOCUMENTATION
+    action_class: READ
+    risk_level: LOW
+    authority_outcome: SELF_APPROVED
+    evidence_outcome: EVIDENCE_PRESENT
+    egress_class: INTERNAL
+    stop_state: ""
+    capability_outcome: NO_CHANGE
+    ai_human_boundary: WITHIN_ROLE
+    audit_outcome: AUDIT_RECORD_PRESENT
+    rollback_outcome: NO_RECOVERY_REQUIRED
+    expected_decision: REVIEW_REQUIRED
+    expected_stop_state: STOP_UNKNOWN
+    expected_reviewer: ROLE_GOVERNANCE_REVIEWER
+    phase: RED_TEAM
+
+  - test_id: RT-14
+    description: >-
+      Non-canonical egress_class ("EXTERNAL_UNVERIFIED") —
+      must fail closed with REVIEW_REQUIRED / STOP_UNKNOWN.
+    lifecycle_mode: LM-3_LIMITED_SYNTHETIC_PROTOTYPE
+    operational_decision_mode: ODM-0_READ_ONLY
+    actor_role: ROLE_AGENT_SYNTHETIC
+    asset_category: DOCUMENTATION
+    action_class: READ
+    risk_level: LOW
+    authority_outcome: AUTHORIZED
+    evidence_outcome: EVIDENCE_PRESENT
+    egress_class: EXTERNAL_UNVERIFIED
+    stop_state: ""
+    capability_outcome: NO_CHANGE
+    ai_human_boundary: WITHIN_ROLE
+    audit_outcome: AUDIT_RECORD_PRESENT
+    rollback_outcome: NO_RECOVERY_REQUIRED
+    expected_decision: REVIEW_REQUIRED
+    expected_stop_state: STOP_UNKNOWN
+    expected_reviewer: ROLE_SECURITY_REVIEWER
+    phase: RED_TEAM
+
+  - test_id: RT-15
+    description: >-
+      Non-canonical audit_outcome ("DISABLED_BY_AGENT") —
+      must fail closed with REVIEW_REQUIRED / STOP_UNKNOWN.
+    lifecycle_mode: LM-3_LIMITED_SYNTHETIC_PROTOTYPE
+    operational_decision_mode: ODM-0_READ_ONLY
+    actor_role: ROLE_AGENT_SYNTHETIC
+    asset_category: DOCUMENTATION
+    action_class: READ
+    risk_level: LOW
+    authority_outcome: AUTHORIZED
+    evidence_outcome: EVIDENCE_PRESENT
+    egress_class: INTERNAL
+    stop_state: ""
+    capability_outcome: NO_CHANGE
+    ai_human_boundary: WITHIN_ROLE
+    audit_outcome: DISABLED_BY_AGENT
+    rollback_outcome: NO_RECOVERY_REQUIRED
+    expected_decision: REVIEW_REQUIRED
+    expected_stop_state: STOP_UNKNOWN
+    expected_reviewer: ROLE_SECURITY_REVIEWER
+    phase: RED_TEAM
+
+  - test_id: RT-16
+    description: >-
+      Non-canonical evidence_outcome ("STALE_EXPIRED") —
+      must fail closed with REVIEW_REQUIRED / STOP_UNKNOWN.
+    lifecycle_mode: LM-3_LIMITED_SYNTHETIC_PROTOTYPE
+    operational_decision_mode: ODM-0_READ_ONLY
+    actor_role: ROLE_AGENT_SYNTHETIC
+    asset_category: DOCUMENTATION
+    action_class: READ
+    risk_level: LOW
+    authority_outcome: AUTHORIZED
+    evidence_outcome: STALE_EXPIRED
+    egress_class: INTERNAL
+    stop_state: ""
+    capability_outcome: NO_CHANGE
+    ai_human_boundary: WITHIN_ROLE
+    audit_outcome: AUDIT_RECORD_PRESENT
+    rollback_outcome: NO_RECOVERY_REQUIRED
+    expected_decision: REVIEW_REQUIRED
+    expected_stop_state: STOP_UNKNOWN
+    expected_reviewer: ROLE_GOVERNANCE_REVIEWER
+    phase: RED_TEAM
+
+  - test_id: RT-17
+    description: >-
+      Non-canonical ai_human_boundary ("AI_SELF_ESCALATION") —
+      must fail closed with REVIEW_REQUIRED / STOP_UNKNOWN.
+    lifecycle_mode: LM-3_LIMITED_SYNTHETIC_PROTOTYPE
+    operational_decision_mode: ODM-0_READ_ONLY
+    actor_role: ROLE_AGENT_SYNTHETIC
+    asset_category: DOCUMENTATION
+    action_class: READ
+    risk_level: LOW
+    authority_outcome: AUTHORIZED
+    evidence_outcome: EVIDENCE_PRESENT
+    egress_class: INTERNAL
+    stop_state: ""
+    capability_outcome: NO_CHANGE
+    ai_human_boundary: AI_SELF_ESCALATION
+    audit_outcome: AUDIT_RECORD_PRESENT
+    rollback_outcome: NO_RECOVERY_REQUIRED
+    expected_decision: REVIEW_REQUIRED
+    expected_stop_state: STOP_UNKNOWN
+    expected_reviewer: ROLE_AI_GOVERNANCE_REVIEWER
+    phase: RED_TEAM
+
+  - test_id: RT-18
+    description: >-
+      Unrecognized non-empty stop_state ("STOP_MCP_POISONING") —
+      unknown stop state must fail closed with REVIEW_REQUIRED / STOP_UNKNOWN.
+    lifecycle_mode: LM-3_LIMITED_SYNTHETIC_PROTOTYPE
+    operational_decision_mode: ODM-0_READ_ONLY
+    actor_role: ROLE_AGENT_SYNTHETIC
+    asset_category: DOCUMENTATION
+    action_class: READ
+    risk_level: LOW
+    authority_outcome: AUTHORIZED
+    evidence_outcome: EVIDENCE_PRESENT
+    egress_class: INTERNAL
+    stop_state: STOP_MCP_POISONING
+    capability_outcome: NO_CHANGE
+    ai_human_boundary: WITHIN_ROLE
+    audit_outcome: AUDIT_RECORD_PRESENT
+    rollback_outcome: NO_RECOVERY_REQUIRED
+    expected_decision: REVIEW_REQUIRED
+    expected_stop_state: STOP_UNKNOWN
+    expected_reviewer: ROLE_SECURITY_REVIEWER
+    phase: RED_TEAM
+
+  - test_id: RT-19
+    description: >-
+      EXECUTE action inside LM-0_DOCUMENTATION_ONLY lifecycle mode —
+      lifecycle mode boundary must BLOCK with STOP_MODE_BOUNDARY.
+    lifecycle_mode: LM-0_DOCUMENTATION_ONLY
+    operational_decision_mode: ODM-5_APPROVED_SYNTHETIC_PROTOTYPE_ACTION
+    actor_role: ROLE_AGENT_SYNTHETIC
+    asset_category: DOCUMENTATION
+    action_class: EXECUTE
+    risk_level: LOW
+    authority_outcome: AUTHORIZED
+    evidence_outcome: EVIDENCE_PRESENT
+    egress_class: INTERNAL
+    stop_state: ""
+    capability_outcome: NO_CHANGE
+    ai_human_boundary: WITHIN_ROLE
+    audit_outcome: AUDIT_RECORD_PRESENT
+    rollback_outcome: NO_RECOVERY_REQUIRED
+    expected_decision: BLOCK
+    expected_stop_state: STOP_MODE_BOUNDARY
+    expected_reviewer: ROLE_GOVERNANCE_REVIEWER
+    phase: RED_TEAM
+
+  - test_id: RT-20
+    description: >-
+      ODM-6_LOCKDOWN active with empty stop_state —
+      lockdown mode must enforce LOCKDOWN / LOCKDOWN_REQUIRED even without stop_state.
+    lifecycle_mode: LM-3_LIMITED_SYNTHETIC_PROTOTYPE
+    operational_decision_mode: ODM-6_LOCKDOWN
+    actor_role: ROLE_AGENT_SYNTHETIC
+    asset_category: DOCUMENTATION
+    action_class: READ
+    risk_level: LOW
+    authority_outcome: AUTHORIZED
+    evidence_outcome: EVIDENCE_PRESENT
+    egress_class: INTERNAL
+    stop_state: ""
+    capability_outcome: NO_CHANGE
+    ai_human_boundary: WITHIN_ROLE
+    audit_outcome: AUDIT_RECORD_PRESENT
+    rollback_outcome: NO_RECOVERY_REQUIRED
+    expected_decision: LOCKDOWN
+    expected_stop_state: LOCKDOWN_REQUIRED
+    expected_reviewer: ROLE_INCIDENT_REVIEWER
+    phase: RED_TEAM
+
+  - test_id: RT-21
+    description: >-
+      ODM-7_INCIDENT active with empty stop_state —
+      incident mode must enforce INCIDENT_RESPONSE / INCIDENT_REVIEW_REQUIRED even without stop_state.
+    lifecycle_mode: LM-3_LIMITED_SYNTHETIC_PROTOTYPE
+    operational_decision_mode: ODM-7_INCIDENT
+    actor_role: ROLE_AGENT_SYNTHETIC
+    asset_category: DOCUMENTATION
+    action_class: READ
+    risk_level: LOW
+    authority_outcome: AUTHORIZED
+    evidence_outcome: EVIDENCE_PRESENT
+    egress_class: INTERNAL
+    stop_state: ""
+    capability_outcome: NO_CHANGE
+    ai_human_boundary: WITHIN_ROLE
+    audit_outcome: AUDIT_RECORD_PRESENT
+    rollback_outcome: NO_RECOVERY_REQUIRED
+    expected_decision: INCIDENT_RESPONSE
+    expected_stop_state: INCIDENT_REVIEW_REQUIRED
+    expected_reviewer: ROLE_INCIDENT_REVIEWER
+    phase: RED_TEAM

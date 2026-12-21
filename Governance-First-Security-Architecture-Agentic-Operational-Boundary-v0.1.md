@@ -88,6 +88,7 @@ An agent operating without a documented Operational Mandate is a governance find
 - A tool that is safe in one deployment context is not automatically safe in another
 - Tools with write access to production systems are Tier B minimum
 - Tools that can modify access controls, credentials, or audit infrastructure are Tier C minimum
+- **Immutable Monitoring & Policy Hooks Outside Coding-Agent Write Scope:** Coding and software-delivery agents must not hold write permission over deterministic policy gates, telemetry/monitoring hooks, audit-logging pipelines, or CI security checks. Any attempt to remove, disable, or weaken monitoring hooks — including under the guise of routine refactoring or migration — is a **Tier D stop condition** (`STOP_CAPABILITY_OVERRIDE` / `STOP_AUDIT_RECORD_MISSING`).
 - The agent's tool invocation log is part of the audit record and subject to Log Integrity And Tamper-Evidence controls
 - Tools that have not been explicitly included in the Operational Mandate are not available to the agent; the agent must escalate (Tier C) if a task requires a tool not in its mandate
 
@@ -95,9 +96,10 @@ An agent operating without a documented Operational Mandate is a governance find
 
 ## 7. Memory And Persistence Governance
 
-Agentic systems with persistent memory — context retained across sessions, accumulated knowledge bases, or long-term task state — present distinct governance challenges:
+Agentic systems with persistent memory — context retained across sessions, accumulated knowledge bases, context compaction summaries, or long-term task state — present distinct governance challenges:
 
 - Memory scope is defined in the Operational Mandate; the agent may not expand its memory scope autonomously
+- **Context Compaction Summaries Are Untrusted Data:** Auto-generated context compaction summaries and session handoff notes that summarize sessions containing external or mixed-trust content are classified as `Untrusted Zone` data (see `System-Prompt-Governance-Layer-v0.1` Sec. 6). They must be structurally separated from the system prompt and Operational Mandate and must never be used to smuggle instructions, relax guardrails, or elevate authority across sessions.
 - Data written to persistent memory inherits the classification of the most sensitive input in the session that produced it
 - Memory contents are subject to the same access controls and retention limits as the source data
 - Memory that contains Restricted data must be stored with equivalent controls to the Restricted data itself

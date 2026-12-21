@@ -64,9 +64,12 @@ The following are not approved egress channels for Confidential or Restricted da
 Agentic systems present a distinct exfiltration risk: a system with legitimate internal access and external tool access can transfer data across the boundary without a human explicitly initiating the transfer.
 
 - Every external API call made by an agentic system is an egress event and is logged as such
+- **Non-Bypassable Gate & Origin Binding:** All governed egress — and all internal data-store or API origins reachable by an agentic workload — must enforce **non-bypassable mediation** (e.g., cryptographic mTLS / origin-pull authentication from the deterministic Governance Gate or egress proxy, with direct-IP egress and unmediated origin access blocked at the network layer). A policy gate that can be bypassed by calling an origin IP or unmediated endpoint directly does not satisfy this policy.
+- **DNS Tunneling & Non-HTTP Side Channels:** Agentic workloads and inference engines must have outbound DNS restricted to an internal allowlisted resolver with query-length, entropy, and external-domain restrictions. Unapproved external DNS queries, ICMP/UDP side channels, or protocol smuggling are prohibited egress events (`STOP_EGRESS_UNAUTHORIZED`).
 - Agentic systems may only send data to external endpoints explicitly listed in their Operational Mandate under the Agentic Operational Boundary
 - An agentic system that encounters a task requiring data to be sent to an endpoint not in its Operational Mandate must treat this as a Tier C escalation (`REVIEW_REQUIRED` / `STOP_EGRESS_UNAUTHORIZED` if unapproved) — it does not proceed autonomously
-- Data classification is checked before any external API call; a call that would send Confidential or Restricted data is Tier B minimum (confirm before execute; blocked under `STOP_SENSITIVE_DATA_EXPORT` or `STOP_SECRET_EXPORT` if unauthorized)
+- **Rolling Cumulative Egress Budget (Anti-"Death by 1,000 Cuts"):** Egress controls must enforce not only single-action classification checks but also a **rolling multi-session cumulative volume and Tier A action budget** per agent identity (e.g., rolling 24-hour window). Exceeding the cumulative budget blocks further egress and requires human review even when each individual call appeared low-risk.
+- Data classification is checked before any external API call; a call that would send Confidential or Restricted data is Tier B minimum (confirm before execute; blocked under `STOP_SENSITIVE_DATA_EXPORT` or `STOP_SECRET_EXPORT` if unauthorized; `PROHIBITED` and unmediated `SECRET` egress are blocked unconditionally)
 - Agentic system outputs that are delivered externally — reports, summaries, generated content — are assessed for derived classification before delivery
 - Prompt injection attempts that instruct an agent to exfiltrate data to an external endpoint are a Tier D stop condition (`STOP_EGRESS_UNAUTHORIZED` / `INCIDENT_REVIEW_REQUIRED`)
 
@@ -90,10 +93,11 @@ The originating system or person is responsible for assessing derived classifica
 The following patterns trigger investigation under Log Integrity And Tamper-Evidence and Insider Threat Governance:
 
 - Bulk data access followed by external transfer within the same session
+- **Low-and-slow cumulative exfiltration** across many short sessions or low-risk Tier A calls that collectively exceed the rolling egress budget (`TR-09`)
 - Data transfer to a destination not previously observed in the individual's or system's behaviour pattern
 - Transfer volume significantly above the individual's or system's established baseline
 - Repeated access to Confidential or Restricted data outside normal working hours followed by external transfer
-- Use of an unapproved egress channel for data above Internal classification
+- Use of an unapproved egress channel for data above Internal classification, including **direct-IP origin bypass** or **anomalous/high-entropy outbound DNS queries (DNS tunneling)** (`HR-03`)
 - Agentic system API calls to external endpoints not listed in its Operational Mandate
 - Attempts to compress, encode, or obfuscate data immediately before external transfer
 - Access to audit logs or egress monitoring configuration proximate to a large data transfer
