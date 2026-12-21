@@ -1,7 +1,7 @@
 # Governance-First Security Architecture
 ## Lateral Movement Containment Policy
 **Version:** 0.1 — Initial Release
-**Status:** Active
+**Status:** Draft / Review-Stage Template
 **Classification:** Governance Policy
 
 ---

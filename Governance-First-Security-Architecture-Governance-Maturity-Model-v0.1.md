@@ -1,7 +1,7 @@
 # Governance-First Security Architecture
 ## Governance Maturity Model
 **Version:** 0.1 — Initial Release
-**Status:** Active
+**Status:** Draft / Review-Stage Template
 **Classification:** Governance Policy
 **Document Owner:** Martin Dahl
 

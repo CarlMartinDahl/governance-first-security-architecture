@@ -1,7 +1,7 @@
 # Governance-First Security Architecture
 ## Privileged Access Management Policy
 **Version:** 0.1 — Initial Release
-**Status:** Active
+**Status:** Draft / Review-Stage Template
 **Classification:** Governance Policy
 
 ---

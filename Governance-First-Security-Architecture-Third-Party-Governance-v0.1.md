@@ -180,6 +180,8 @@ For each active third party, the following must be recorded and kept current:
 | Data agreement reference | Art. 28 DPA, Art. 26 Joint Controller arrangement, or Controller Data Sharing Agreement reference |
 | Sub-processor chain | Approved sub-processors and advance-notification / objection terms (Art. 28(2)) |
 | Cross-border transfer & TIA | EEA-only, Adequacy decision, or SCCs + *Schrems II* TIA & EDPB 01/2020 supplementary measures (including non-EEA remote support access) |
+| DORA ICT third-party & criticality (EU financial entities) | Whether provider supplies ICT/AI services supporting critical or important functions under **DORA (`Regulation (EU) 2022/2554`, Arts. 28–44)**, Register of Information ID, and sub-outsourcing chain |
+| Exit strategy & concentration risk | Documented offboarding/portability plan and concentration-risk assessment (mandatory for DORA-covered critical ICT/AI providers; recommended for all tier-1 model providers) |
 | Status | Active, suspended, revoked |
 
 ## Relationship To Other Modules

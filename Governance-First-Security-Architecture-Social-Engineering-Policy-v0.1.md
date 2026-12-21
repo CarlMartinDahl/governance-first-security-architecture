@@ -1,7 +1,7 @@
 # Governance-First Security Architecture
 ## Social Engineering And Human Manipulation Policy
 **Version:** 0.1 — Initial Release
-**Status:** Active
+**Status:** Draft / Review-Stage Template
 **Classification:** Governance Policy
 
 ---
