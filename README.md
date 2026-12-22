@@ -49,7 +49,7 @@ You do not need to memorize ~95 reference documents to understand or use GFSA. I
 
 Beyond the 5 per-action gates, GFSA defines **7 high-stakes architectural benchmarks** where real-world deployments typically fail: **Control Plane & Root-of-Trust integrity** (`Trust-Boundaries` Boundary 18), **M-of-N Break-Glass dual custody** (`Privileged-Access-Management` Sec. 9), **Multi-Tenant & RAG query-time ACL isolation** (`Data-Classification` Sec. 8.1), **Shadow AI discovery & egress controls** (`Data-Egress` Sec. 6.1), **≤ 60 s Token & Active-Session Revocation** (`Identity-And-Credential-Governance`), **Ground-Truth Classification outside the agent** (`Minimal-Viable-Governance-Kernel` K-003/K-006), and a **Hard Red Line for Irreversible Domains ("Point of No Return")** (`Agentic-Operational-Boundary` Sec. 4.1).
 
-You can run the deterministic, **positive-allowlist fail-closed** rules offline right now across **78 synthetic test cases & multi-step scenarios** — **18 canonical workflow cases (`STC-001`–`STC-018`)**, **33 stateless Red-Team regression cases (`RT-01`–`RT-33`)**, plus **Phase 3 Track A stateful multi-step simulation (`12` canonical `P3-01`–`P3-12` + `15` stateful Red-Team `P3-RT-01`–`P3-RT-15` covering `TR-09` rolling budgets, pinned MCP/hook guards, multi-tenant RAG ACL/cache isolation, role reconciliation/expiry/≤ 60 s revocation, and M-of-N Break-Glass/Point-of-No-Return; `0` adversarial `ALLOW` bypasses)** — via `python3 governance-simulator/run_simulator.py` (Python 3.10+ stdlib only, zero network & DNS blocked in-process).
+You can run the deterministic, **positive-allowlist fail-closed** rules offline right now across **90 synthetic test cases & multi-step scenarios** — **18 canonical workflow cases (`STC-001`–`STC-018`)**, **33 stateless Red-Team regression cases (`RT-01`–`RT-33`)**, plus **Phase 3 Track A stateful multi-step simulation across 7 engines (`16` canonical `P3-01`–`P3-16` + `23` stateful Red-Team `P3-RT-01`–`P3-RT-23` covering `TR-09` rolling budgets, pinned MCP/hook guards, multi-tenant RAG ACL/cache isolation, role reconciliation/expiry/≤ 60 s revocation, M-of-N Break-Glass/Point-of-No-Return, `CA-06` multi-agent split-attacks/swarms, and `Untrusted Zone` compaction poisoning; `0` adversarial `ALLOW` bypasses)** — via `python3 governance-simulator/run_simulator.py` (Python 3.10+ stdlib only, zero network & DNS blocked in-process). For live CISO/review workshops, run `python3 governance-simulator/tabletop_walkthrough.py`; for cloud/gateway policy engineers, see the offline OPA Rego v1 reference translation in [gfsa_gate.rego](governance-simulator/policy_reference/gfsa_gate.rego).
 
 ## Start Small — 5 Questions You Can Ask Tomorrow Morning
 
@@ -65,12 +65,12 @@ You do not need to deploy 82 documents to use GFSA today. Start with **one sensi
 
 | Area | Status |
 | --- | --- |
-| Repository | Documentation-first (with bounded Phase 1/2/3-Track-A offline synthetic simulator & CI verification) |
-| Documentation package | Frozen for external review (`v0.2.0`) |
-| External feedback | Received and logged (`GFSA-REV-001`–`GFSA-REV-028`) |
+| Repository | Documentation-first (with bounded Phase 1/2/3-Track-A offline synthetic simulator, OPA Rego reference, tabletop CLI & CI verification) |
+| Documentation package | Frozen for external review (`v0.2.1`) |
+| External feedback | Received and logged (`GFSA-REV-001`–`GFSA-REV-029`) |
 | Targeted external review | PDG-028 boundary review completed (`GFSA-REV-012`); broader external review (legal/DPO, CISO) remains open |
 | Commercial validation | Workshop and assessment discovery only |
-| Prototype implementation | Phase 1, Phase 2 & Phase 3 Track A (offline stateful simulation) executed and hardened fail-closed (`78/78 PASS`: 18+33 stateless + 12+15 stateful, 0 bypasses); **Phase 3 Track B (live/networked integrations) not authorized** |
+| Prototype implementation | Phase 1, Phase 2 & Phase 3 Track A complete (7 offline stateful engines + OPA Rego reference + tabletop CLI, **`90/90 PASS`**: 18+33 stateless + 16+23 stateful, 0 bypasses); **Phase 3 Track B (live/networked integrations) not authorized** |
 | Production use | Not authorized |
 
 ## Model At A Glance

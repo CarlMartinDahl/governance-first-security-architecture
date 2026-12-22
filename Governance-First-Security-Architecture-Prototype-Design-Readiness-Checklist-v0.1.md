@@ -588,13 +588,13 @@ PDG-031: PASS
 PDG-032: PASS_WITH_CONDITION
 Overall decision: PASS_WITH_CONDITIONS
 Conditions:
-  - PDG-028: External review completed by Sami (2026-09-27). All four conditions resolved (GFSA-REV-012). Phase 1, Phase 2, and Phase 3 Track A (offline synthetic stateful simulator) executed and accepted (GFSA-REV-013, -014, -028; 78 PASS / 0 FAIL). Phase 3 Track B (live/networked integrations) requires independent human capability-expansion review and MPL-2.0 activation.
+  - PDG-028: External review completed by Sami (2026-09-27). All four conditions resolved (GFSA-REV-012). Phase 1, Phase 2, and Phase 3 Track A (7-engine offline synthetic stateful simulator, OPA Rego reference, and tabletop CLI) executed and accepted (GFSA-REV-013, -014, -028, -029; 90 PASS / 0 FAIL). Phase 3 Track B (live/networked integrations) requires independent human capability-expansion review and MPL-2.0 activation.
   - PDG-032: Independent second reviewer required at v1.0 gate to confirm no hidden capability expansion. Non-waivable.
 Blocked items: Track B (live/networked implementation)
 Reviewer required: PDG-028 external review complete; Phase 3 Track B requires independent human Capability Expansion Review + MPL-2.0 decision
 Assessed by: Martin Dahl (Governance Authority)
 Assessment date: 2026-09-26
-Last updated: 2026-12-22 (Phase 3 Track A offline stateful simulator completed under GFSA-REV-028)
+Last updated: 2026-12-22 (Phase 3 Track A offline ceiling completed under GFSA-REV-029)
 ```
 
 ## Current Readiness Assessment
@@ -603,7 +603,7 @@ Informal current status:
 
 ```text
 Prototype design discussion readiness: READY_WITH_CONDITIONS
-Prototype implementation readiness: PHASE 1-2 & PHASE 3 TRACK A COMPLETE (bounded offline synthetic simulator, 78/78 PASS, GFSA-REV-013/-014/-028); Phase 3 Track B (live/networked) NOT_READY
+Prototype implementation readiness: PHASE 1-2 & PHASE 3 TRACK A COMPLETE (bounded offline synthetic simulator + Rego reference + tabletop CLI, 90/90 PASS, GFSA-REV-013/-014/-028/-029); Phase 3 Track B (live/networked) NOT_READY
 Production readiness: NOT_READY
 Security validation readiness: NOT_READY
 Compliance validation readiness: NOT_READY
