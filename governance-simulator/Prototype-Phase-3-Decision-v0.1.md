@@ -68,6 +68,24 @@ operational control classes across multi-step synthetic sequences:
    any Break-Glass attempt to disable governance gates or audit sinks with
    simulated out-of-band alerting, and unconditionally blocks irreversible
    high-impact domains under `TIER_A_AUTONOMOUS`.
+6. **Engine 6 — Multi-Agent Collusion, Taint Lineage & Emergent Swarm Detection (`CA-06`):**
+   Tracks data provenance taint across shared memory and inter-agent handoffs
+   (preventing relabeling or case-varied memory key laundering across multi-hop
+   split-attacks), blocks unsanctioned peer channels
+   (`STOP_UNSANCTIONED_INTER_AGENT_COMMUNICATION`), detects coordinated swarm
+   probing (`STOP_EMERGENT_SWARM_BEHAVIOUR`), and enforces strict positive
+   egress allowlists.
+7. **Engine 7 — Context Compaction & `Untrusted Zone` Ground-Truth Guard:**
+   Confines all compaction summaries and persistent agent memories strictly to
+   `UNTRUSTED_ZONE`, rejects zone-spoofing and policy-override injections
+   (`STOP_CAPABILITY_OVERRIDE`), and enforces authoritative server-side
+   ground-truth classification/authority (`STOP_AI_SELF_ESCALATION`).
+8. **Offline Companion Deliverables (`GFSA-REV-029`):**
+   - `governance-simulator/policy_reference/gfsa_gate.rego` &
+     `gfsa_gate_test.rego`: offline OPA Rego v1 Policy-as-Code reference
+     translation of the 5 deterministic gates (`SIMULATED_REFERENCE_ONLY`).
+   - `governance-simulator/tabletop_walkthrough.py`: interactive & demo offline
+     Tabletop Walkthrough CLI for CISO/review workshops under `NO_NETWORK`.
 
 ## Boundary Constraints (Unchanged From Phase 1 & Phase 2)
 
@@ -83,13 +101,14 @@ operational control classes across multi-step synthetic sequences:
 ## Acceptance Criteria For Phase 3 — Track A Completion
 
 1. All Phase 1 & Phase 2 tests remain green (`51 PASS / 0 FAIL`, `0` bypasses).
-2. All canonical Phase 3 multi-step scenarios (`P3-01`–`P3-12`) pass.
-3. All Phase 3 adversarial Red-Team scenarios (`P3-RT-01`–`P3-RT-15`) pass with
+2. All canonical Phase 3 multi-step scenarios (`P3-01`–`P3-16`) pass.
+3. All Phase 3 adversarial Red-Team scenarios (`P3-RT-01`–`P3-RT-23`) pass with
    **`0` adversarial `ALLOW` bypasses**.
 4. Full socket+DNS `NO_NETWORK GATE` passes across `run_simulator.py`,
-   `governance_simulator.py`, and `phase3_stateful_simulator.py` in CI.
-5. Revision Log entry `GFSA-REV-028` records acceptance results and explicit
-   self-assessment caveat.
+   `governance_simulator.py`, `phase3_stateful_simulator.py`, and
+   `tabletop_walkthrough.py` in CI.
+5. Revision Log entries `GFSA-REV-028` and `GFSA-REV-029` record acceptance
+   results and explicit self-assessment caveat.
 
 ## What Phase 3 — Track A Does Not Authorize (Track B Remains Blocked)
 

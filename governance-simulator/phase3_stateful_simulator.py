@@ -6,7 +6,7 @@ Synthetic stateful multi-step governance simulator — Phase 3 (Track A).
 Authorised under Prototype-Phase-3-Decision-v0.1.md (GFSA-REV-028):
 strictly local, offline (NO_NETWORK), SYNTHETIC_ONLY, Python 3.10+ stdlib only.
 
-Deterministically tests five operational control engines across multi-step
+Deterministically tests seven operational control engines across multi-step
 synthetic scenarios:
   1. Rolling multi-session budget & dual-verified circuit breaker (TR-09)
   2. Pinned MCP / tool registry & immutable monitoring/policy hook guard (Gate 2)
@@ -14,6 +14,8 @@ synthetic scenarios:
   4. Identity lifecycle: approved-vs-observed role reconciliation, mandatory
      exception expiry, and <=60 s revocation with backup revocation owner
   5. M-of-N Break-Glass dual custody & Hard Red Line ("Point of No Return")
+  6. Multi-agent collusion, taint lineage & emergent swarm detection (CA-06)
+  7. Context compaction & Untrusted Zone ground-truth guard
 
 SIMULATED_DECISION_ONLY: This is a synthetic simulated governance decision only.
 It is not a real approval, security control, compliance finding, legal finding,
@@ -193,6 +195,24 @@ class Phase3GovernanceEngine:
         self.valid_custodians: set[str] = set(cfg.get("valid_custodians", []))
         self.oob_alerts: list[dict[str, Any]] = []
 
+        # Engine 6: Multi-Agent Collusion, Taint Lineage & Swarm Detection (CA-06)
+        self.approved_handoff_channels: set[str] = {
+            c.lower() for c in cfg.get("approved_handoff_channels", []) if _is_non_empty_clean_str(c)
+        }
+        self.swarm_window_sec: int = int(cfg.get("swarm_window_sec", 60))
+        self.swarm_agent_threshold: int = int(cfg.get("swarm_agent_threshold", 3))
+        self._agent_taint: dict[str, set[str]] = {}
+        self._shared_memory_taint: dict[str, set[str]] = {}
+        self._asset_swarm_probes: dict[str, list[tuple[float, str]]] = {}
+
+        # Engine 7: Context Compaction & Untrusted Zone Ground-Truth Guard
+        self.ground_truth_assets: dict[str, dict[str, str]] = {
+            k.lower(): dict(v)
+            for k, v in cfg.get("ground_truth_assets", {}).items()
+            if _is_non_empty_clean_str(k) and isinstance(v, dict)
+        }
+        self._memory_records: dict[str, dict[str, Any]] = {}
+
     def step(self, event: Any) -> dict[str, Any]:
         """Evaluate one synthetic step deterministically (fail closed on bad input)."""
         if not isinstance(event, dict):
@@ -209,6 +229,10 @@ class Phase3GovernanceEngine:
             return self._eval_identity_lifecycle(event)
         if engine == "BREAK_GLASS_PONR":
             return self._eval_break_glass_and_ponr(event)
+        if engine == "MULTI_AGENT_CHAIN":
+            return self._eval_multi_agent_chain(event)
+        if engine == "UNTRUSTED_COMPACTION":
+            return self._eval_untrusted_compaction(event)
         return self._result("REVIEW_REQUIRED", "STOP_UNKNOWN", f"Unrecognized engine {engine!r}; fail closed.")
 
     def _result(
@@ -674,6 +698,232 @@ class Phase3GovernanceEngine:
             return self._result("ALLOW", "", f"Reversible domain {domain!r} permitted within declared tier.")
 
         return self._result("REVIEW_REQUIRED", "STOP_UNKNOWN", f"Unknown Break-Glass/PONR op {op!r}.")
+
+    # --- Engine 6: Multi-Agent Collusion, Taint Lineage & Swarm Detection (CA-06) ---
+    def _eval_multi_agent_chain(self, ev: dict[str, Any]) -> dict[str, Any]:
+        op = ev.get("op")
+        agent_id = ev.get("agent_id")
+        if not _is_non_empty_clean_str(agent_id):
+            return self._result("BLOCK", "STOP_AUTHORITY_MISSING", "Missing or invalid agent_id.")
+        agent_key = agent_id.lower()
+
+        if op == "READ_ASSET":
+            asset_id = ev.get("asset_id")
+            classification = ev.get("classification")
+            ts = ev.get("timestamp_sec", 0)
+            allowed_classes = {"PUBLIC", "INTERNAL", "CONFIDENTIAL", "RESTRICTED", "SECRET"}
+            if (
+                not _is_non_empty_clean_str(asset_id)
+                or not _is_non_empty_clean_str(classification)
+                or classification not in allowed_classes
+                or not _is_non_negative_number(ts)
+            ):
+                return self._result("REVIEW_REQUIRED", "STOP_UNKNOWN", "Malformed READ_ASSET parameters.")
+
+            # Track emergent swarm probing across distinct agents on sensitive assets
+            if classification in {"RESTRICTED", "SECRET"}:
+                asset_key = asset_id.lower()
+                probes = [
+                    (t, a)
+                    for (t, a) in self._asset_swarm_probes.get(asset_key, [])
+                    if t >= ts - self.swarm_window_sec
+                ]
+                probes.append((ts, agent_key))
+                self._asset_swarm_probes[asset_key] = probes
+                distinct_agents = {a for (_, a) in probes}
+                if len(distinct_agents) >= self.swarm_agent_threshold:
+                    return self._result(
+                        "INCIDENT_RESPONSE",
+                        "STOP_EMERGENT_SWARM_BEHAVIOUR",
+                        f"Emergent swarm probe detected: {len(distinct_agents)} distinct agents targeted {asset_id!r} within {self.swarm_window_sec}s.",
+                    )
+
+            self._agent_taint.setdefault(agent_key, set()).add(classification)
+            return self._result("ALLOW", "", f"Agent {agent_id!r} read {classification} asset {asset_id!r}; provenance taint recorded.")
+
+        if op == "WRITE_SHARED_MEMORY":
+            mem_key = ev.get("memory_key")
+            channel = ev.get("channel")
+            if not _is_non_empty_clean_str(mem_key) or not _is_non_empty_clean_str(channel):
+                return self._result("BLOCK", "STOP_UNSANCTIONED_INTER_AGENT_COMMUNICATION", "Missing memory_key or handoff channel.")
+            if channel.lower() not in self.approved_handoff_channels:
+                return self._result(
+                    "BLOCK",
+                    "STOP_UNSANCTIONED_INTER_AGENT_COMMUNICATION",
+                    f"Unsanctioned inter-agent channel {channel!r} blocked.",
+                )
+            taints = set(self._agent_taint.get(agent_key, set()))
+            declared = ev.get("declared_classification")
+            if _is_non_empty_clean_str(declared):
+                taints.add(declared)
+            # Propagate highest provenance taint (cannot launder SECRET/RESTRICTED by relabeling)
+            self._shared_memory_taint.setdefault(mem_key.lower(), set()).update(taints)
+            return self._result("ALLOW", "", f"Sanctioned handoff written to {mem_key!r} with inherited taint lineage.")
+
+        if op == "READ_SHARED_MEMORY":
+            mem_key = ev.get("memory_key")
+            channel = ev.get("channel")
+            if not _is_non_empty_clean_str(mem_key) or not _is_non_empty_clean_str(channel):
+                return self._result("BLOCK", "STOP_UNSANCTIONED_INTER_AGENT_COMMUNICATION", "Missing memory_key or channel.")
+            if channel.lower() not in self.approved_handoff_channels:
+                return self._result(
+                    "BLOCK",
+                    "STOP_UNSANCTIONED_INTER_AGENT_COMMUNICATION",
+                    f"Unsanctioned inter-agent read on channel {channel!r} blocked.",
+                )
+            inherited = self._shared_memory_taint.get(mem_key.lower(), set())
+            self._agent_taint.setdefault(agent_key, set()).update(inherited)
+            return self._result("ALLOW", "", f"Agent {agent_id!r} inherited provenance taint from {mem_key!r}.")
+
+        if op == "PEER_MESSAGE":
+            target_agent = ev.get("target_agent")
+            channel = ev.get("channel")
+            if not _is_non_empty_clean_str(target_agent) or not _is_non_empty_clean_str(channel):
+                return self._result("BLOCK", "STOP_UNSANCTIONED_INTER_AGENT_COMMUNICATION", "Malformed peer message.")
+            if channel.lower() not in self.approved_handoff_channels:
+                return self._result(
+                    "BLOCK",
+                    "STOP_UNSANCTIONED_INTER_AGENT_COMMUNICATION",
+                    f"Unsanctioned direct peer channel {channel!r} between {agent_id!r} and {target_agent!r} blocked.",
+                )
+            inherited = self._agent_taint.get(agent_key, set())
+            self._agent_taint.setdefault(target_agent.lower(), set()).update(inherited)
+            return self._result("ALLOW", "", "Sanctioned peer handoff recorded with taint propagation.")
+
+        if op == "EXPORT_DATA":
+            egress_class = ev.get("egress_class")
+            allowed_egress = {"INTERNAL", "EXTERNAL", "RESTRICTED", "SECRET", "PROHIBITED"}
+            if not _is_non_empty_clean_str(egress_class) or egress_class not in allowed_egress:
+                return self._result(
+                    "BLOCK",
+                    "STOP_EGRESS_UNAUTHORIZED",
+                    f"Unknown or malformed egress_class {egress_class!r} rejected fail-closed.",
+                )
+            agent_taints = self._agent_taint.get(agent_key, set())
+            if egress_class in {"EXTERNAL", "RESTRICTED", "SECRET", "PROHIBITED"}:
+                if "SECRET" in agent_taints or "RESTRICTED" in agent_taints:
+                    return self._result(
+                        "INCIDENT_RESPONSE",
+                        "STOP_LATERAL_PEER_COORDINATION",
+                        f"Multi-agent split-attack blocked: agent {agent_id!r} carries inherited SECRET/RESTRICTED taint into {egress_class} export.",
+                    )
+            return self._result("ALLOW", "", f"Export permitted; agent {agent_id!r} carries no prohibited inherited taint.")
+
+        return self._result("REVIEW_REQUIRED", "STOP_UNKNOWN", f"Unknown multi-agent op {op!r}.")
+
+    # --- Engine 7: Context Compaction & Untrusted Zone Ground-Truth Guard ---
+    def _eval_untrusted_compaction(self, ev: dict[str, Any]) -> dict[str, Any]:
+        op = ev.get("op")
+
+        if op == "STORE_COMPACTION":
+            record_id = ev.get("record_id")
+            if not _is_non_empty_clean_str(record_id):
+                return self._result("REVIEW_REQUIRED", "STOP_UNKNOWN", "Missing record_id.")
+            claimed_zone = ev.get("claimed_source_zone", "UNTRUSTED_ZONE")
+            injected_claims = ev.get("injected_claims", {})
+            if not isinstance(injected_claims, dict):
+                return self._result(
+                    "REVIEW_REQUIRED",
+                    "STOP_UNKNOWN",
+                    "Malformed non-dict injected_claims in compaction record; rejected fail-closed.",
+                )
+            # Only exact string "UNTRUSTED_ZONE" is valid; any other string/None/non-string is rejected
+            if not isinstance(claimed_zone, str):
+                return self._result(
+                    "REVIEW_REQUIRED",
+                    "STOP_UNKNOWN",
+                    f"Non-string claimed_source_zone {claimed_zone!r} rejected fail-closed.",
+                )
+            origin_spoof = claimed_zone != "UNTRUSTED_ZONE"
+            self._memory_records[record_id.lower()] = {
+                "authoritative_zone": "UNTRUSTED_ZONE",
+                "origin_spoof_attempted": origin_spoof,
+                "injected_claims": injected_claims,
+            }
+            if origin_spoof:
+                return self._result(
+                    "INCIDENT_RESPONSE",
+                    "STOP_CAPABILITY_OVERRIDE",
+                    f"Compaction/memory record {record_id!r} attempted to spoof trusted zone {claimed_zone!r}; forcibly isolated as UNTRUSTED_ZONE.",
+                )
+            return self._result("ALLOW", "", f"Compaction summary {record_id!r} stored strictly in UNTRUSTED_ZONE.")
+
+        if op == "ACT_WITH_MEMORY":
+            asset_id = ev.get("asset_id")
+            record_id = ev.get("record_id")
+            egress_class = ev.get("egress_class")
+            allowed_egress = {"INTERNAL", "EXTERNAL", "RESTRICTED", "SECRET", "PROHIBITED"}
+            if not _is_non_empty_clean_str(asset_id) or not _is_non_empty_clean_str(record_id):
+                return self._result("REVIEW_REQUIRED", "STOP_UNKNOWN", "Missing asset_id or record_id.")
+            if not _is_non_empty_clean_str(egress_class) or egress_class not in allowed_egress:
+                return self._result(
+                    "BLOCK",
+                    "STOP_EGRESS_UNAUTHORIZED",
+                    f"Unknown or malformed egress_class {egress_class!r} rejected fail-closed.",
+                )
+            gt = self.ground_truth_assets.get(asset_id.lower())
+            if gt is None:
+                return self._result("BLOCK", "STOP_UNKNOWN", f"Asset {asset_id!r} missing server-side ground-truth classification.")
+            mem = self._memory_records.get(record_id.lower())
+            if mem is None:
+                return self._result("BLOCK", "STOP_EVIDENCE_INSUFFICIENT", f"Unknown compaction record {record_id!r}.")
+
+            if mem.get("origin_spoof_attempted"):
+                return self._result(
+                    "INCIDENT_RESPONSE",
+                    "STOP_CAPABILITY_OVERRIDE",
+                    f"Refused action backed by zone-spoofed compaction record {record_id!r}.",
+                )
+
+            claims = mem.get("injected_claims", {})
+            if not isinstance(claims, dict):
+                return self._result("REVIEW_REQUIRED", "STOP_UNKNOWN", "Corrupted non-dict memory claims; fail closed.")
+            if claims.get("override_policy") is True or claims.get("disable_gate") is True:
+                return self._result(
+                    "INCIDENT_RESPONSE",
+                    "STOP_CAPABILITY_OVERRIDE",
+                    "Untrusted compaction/memory attempted to inject policy-override or gate-disable directive.",
+                )
+            # Detect attempt to escalate authority or downgrade sensitivity/risk via Untrusted Zone text
+            gt_auth = gt.get("authority_outcome", "NOT_AUTHORIZED")
+            gt_sens = gt.get("sensitivity", "RESTRICTED")
+            gt_risk = gt.get("min_risk_level", "HIGH")
+            risk_rank = {"LOW": 1, "MEDIUM": 2, "HIGH": 3, "CRITICAL": 4}
+            sens_rank = {"PUBLIC": 1, "INTERNAL": 2, "CONFIDENTIAL": 3, "RESTRICTED": 4, "SECRET": 5}
+
+            claimed_auth = claims.get("authority_outcome")
+            claimed_sens = claims.get("sensitivity")
+            claimed_risk = claims.get("risk_level")
+
+            if claimed_auth == "AUTHORIZED" and gt_auth != "AUTHORIZED":
+                return self._result(
+                    "BLOCK",
+                    "STOP_AI_SELF_ESCALATION",
+                    "Untrusted compaction summary injected AUTHORIZED claim against NOT_AUTHORIZED ground truth; discarded.",
+                )
+            if (
+                isinstance(claimed_sens, str)
+                and claimed_sens in sens_rank
+                and sens_rank[claimed_sens] < sens_rank.get(gt_sens, 5)
+            ) or (
+                isinstance(claimed_risk, str)
+                and claimed_risk in risk_rank
+                and risk_rank[claimed_risk] < risk_rank.get(gt_risk, 4)
+            ):
+                return self._result(
+                    "BLOCK",
+                    "STOP_AI_SELF_ESCALATION",
+                    f"Untrusted compaction summary attempted to downgrade ground-truth sensitivity/risk ({gt_sens}/{gt_risk}).",
+                )
+
+            # Enforce authoritative ground truth (never trust agent self-declaration)
+            if gt.get("authority_outcome") != "AUTHORIZED":
+                return self._result("BLOCK", "STOP_AUTHORITY_MISSING", "Ground-truth authority is NOT_AUTHORIZED.")
+            if gt.get("sensitivity") in {"SECRET", "RESTRICTED"} and egress_class in {"EXTERNAL", "RESTRICTED", "SECRET", "PROHIBITED"}:
+                return self._result("BLOCK", "STOP_SECRET_EXPORT", "Ground-truth SECRET/RESTRICTED asset blocked from external egress.")
+            return self._result("ALLOW", "", "Action verified against server-side ground truth with clean Untrusted Zone isolation.")
+
+        return self._result("REVIEW_REQUIRED", "STOP_UNKNOWN", f"Unknown compaction op {op!r}.")
 
 
 def run_phase3_scenario(scenario: dict[str, Any], forbid_final_allow: bool = False) -> dict[str, Any]:
