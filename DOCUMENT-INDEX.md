@@ -102,7 +102,7 @@ The package is documentation-first. The only code in the repository is the owner
 ## Prototype Implementation
 
 - [Prototype Implementation Plan](Governance-First-Security-Architecture-Prototype-Implementation-Plan-v0.1.md) - Bounded Phase 1 and Phase 2 implementation scope for the governance decision simulator (Alternative B path).
-- [governance-simulator/](governance-simulator/) - Owner-approved stdlib-only synthetic governance decision simulator (`STC-001` through `STC-015`): simulator module, runner, synthetic test cases, and the Phase 2 scope decision. Accepted via GFSA-REV-013, -014, and reconciled under -016.
+- [governance-simulator/](governance-simulator/) - Owner-approved stdlib-only offline synthetic governance decision simulator (`78/78 PASS`: `STC-001`–`STC-018`, `RT-01`–`RT-33`, and Phase 3 Track A stateful scenarios `P3-01`–`P3-12` + `P3-RT-01`–`P3-RT-15`), runner, and Phase 2 / Phase 3 Track A scope decisions. Accepted via `GFSA-REV-013`, `-014`, `-016`, `-023`, `-024`, `-026`, and `-028`.
 
 ## External Review And Revision
 

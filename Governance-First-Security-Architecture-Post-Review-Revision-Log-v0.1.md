@@ -258,6 +258,32 @@ Each feedback item should identify prototype impact:
 
 ## Recorded Feedback
 
+### Feedback Item GFSA-REV-028
+
+```text
+feedback_id: GFSA-REV-028
+reviewer_id: OWNER-PHASE3A-2026-12-22 (Martin Dahl + AI-assisted Phase 3 Track A offline stateful simulation & Red-Team pass)
+reviewer_type: Owner-authorized Phase 3 Track A bounded local offline stateful simulator extension and internal adversarial Red-Team pass (NO_NETWORK, SYNTHETIC_ONLY, Python stdlib-only; Track B live/networked integrations remain unauthorized)
+date_received: 2026-12-22
+source_document: governance-simulator/Prototype-Phase-3-Decision-v0.1.md; phase3_stateful_simulator.py; phase3_scenarios.json; internal Red-Team fuzzing pass on Phase 3 Track A engines
+feedback_summary: Extended the offline synthetic simulator from single-request stateless evaluation (51/51 PASS) to stateful multi-step simulation under Prototype-Phase-3-Decision-v0.1.md (Track A) while strictly preserving NO_NETWORK (socket+DNS guard), SYNTHETIC_ONLY, SIMULATED_DECISION_ONLY, and Python 3.10+ stdlib-only boundaries. Implemented five deterministic offline control engines in governance-simulator/phase3_stateful_simulator.py backed by 27 multi-step synthetic scenarios in phase3_scenarios.json (12 canonical P3-01..P3-12 + 15 adversarial Red-Team P3-RT-01..P3-RT-15): (1) TR-09 rolling multi-session egress/write/Tier-A budget with latched QUARANTINED circuit breaker and dual-verified human de-isolation; (2) Gate 2 pinned MCP/tool SHA+metadata registry with mid-session rug-pull detection and path-traversal-hardened immutable hook guard; (3) Multi-tenant RAG pre-retrieval query-time ACL and (tenant_id, principal_acl_scope) semantic cache isolation with INCIDENT_ISOLATION on cross-tenant/prompt-override attempts; (4) Identity lifecycle engine testing approved-vs-observed role reconciliation (STOP_ROLE_MISMATCH), automatic expiry on exceptions without/past expires_at_sec (STOP_AUTHORITY_EXPIRED), and primary/backup revocation owner <=60s active-stream SLA enforcement; (5) M-of-N Break-Glass dual custody (with prohibited control-plane disabling + OOB dual-role alert) and Hard Red Line Point-of-No-Return domain blocking under TIER_A_AUTONOMOUS. Immediate internal Red-Team fuzzing uncovered and closed three stateful bypasses before release — case-variation custodian spoofing (custodian_a + CUSTODIAN_A), case-variation two-person PONR approver spoofing (alice + ALICE), and backdated timestamp token replay after revocation (plus monotonic clock enforcement on TR-09 rolling windows) — all permanently locked as P3-RT-13..P3-RT-15 and CI assertions.
+source_reference: OWNER-PHASE3-TRACK-A-2026-12-22
+affected_document: governance-simulator/Prototype-Phase-3-Decision-v0.1.md (new); governance-simulator/phase3_stateful_simulator.py (new); governance-simulator/phase3_scenarios.json (new); governance-simulator/run_simulator.py; .github/workflows/ci-verify.yml; README.md; DOCUMENT-INDEX.md; Governance-First-Security-Architecture-Prototype-Design-Readiness-Checklist-v0.1.md; Governance-First-Security-Architecture-Governance-Maturity-Model-v0.1.md; Security-Reviewer-Bundle-v0.1.md; CITATION.cff; Governance-First-Security-Architecture-Post-Review-Revision-Log-v0.1.md
+affected_section: Phase 3 Track A decision & 5 stateful engines; 27 multi-step canonical & adversarial scenarios; run_simulator.py combined 78-case runner; CI Phase 3 Track A assertions; README/Checklist/Maturity/Index/Bundle/CITATION v0.2.0
+feedback_category: PROTOTYPE_BOUNDARY; SECURITY_RISK; TEST_COVERAGE; TECHNICAL_FEASIBILITY
+severity: HIGH
+action_type: ADD_TEST_CASE; CLARIFY_TEXT
+decision: ACCEPT
+assigned_owner: Project owner
+required_reviewer: ROLE_SECURITY_REVIEWER; ROLE_TECHNICAL_REVIEWER; ROLE_GOVERNANCE_REVIEWER
+status: RESOLVED
+resolution_summary: Phase 3 Track A acceptance criteria met at 78 PASS / 0 FAIL (18/18 P1/P2 standard + 33/33 P1/P2 adversarial + 12/12 P3 Track A stateful + 15/15 P3 Track A adversarial, 0 adversarial ALLOW bypasses, full socket+DNS NO_NETWORK GATE PASS) across run_simulator.py, governance_simulator.py, phase3_stateful_simulator.py, and CI prior to releasing v0.2.0.
+linked_change: Branch feat/phase3-track-a-stateful-simulator-v0.2.0; v0.2.0 GitHub Release
+do_not_claim_impact: Completing Phase 3 Track A (local offline synthetic stateful simulation) does NOT authorize Phase 3 Track B (live gateways, network/API integrations, real agents, real data, or MPL-2.0 code-license activation), does NOT close Gap O empirically, does NOT satisfy PDG-032 independent v1.0 review, and does NOT constitute security validation, legal/compliance certification, or production readiness. Same self-assessment conflict-of-interest caveat applies until independent external human reviews are completed.
+prototype_impact: PROTOTYPE_TEST_CHANGE
+notes: Strictly preserves NO_NETWORK (socket+DNS), SYNTHETIC_ONLY, SIMULATED_DECISION_ONLY, Python 3.10+ stdlib-only, and single-deletable-directory boundaries. Operational Maturity for Control Implementation intentionally retained at Level 1 in Governance-Maturity-Model-v0.1.md to prevent overclaiming.
+```
+
 ### Feedback Item GFSA-REV-027
 
 ```text

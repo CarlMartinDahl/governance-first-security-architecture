@@ -1,4 +1,4 @@
-"""Run the Governance Decision Simulator — Phase 2.
+"""Run the Governance Decision Simulator — Phase 1, Phase 2 & Phase 3 (Track A).
 
 SYNTHETIC SIMULATED GOVERNANCE ONLY.
 Not a real security control. Not a real compliance system.
@@ -30,6 +30,10 @@ from governance_simulator import (
     load_test_cases,
     no_network_gate,
     run_test_case,
+)
+from phase3_stateful_simulator import (
+    PHASE3_SCENARIO_FILE,
+    run_phase3_suites,
 )
 
 
@@ -103,6 +107,63 @@ def _execute_suite(
     return results, pass_count, fail_count, allow_bypasses
 
 
+def _record_phase3_suite(
+    suite_label: str,
+    items: list[dict],
+    forbid_allow: bool = False,
+) -> tuple[list[dict], int, int, int]:
+    print(f"Loaded {len(items)} {suite_label}.")
+    print()
+    print("-" * 75)
+
+    results = []
+    pass_count = 0
+    fail_count = 0
+    allow_bypasses = 0
+
+    for item in items:
+        result = item["test_result"]
+        mock_audit = item["mock_audit"]
+        test_id = result["test_id"]
+        expected = result["expected_decision"]
+        got = result["simulated_decision"]
+        stop = result["triggered_stop_state"] or "none"
+        phase = result.get("phase", "")
+        status = result["test_result"]
+
+        if forbid_allow and result.get("allow_bypass"):
+            allow_bypasses += 1
+
+        if status == "PASS":
+            pass_count += 1
+        else:
+            fail_count += 1
+
+        print(
+            f"[{status}] {test_id:<10}"
+            f"  expected={expected:<25}"
+            f"  got={got:<25}"
+            f"  stop={stop}  [{phase}]"
+        )
+        if status == "FAIL":
+            print(f"        MISMATCH: {result['mismatch_reason']}")
+
+        audit_path = MOCK_AUDIT_DIR / f"{test_id}_mock_audit.json"
+        audit_path.write_text(json.dumps(mock_audit, indent=2) + "\n", encoding="utf-8")
+
+        result_path = TEST_RESULTS_DIR / f"{test_id}_result.json"
+        result_path.write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
+
+        results.append(result)
+
+    print("-" * 75)
+    print(f"Results ({suite_label}): {pass_count} PASS / {fail_count} FAIL out of {len(items)} scenarios.")
+    if forbid_allow:
+        print(f"Phase 3 adversarial ALLOW bypasses: {allow_bypasses} (required: 0)")
+    print()
+    return results, pass_count, fail_count, allow_bypasses
+
+
 def main() -> None:
     # --- Step 0: NO_NETWORK GATE (must run first, must not be bypassed) ---
     no_network_gate()
@@ -125,7 +186,7 @@ def main() -> None:
         forbid_allow=False,
     )
 
-    # --- Load adversarial Red-Team regression suite ---
+    # --- Load adversarial Red-Team regression suite (Phase 1+2) ---
     try:
         adv_cases = load_test_cases(ADVERSARIAL_TEST_CASE_FILE)
     except FileNotFoundError as exc:
@@ -138,14 +199,36 @@ def main() -> None:
         forbid_allow=True,
     )
 
-    total_cases = len(test_cases) + len(adv_cases)
-    total_pass = std_pass + adv_pass
-    total_fail = std_fail + adv_fail
+    # --- Load Phase 3 Track A stateful & adversarial suites ---
+    try:
+        p3_canon_raw, _, _, p3_adv_raw, _, _, _ = run_phase3_suites(PHASE3_SCENARIO_FILE)
+    except FileNotFoundError as exc:
+        print(f"ERROR: {exc}")
+        sys.exit(1)
+
+    p3_canon_results, p3_canon_pass, p3_canon_fail, _ = _record_phase3_suite(
+        f"Phase 3 Track A stateful scenarios from {PHASE3_SCENARIO_FILE.name}",
+        p3_canon_raw,
+        forbid_allow=False,
+    )
+    p3_adv_results, p3_adv_pass, p3_adv_fail, p3_adv_bypasses = _record_phase3_suite(
+        f"Phase 3 Track A adversarial Red-Team scenarios from {PHASE3_SCENARIO_FILE.name}",
+        p3_adv_raw,
+        forbid_allow=True,
+    )
+
+    total_cases = len(test_cases) + len(adv_cases) + len(p3_canon_raw) + len(p3_adv_raw)
+    total_pass = std_pass + adv_pass + p3_canon_pass + p3_adv_pass
+    total_fail = std_fail + adv_fail + p3_canon_fail + p3_adv_fail
+    total_bypasses = adv_bypasses + p3_adv_bypasses
 
     print(
         f"Combined Results: {total_pass} PASS / {total_fail} FAIL "
-        f"({std_pass}/{len(test_cases)} standard, {adv_pass}/{len(adv_cases)} adversarial, "
-        f"{adv_bypasses} adversarial ALLOW bypasses)."
+        f"({std_pass}/{len(test_cases)} P1/P2 standard, "
+        f"{adv_pass}/{len(adv_cases)} P1/P2 adversarial, "
+        f"{p3_canon_pass}/{len(p3_canon_raw)} P3 Track A stateful, "
+        f"{p3_adv_pass}/{len(p3_adv_raw)} P3 Track A adversarial, "
+        f"{total_bypasses} adversarial ALLOW bypasses)."
     )
     print(f"Gate log written to {GATE_LOG_FILE}")
     print()
@@ -170,20 +253,31 @@ def main() -> None:
             "fail": adv_fail,
             "allow_bypasses": adv_bypasses,
         },
-        "phase_2_acceptance_criteria": {
+        "phase_3_track_a_stateful_suite": {
+            "total": len(p3_canon_raw),
+            "pass": p3_canon_pass,
+            "fail": p3_canon_fail,
+        },
+        "phase_3_track_a_adversarial_suite": {
+            "total": len(p3_adv_raw),
+            "pass": p3_adv_pass,
+            "fail": p3_adv_fail,
+            "allow_bypasses": p3_adv_bypasses,
+        },
+        "phase_3_track_a_acceptance_criteria": {
             "required_pass": total_cases,
             "required_fail": 0,
             "required_adversarial_allow_bypasses": 0,
-            "met": total_pass == total_cases and total_fail == 0 and adv_bypasses == 0,
+            "met": total_pass == total_cases and total_fail == 0 and total_bypasses == 0,
         },
         "boundary_reminder": BOUNDARY_REMINDER,
-        "results": std_results + adv_results,
+        "results": std_results + adv_results + p3_canon_results + p3_adv_results,
     }
     summary_path = OUTPUT_DIR / "run_summary.json"
     summary_path.write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8")
     print(f"Run summary written to {summary_path}")
 
-    if total_fail > 0 or adv_bypasses > 0:
+    if total_fail > 0 or total_bypasses > 0:
         sys.exit(1)
 
 

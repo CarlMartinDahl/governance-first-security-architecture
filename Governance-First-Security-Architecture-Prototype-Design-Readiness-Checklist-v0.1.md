@@ -588,13 +588,13 @@ PDG-031: PASS
 PDG-032: PASS_WITH_CONDITION
 Overall decision: PASS_WITH_CONDITIONS
 Conditions:
-  - PDG-028: External review completed by Sami (2026-09-27). All four conditions resolved (GFSA-REV-012). Phase 1 and Phase 2 synthetic prototype executed and accepted (GFSA-REV-013, -014). Phase 3 requires a new documented owner decision.
+  - PDG-028: External review completed by Sami (2026-09-27). All four conditions resolved (GFSA-REV-012). Phase 1, Phase 2, and Phase 3 Track A (offline synthetic stateful simulator) executed and accepted (GFSA-REV-013, -014, -028; 78 PASS / 0 FAIL). Phase 3 Track B (live/networked integrations) requires independent human capability-expansion review and MPL-2.0 activation.
   - PDG-032: Independent second reviewer required at v1.0 gate to confirm no hidden capability expansion. Non-waivable.
-Blocked items: None
-Reviewer required: PDG-028 external review complete; Phase 3 implementation requires a new documented owner decision
+Blocked items: Track B (live/networked implementation)
+Reviewer required: PDG-028 external review complete; Phase 3 Track B requires independent human Capability Expansion Review + MPL-2.0 decision
 Assessed by: Martin Dahl (Governance Authority)
 Assessment date: 2026-09-26
-Last updated: 2026-09-27 (PDG-028 review completed by Sami)
+Last updated: 2026-12-22 (Phase 3 Track A offline stateful simulator completed under GFSA-REV-028)
 ```
 
 ## Current Readiness Assessment
@@ -603,7 +603,7 @@ Informal current status:
 
 ```text
 Prototype design discussion readiness: READY_WITH_CONDITIONS
-Prototype implementation readiness: PHASE 1-2 COMPLETE (bounded synthetic simulator, GFSA-REV-013/-014); Phase 3 NOT_READY pending a new documented owner decision
+Prototype implementation readiness: PHASE 1-2 & PHASE 3 TRACK A COMPLETE (bounded offline synthetic simulator, 78/78 PASS, GFSA-REV-013/-014/-028); Phase 3 Track B (live/networked) NOT_READY
 Production readiness: NOT_READY
 Security validation readiness: NOT_READY
 Compliance validation readiness: NOT_READY
@@ -620,8 +620,8 @@ Main PDG-028 conditions (all resolved per GFSA-REV-012):
 
 ## Current Decision
 
-The documentation package is ready for a prototype design discussion.
+The documentation package is ready for external review and bounded offline simulation.
 
-It is not ready for prototype implementation beyond the executed Phase 1 and Phase 2 scope until a new documented owner decision authorizes Phase 3.
+Phase 3 Track A (strictly local, offline `NO_NETWORK`, `SYNTHETIC_ONLY` stateful simulation) is completed under `Prototype-Phase-3-Decision-v0.1.md` (`GFSA-REV-028`).
 
-It is not ready for runtime, automation, integration, production, security claims, or compliance claims.
+It is **not** ready for Phase 3 Track B (live/networked gateways, runtime, automation, external API integration, production, security claims, or compliance claims).
