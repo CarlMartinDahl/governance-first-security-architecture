@@ -95,6 +95,18 @@ Run these 7 plain yes/no checks on the workflow before closing Section 4. Any `N
 | **6** | **Ground-Truth Classification & Untrusted Compaction:** Are asset sensitivity and minimum risk derived deterministically *outside* the agent (never agent self-declared `LOW`), with compaction summaries/memory treated as `Untrusted Zone` and monitoring hooks outside coding-agent write scope? (`MVGK` K-003/K-006; `System-Prompt` Sec. 6) | | |
 | **7** | **Irreversible Domains ("Point of No Return"):** Are financial transfers, GDPR Art. 22 / legally binding decisions, clinical/life-safety, OT/ICS, permanent backup/log/KMS destruction, and production IAM/gate changes strictly excluded from Tier A autonomous execution? (`Agentic-Operational-Boundary` Sec. 4.1) | | |
 
+### 4.2 5-Point Human & Operator Bypass-Risk Check (`v0.1.9` Operational Hygiene)
+
+Written governance fails fastest when humans bypass it under pressure. Verify these 5 operational anti-bypass controls alongside Section 4.1:
+
+| # | Classic Human Bypass Risk | Guardrail Verified (`YES` / `NO`) | Required Operational Control |
+|---|---|---|---|
+| **1** | **Urgency Pressure Shortcut** (*"grant now, document later"*) | | Hard gate holds regardless of deadline; emergency access uses audited dual-custody Break-Glass (`PAM` Sec. 9), never informal waiver |
+| **2** | **Trusted-Person Shortcut** (*"we know them, skip role reconciliation"*) | | Mandatory **approved-vs-observed reconciliation** after every grant/change (e.g., intended `Read` never silently left as `Write`) (`Identity` Gov.) |
+| **3** | **Sponsor-Approval Shortcut** (*"leadership said yes in chat"*) | | Strict separation of legal/confidentiality sufficiency vs. technical provisioning; no single partial approval or platform fact opens a boundary (`Provider Constraints` Sec. 4.2.1) |
+| **4** | **Advisory-As-Approval Shortcut** (treating AI output or reviewer feedback as sign-off) | | Review/AI recommendations remain non-authorizing; every higher-permission exception carries a **hard expiry date** and expires automatically unless reconfirmed (`PAM` Sec. 7) |
+| **5** | **Premature Closure Shortcut** (closing offboarding on account removal alone) | | **Read = disclosure**: offboarding closes only after hidden persistence checks (deploy keys, forks, CI logs/artifacts) and an owner-reviewed **residual-exposure disposition**, backed by a **named backup revocation owner** (`Vendor Offboarding` Steps 5–6) |
+
 ---
 
 ## 5. Stop-State Gaps, Do-Not-Automate Register & Next Safe Actions

@@ -258,6 +258,32 @@ Each feedback item should identify prototype impact:
 
 ## Recorded Feedback
 
+### Feedback Item GFSA-REV-027
+
+```text
+feedback_id: GFSA-REV-027
+reviewer_id: OWNER-OPSHYGIENE-2026-12-22 (Martin Dahl + AI-assisted operational governance hardening pass)
+reviewer_type: Owner-authorized distillation of five generic operational governance principles into existing canonical policy modules (documentation-only update — zero new documents added, not Phase 3)
+date_received: 2026-12-22
+source_document: Owner-directed cross-project governance hygiene review distilling practical access-reconciliation, post-revocation realism, operator bypass-risk, disclosure-redaction, and platform-boundary lessons into GFSA without expanding document count
+feedback_summary: Hardened five existing GFSA modules with five concise, generic operational controls that close real-world human and platform governance gaps: (1) Approved-vs-Observed State Reconciliation & Named Backup Revocation Owner (Identity-And-Credential-Governance-v0.1.md): mandates reconciling observed live platform roles/permissions against approved records before trusting access state (catching unintended Read->Write drift), requires a named backup revocation owner in the Credential Register so revocation never stalls when the primary owner is unavailable, and explicitly separates legal/confidentiality sufficiency review from technical access provisioning. (2) Read-Is-Disclosure & Post-Revocation Residual Exposure (Vendor-Offboarding-And-Revocation-v0.1.md Steps 5-6): explicitly recognizes that read access is disclosure and platform revocation cannot prove deletion of prior local clones, private forks, downloaded archives, screenshots, or copied AI context; expands Step 5 hidden persistence checks (deploy keys, private forks, machine/bot accounts, CI/CD logs and artifacts, packages, issues/PRs/wikis) and bars closing offboarding until an owner-reviewed residual-exposure disposition is recorded. (3) Mandatory Exception Expiry & 5-Point Human/Operator Bypass-Risk Check (Privileged-Access-Management-Policy-v0.1.md Sec. 7 & Assessment-Worksheet-v0.1.md Sec. 4.2): requires every standing/higher-permission exception to carry a hard expiry date that expires automatically unless explicitly reconfirmed, and adds a 5-point operational workshop check against urgency pressure, trusted-person shortcut, sponsor-approval shortcut, advisory-as-approval shortcut, and premature closure shortcut. (4) Tiered External Disclosure Ladder, 5-Verb Pre-Sharing Redaction & Reference-Only Hygiene (Data-Classification-And-Handling-Policy-v0.1.md Sec. 6.1 & Audit-And-Accountability-v0.1.md): defines Level 0 (No Disclosure default) through Level 4 progressive disclosure, five explicit redaction actions (Remove / Generalize / Summarize / Withhold / Defer), and a strict rule against storing raw contracts/NDAs, government IDs, or privileged legal advice in repos or routine audit logs (opaque references only). (5) What Platform Controls Can Enforce vs. Cannot Prove (Provider-And-Platform-Constraints-v0.1.md Sec. 4.2.1): adds a two-column boundary table and single-fact prohibition establishing that technical controls (SSO, API keys, IAM roles, revocation events, audit logs) never by themselves prove lawful basis, signer authority, mandate validity, or deletion of off-platform copies.
+source_reference: OWNER-OPERATIONAL-RECONCILIATION-HYGIENE-2026-12-22
+affected_document: Governance-First-Security-Architecture-Identity-And-Credential-Governance-v0.1.md; Governance-First-Security-Architecture-Vendor-Offboarding-And-Revocation-v0.1.md; Governance-First-Security-Architecture-Privileged-Access-Management-Policy-v0.1.md; Governance-First-Security-Architecture-Data-Classification-And-Handling-Policy-v0.1.md; Governance-First-Security-Architecture-Audit-And-Accountability-v0.1.md; Governance-First-Security-Architecture-Provider-And-Platform-Constraints-v0.1.md; Governance-First-Security-Architecture-Assessment-Worksheet-v0.1.md; README.md; Security-Reviewer-Bundle-v0.1.md; CITATION.cff; Governance-First-Security-Architecture-Post-Review-Revision-Log-v0.1.md
+affected_section: Identity Governance Reconciliation & Credential Register; Vendor Offboarding Steps 5-6; PAM Sec. 7 Mandatory Exception Expiry; Data Classification Sec. 6.1 Disclosure Ladder & Redaction; Audit Log Privacy Reference-Only Hygiene; Provider Constraints Sec. 4.2.1 Enforce vs. Prove; Assessment Worksheet Sec. 4.2 Operator Bypass-Risk Check; README/Bundle/CITATION v0.1.9
+feedback_category: MISSING_CONTROL; ROLE_AUTHORITY; PRIVACY_RISK; AUDIT_ACCOUNTABILITY; DOCUMENTATION_CLARITY
+severity: MEDIUM
+action_type: CLARIFY_TEXT
+decision: ACCEPT
+assigned_owner: Project owner
+required_reviewer: ROLE_SECURITY_REVIEWER; ROLE_GOVERNANCE_REVIEWER; ROLE_PRIVACY_REVIEWER
+status: RESOLVED
+resolution_summary: Integrated all five generic operational governance controls cleanly into existing policy and worksheet documents without adding any new files; synchronized metadata to v0.1.9 and verified green across all 51 simulator and CI checks.
+linked_change: Branch feat/operational-reconciliation-and-hygiene-v0.1.9; v0.1.9 GitHub Release
+do_not_claim_impact: Adding operational reconciliation, residual-exposure, bypass-risk, disclosure-redaction, and platform-limit principles does NOT constitute legal advice, compliance certification, security validation, production readiness, or Phase 3 authorization.
+prototype_impact: PROTOTYPE_DOC_UPDATE_ONLY
+notes: Zero changes to simulator code; preserves 51/51 PASS (18 standard + 33 adversarial R1-R3, 0 ALLOW bypasses), stdlib-only, and full socket+DNS NO_NETWORK boundaries. Contains zero private or personally identifiable third-party material.
+```
+
 ### Feedback Item GFSA-REV-026
 
 ```text

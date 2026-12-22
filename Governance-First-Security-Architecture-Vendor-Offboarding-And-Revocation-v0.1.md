@@ -100,30 +100,32 @@ Data return or destruction is confirmed per the contractual and governance agree
 Personal data handling is reviewed for GDPR alignment.
 ```
 
-### Step 5: Residual Access Check
+### Step 5: Residual Access & Post-Revocation Exposure Check
 
 ```text
 Systems previously accessible to the vendor are scanned for residual access paths.
-This includes: shared accounts, cached credentials, delegated permissions, OAuth grants, saved sessions, and any integration connectors.
+This includes: shared accounts, cached credentials, delegated permissions, OAuth grants, saved sessions, integration connectors, deploy keys, private forks, machine/bot accounts, CI/CD logs and build artifacts, package registries, and issue/PR/wiki artifacts.
 Residual access found after Step 2 is treated as a governance failure and triggers immediate escalation.
 ```
+
+**Read Access Is Disclosure (Residual-Copy Reality):** Read access is disclosure, not harmless viewing. Platform revocation stops *future* platform access, but **cannot technically prove deletion** of previously obtained local clones, private forks, downloaded archives, screenshots, exported artifacts, or copied AI context/logs. Step 5 must therefore record an explicit **residual-exposure disposition** (confirmed low risk, contractual destruction attestation requested, or incident/breach assessment triggered) rather than assuming account removal erases prior exposure.
 
 ### Step 6: Offboarding Record
 
 ```text
 Offboarding is documented with:
-  - vendor name and governance record reference
+  - vendor name and opaque governance/contract record reference (never raw contracts or ID documents)
   - offboarding trigger and type
-  - date and time of access suspension
+  - date and time of access suspension (executed by primary accountability owner or named backup revocation owner)
   - date and time of credential invalidation confirmed
   - audit findings summary
   - data review outcome
-  - residual access check outcome
+  - residual access check & post-revocation residual-exposure disposition
   - accountability owner sign-off
   - any open items and their resolution path
 ```
 
-Offboarding is not complete until the record is signed off by the accountability owner.
+Offboarding is **not** closed merely because platform access was removed. It is closed only when credential invalidation, hidden persistence checks, and an owner-reviewed residual-exposure disposition are signed off in the offboarding record.
 
 ## Emergency Offboarding
 

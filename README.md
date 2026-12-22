@@ -66,8 +66,8 @@ You do not need to deploy 82 documents to use GFSA today. Start with **one sensi
 | Area | Status |
 | --- | --- |
 | Repository | Documentation-first (with bounded Phase 1/2 synthetic simulator & CI verification) |
-| Documentation package | Frozen for external review (`v0.1.8`) |
-| External feedback | Received and logged (`GFSA-REV-001`–`GFSA-REV-026`) |
+| Documentation package | Frozen for external review (`v0.1.9`) |
+| External feedback | Received and logged (`GFSA-REV-001`–`GFSA-REV-027`) |
 | Targeted external review | PDG-028 boundary review completed (`GFSA-REV-012`); broader external review (legal/DPO, CISO) remains open |
 | Commercial validation | Workshop and assessment discovery only |
 | Prototype implementation | Phase 1 and Phase 2 synthetic simulator executed and hardened fail-closed (18/18 standard + 33/33 adversarial Red-Team cases, 0 bypasses); Phase 3 not authorized |

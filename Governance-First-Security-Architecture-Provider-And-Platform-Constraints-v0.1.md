@@ -79,6 +79,20 @@ Platform constraints govern what the execution environment permits. These includ
 
 Platform constraints must be verified against the specific platform version and configuration in use. A constraint that was absent in a previous platform version may be present in a current one.
 
+### 4.2.1 What Platform Controls Can Enforce vs. What They Cannot Prove
+
+Technical platform controls (IAM roles, SSO logins, API keys, MCP tool permissions, repository settings, and audit logs) are necessary enforcement mechanisms, but they are **not** self-sufficient governance or legal proof:
+
+| Platform Mechanism | What The Platform Can Technically Enforce | What The Platform Cannot Legally Or Governance-Wise Prove |
+|---|---|---|
+| **SSO Login / API Key / OAuth Token** | Technical authentication of a session or key holder | Signer authority, lawful basis (GDPR Art. 6/9), or whether the holder's current business mandate is still valid |
+| **IAM / Repository / MCP Role (`Read` / `Write`)** | Technical action boundary on the platform | That the provisioned role matches the approved role (requires reconciliation), or that confidentiality/NDA prerequisites were satisfied |
+| **Platform Invite / Approval UI Click** | Technical membership or state change | Informed, non-rubber-stamped human authorization, legal sufficiency, or sponsor authority |
+| **Token / Account Revocation** | Termination of *future* platform access | Deletion of prior local clones, private forks, exported data, screenshots, or copied AI context |
+| **Platform Audit Log / Screenshot** | Record that a technical event occurred on the platform | Complete end-to-end decision authority, external off-platform side channels, or legal/compliance certification |
+
+**Single-Fact Prohibition:** No single partial platform fact (*"they logged in via SSO"*, *"the sponsor approved in chat"*, *"the repo shows Read"*, or *"the account was removed"*) may be treated as a complete access, legal, or closure decision.
+
 ### 4.3 Cyber Safety Constraints
 
 The following capability categories are prohibited unless explicitly authorised through the Capability Change Gate with provider policy confirmation and legal review:

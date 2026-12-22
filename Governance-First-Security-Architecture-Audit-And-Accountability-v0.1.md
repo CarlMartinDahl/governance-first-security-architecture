@@ -628,6 +628,7 @@ Every governance and incident audit event can contain personal data (such as `ac
 
 - **Pseudonymous actor IDs:** Use pseudonymous internal actor identifiers in routine audit logs with separated identity-lookup tables where feasible, rather than embedding unnecessary direct personal identifiers.
 - **No raw prompt/output personal data in WORM:** Do not store verbatim personal-data prompts/outputs inside immutable WORM logs by default (see `Log-Retention-And-Rotation-Policy-v0.1` Section 4.3 payload separation).
+- **Reference-only legal & identity hygiene:** Never store raw signed contracts/NDAs, government identity documents, or privileged legal advice inside repositories, tickets, or routine audit logs — record **opaque references/IDs** and verification status only (see `Data-Classification-And-Handling-Policy-v0.1` Section 6.1).
 - **Strict purpose limitation:** Security and governance audit logs must **not** be repurposed for unrelated employee HR performance scoring without explicit legal review, DPIA, and labour-law consultation.
 - **Need-to-know access for `suspected actor` records:** Incident records naming a suspected individual are restricted to `ROLE_INCIDENT_REVIEWER`, `ROLE_LEGAL_COMPLIANCE_REVIEWER`, and `ROLE_PRIVACY_REVIEWER` / DPO under bounded retention ceilings.
 
