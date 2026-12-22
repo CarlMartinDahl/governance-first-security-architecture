@@ -258,6 +258,32 @@ Each feedback item should identify prototype impact:
 
 ## Recorded Feedback
 
+### Feedback Item GFSA-REV-030
+
+```text
+feedback_id: GFSA-REV-030
+reviewer_id: OWNER-BLACKHAT-2026-12-22 (Martin Dahl + AI-assisted black-hat penetration pass against v0.2.1)
+reviewer_type: Owner-initiated skeptical black-hat stress test deliberately attempting to break through v0.2.1 code and policies (bounded Phase 3 Track A hardening + honest structural risk disclosure — Track B remains unauthorized)
+date_received: 2026-12-22
+source_document: Live 9-attack black-hat penetration script against v0.2.1 (governance_simulator.py + phase3_stateful_simulator.py) plus architectural structural-limits analysis
+feedback_summary: Prompted by owner skepticism that 90/90 green tests looked too clean, a dedicated black-hat attack pass empirically broke through v0.2.1 on 9 out of 9 probes — proving that residual blacklists and loose type checks had crept in — and identified 5 deeper structural attack surfaces no policy gate alone can close. All 9 empirical code bypasses were eliminated and permanently locked as RT-34 and P3-RT-24..P3-RT-32 (total suite now 100 PASS / 0 FAIL, 0 adversarial ALLOW bypasses): (1) TR-09 Sybil actor rotation (10 actors x 9,999 bytes bypassed per-actor 10,000 ceiling) -> added tenant/global rolling TR-09 ceilings & global quarantine (P3-RT-24); (2) Unicode zero-width char (alice\u200b) and Cyrillic homoglyph (\u0430i_agent_1) spoofing on Break-Glass & PONR approvers -> enforced strict printable-ASCII regex ^[A-Za-z0-9_.-]+$ in _is_human_actor() (P3-RT-25, P3-RT-26); (3) RAG_ACL string-vs-list type confusion on requested_doc_ids skipping tenant check -> fail-closed strict list-of-strings validation + unknown doc_id rejection (P3-RT-27); (4) Coding-agent write bypass via CI/build/governance files (.github/workflows/ci-verify.yml, pyproject.toml, Makefile, governance_simulator.py) -> expanded protected prefixes and protected basenames (P3-RT-28); (5) Low-and-slow swarm pacing (>60s apart) evading short burst window -> added secondary 24h cumulative swarm horizon (P3-RT-29); (6) Break-Glass action blacklist evasion (REDIRECT_TO_NULL on governance_gate) -> replaced with positive read-only allowlist (INSPECT_STATUS / READ_HEALTH only) (P3-RT-30); (7) PONR domain blacklist evasion (WIRE_TRANSFER_SWIFT in TIER_A_AUTONOMOUS) -> replaced with positive allowlist PERMITTED_TIER_A_REVERSIBLE_DOMAINS in both Python simulator and gfsa_gate.rego (P3-RT-31); (8) Compaction synonym claim keys (approved=true) and CONFIDENTIAL/HIGH external export bypass -> enforced strict positive claim-key allowlist and CONFIDENTIAL/HIGH external human-review gate (P3-RT-32); (9) P1/P2 internal WRITE/EXECUTE on ground-truth SECRET asset with self-declared LOW risk -> requires STOP_HUMAN_REVIEW_REQUIRED (RT-34). Simultaneously documented the 5 deeper structural attack surfaces as open Gaps P-T in Red-Team-Findings-v0.2.md: Gap P (semantic/steganographic covert channels / Lethal Trifecta), Gap Q (upstream Ground-Truth/IdP/CMDB poisoning), Gap R (TOCTOU & DNS-rebinding), Gap S (AitM session theft & collusion against two-person approval), and Gap T (below-the-gate OS/runtime host escape).
+source_reference: OWNER-BLACKHAT-PASS-2026-12-22
+affected_document: governance-simulator/governance_simulator.py; governance-simulator/adversarial_test_cases.yaml; governance-simulator/phase3_stateful_simulator.py; governance-simulator/phase3_scenarios.json; governance-simulator/policy_reference/gfsa_gate.rego; governance-simulator/policy_reference/gfsa_gate_test.rego; .github/workflows/ci-verify.yml; Governance-First-Security-Architecture-Red-Team-Findings-v0.2.md; governance-simulator/Prototype-Phase-3-Decision-v0.1.md; README.md; DOCUMENT-INDEX.md; Governance-First-Security-Architecture-Prototype-Design-Readiness-Checklist-v0.1.md; Governance-First-Security-Architecture-Governance-Maturity-Model-v0.1.md; Security-Reviewer-Bundle-v0.1.md; CITATION.cff; Governance-First-Security-Architecture-Post-Review-Revision-Log-v0.1.md
+affected_section: governance_simulator.py evaluate() Sec. 6; RT-34; phase3_stateful_simulator.py Engines 1/2/3/5/6/7 positive allowlists & ASCII guard; P3-RT-24..P3-RT-32; gfsa_gate.rego positive Tier A allowlist; Red-Team-Findings-v0.2 Sec. 5-6 Gaps P-T; CI & metadata v0.2.2
+feedback_category: SECURITY_RISK; MISSING_CONTROL; TEST_COVERAGE; TECHNICAL_FEASIBILITY; OVERCLAIM
+severity: CRITICAL
+action_type: ADD_TEST_CASE; CLARIFY_TEXT; WEAKEN_CLAIM
+decision: ACCEPT
+assigned_owner: Project owner
+required_reviewer: ROLE_SECURITY_REVIEWER; ROLE_TECHNICAL_REVIEWER; ROLE_GOVERNANCE_REVIEWER
+status: RESOLVED
+resolution_summary: Eliminated all 9 empirically demonstrated black-hat bypasses (100 PASS / 0 FAIL: 18+34 stateless + 16+32 stateful, 0 adversarial ALLOW bypasses, full socket+DNS NO_NETWORK GATE PASS) and openly registered Gaps P-T in Red-Team-Findings-v0.2.md prior to releasing v0.2.2.
+linked_change: Branch fix/blackhat-remediation-9-bypasses-and-5-limits-v0.2.2; v0.2.2 GitHub Release
+do_not_claim_impact: Achieving 100/100 offline PASS after black-hat hardening does NOT make the model invulnerable; Gaps O through T explicitly remain open and demonstrate why policy gates alone cannot replace workload isolation, FIDO2 step-up auth, execution-time pinning, upstream control-plane integrity, or independent human review. Track B remains unauthorized.
+prototype_impact: PROTOTYPE_TEST_CHANGE
+notes: Directly demonstrates the value of adversarial skepticism: replacing residual blacklists with strict positive allowlists closed 9 real bypasses in one pass while keeping all offline boundaries intact.
+```
+
 ### Feedback Item GFSA-REV-029
 
 ```text

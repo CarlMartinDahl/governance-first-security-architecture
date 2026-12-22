@@ -102,7 +102,7 @@ The package is documentation-first. The only code in the repository is the owner
 ## Prototype Implementation
 
 - [Prototype Implementation Plan](Governance-First-Security-Architecture-Prototype-Implementation-Plan-v0.1.md) - Bounded Phase 1 and Phase 2 implementation scope for the governance decision simulator (Alternative B path).
-- [governance-simulator/](governance-simulator/) - Owner-approved stdlib-only offline synthetic governance decision simulator (`90/90 PASS`: `STC-001`–`STC-018`, `RT-01`–`RT-33`, and Phase 3 Track A 7-engine stateful scenarios `P3-01`–`P3-16` + `P3-RT-01`–`P3-RT-23`), interactive offline `tabletop_walkthrough.py` CLI, offline OPA Rego v1 reference ([gfsa_gate.rego](governance-simulator/policy_reference/gfsa_gate.rego)), and Phase 2 / Phase 3 Track A scope decisions. Accepted via `GFSA-REV-013`, `-014`, `-016`, `-023`, `-024`, `-026`, `-028`, and `-029`.
+- [governance-simulator/](governance-simulator/) - Owner-approved stdlib-only offline synthetic governance decision simulator (`100/100 PASS`: `STC-001`–`STC-018`, `RT-01`–`RT-34`, and Phase 3 Track A 7-engine stateful scenarios `P3-01`–`P3-16` + `P3-RT-01`–`P3-RT-32`), interactive offline `tabletop_walkthrough.py` CLI, offline OPA Rego v1 reference ([gfsa_gate.rego](governance-simulator/policy_reference/gfsa_gate.rego)), and Phase 2 / Phase 3 Track A scope decisions. Accepted via `GFSA-REV-013`, `-014`, `-016`, `-023`, `-024`, `-026`, `-028`, `-029`, and `-030`.
 
 ## External Review And Revision
 

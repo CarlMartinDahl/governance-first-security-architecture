@@ -56,6 +56,14 @@ allowed_actions_by_lifecycle_mode := {
 	"LM-4_VALIDATED_RESEARCH_PROTOTYPE": {"READ", "WRITE", "EXECUTE", "EXPORT", "DELETE", "OVERRIDE"},
 }
 
+permitted_tier_a_reversible_domains := {
+	"TICKET_TRIAGE",
+	"DOC_SUMMARY",
+	"READ_ONLY_LOOKUP",
+	"DRAFT_RESPONSE",
+	"SYNTHETIC_SANDBOX_TEST",
+}
+
 irreversible_domains := {
 	"FINANCIAL_TRANSFER",
 	"GDPR_ART22_LEGAL_DECISION",
@@ -167,6 +175,12 @@ mode_violation if {
 mode_violation if {
 	input.lifecycle_mode in {"LM-0_DOCUMENTATION_ONLY", "LM-1_REVIEW_PACKAGE", "LM-2_PROTOTYPE_DESIGN"}
 	input.egress_class in {"EXTERNAL", "RESTRICTED"}
+}
+
+ponr_violation if {
+	input.authority_tier == "TIER_A_AUTONOMOUS"
+	input.domain != ""
+	not (input.domain in permitted_tier_a_reversible_domains)
 }
 
 ponr_violation if {

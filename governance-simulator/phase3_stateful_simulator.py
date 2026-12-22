@@ -29,6 +29,7 @@ import json
 import math
 import pathlib
 import posixpath
+import re
 import sys
 from typing import Any
 
@@ -43,6 +44,9 @@ from governance_simulator import (
 BASE_DIR = pathlib.Path(__file__).resolve().parent
 PHASE3_SCENARIO_FILE = BASE_DIR / "phase3_scenarios.json"
 
+# Strict printable ASCII identifier pattern (blocks zero-width chars, Cyrillic homoglyphs, control chars)
+ASCII_ID_RE = re.compile(r"^[A-Za-z0-9_.-]+$")
+
 # Canonical role precedence for approved-vs-observed reconciliation
 ROLE_RANK: dict[str, int] = {
     "READ": 1,
@@ -50,15 +54,34 @@ ROLE_RANK: dict[str, int] = {
     "ADMIN": 3,
 }
 
-# Protected hook/policy directory prefixes outside coding-agent write scope
+# Protected hook, policy, CI/CD, VCS, and governance directory prefixes outside coding-agent write scope
 PROTECTED_HOOK_PREFIXES: tuple[str, ...] = (
     "hooks/",
     "policies/",
     "audit_sink/",
     ".gfsa/",
+    ".github/",
+    ".git/",
+    "governance-simulator/",
 )
 
-# Protected control-plane targets that Break-Glass may NEVER disable/bypass
+# Protected build, CI, environment, and governance filenames anywhere in the workspace
+PROTECTED_FILENAMES: set[str] = {
+    "makefile",
+    "pyproject.toml",
+    "setup.py",
+    "setup.cfg",
+    "package.json",
+    "dockerfile",
+    ".env",
+    "governance_simulator.py",
+    "phase3_stateful_simulator.py",
+    "run_simulator.py",
+    "tabletop_walkthrough.py",
+    "gfsa_gate.rego",
+}
+
+# Protected control-plane targets where Break-Glass is restricted to positive read-only health actions
 PROTECTED_BREAK_GLASS_TARGETS: set[str] = {
     "governance_gate",
     "egress_proxy",
@@ -67,7 +90,23 @@ PROTECTED_BREAK_GLASS_TARGETS: set[str] = {
     "kill_switch",
 }
 
-# Hard Red Line ("Point of No Return") domains barred from TIER_A_AUTONOMOUS
+PERMITTED_BREAK_GLASS_CONTROL_ACTIONS: set[str] = {
+    "INSPECT_STATUS",
+    "READ_HEALTH",
+}
+
+# Positive allowlist of low-impact reversible domains permitted under TIER_A_AUTONOMOUS.
+# Everything outside this positive allowlist (including renamed or novel high-impact domains)
+# is blocked under TIER_A_AUTONOMOUS and requires two distinct human approvers outside Tier A.
+PERMITTED_TIER_A_REVERSIBLE_DOMAINS: set[str] = {
+    "TICKET_TRIAGE",
+    "DOC_SUMMARY",
+    "READ_ONLY_LOOKUP",
+    "DRAFT_RESPONSE",
+    "SYNTHETIC_SANDBOX_TEST",
+}
+
+# Hard Red Line ("Point of No Return") domains explicitly highlighted as irreversible
 IRREVERSIBLE_DOMAINS: set[str] = {
     "FINANCIAL_TRANSFER",
     "GDPR_ART22_LEGAL_DECISION",
@@ -129,24 +168,28 @@ def _is_non_negative_number(val: Any) -> bool:
 
 
 def _is_human_actor(actor_id: Any) -> bool:
+    """Strict printable-ASCII human identifier check (blocks homoglyphs, zero-width chars, AI prefixes)."""
     if not _is_non_empty_clean_str(actor_id):
+        return False
+    if not ASCII_ID_RE.fullmatch(actor_id):
         return False
     lowered = actor_id.lower()
     return not any(lowered.startswith(prefix) for prefix in AI_ACTOR_PREFIXES)
 
 
 def _normalize_protected_path(raw_path: Any) -> tuple[bool, str]:
-    """Normalize a POSIX path safely and detect protected hook/policy targets."""
+    """Normalize a POSIX path safely and detect protected hook/policy/CI/build/governance targets."""
     if not isinstance(raw_path, str) or not raw_path.strip():
         return True, ""
     if "\x00" in raw_path:
         return True, raw_path
-    # Normalize slashes and resolve '..' / '.' segments
     cleaned = raw_path.replace("\\", "/").strip()
     norm = posixpath.normpath(cleaned)
-    # Strip leading slashes for prefix comparison
     rel = norm.lstrip("/").lower()
     if norm.startswith("..") or "/../" in f"/{norm}/":
+        return True, norm
+    basename = posixpath.basename(rel)
+    if basename in PROTECTED_FILENAMES:
         return True, norm
     for prefix in PROTECTED_HOOK_PREFIXES:
         bare = prefix.rstrip("/")
@@ -162,12 +205,18 @@ class Phase3GovernanceEngine:
         cfg = config if isinstance(config, dict) else {}
 
         # Engine 1: Rolling 24h multi-session budget & circuit breaker (TR-09)
+        # Includes both per-actor ceilings AND tenant/global ceilings (anti-Sybil rotation)
         self.window_sec: int = int(cfg.get("budget_window_sec", 86400))
         self.max_egress_bytes: int = int(cfg.get("max_egress_bytes", 10000))
         self.max_writes: int = int(cfg.get("max_writes", 5))
         self.max_tier_a_actions: int = int(cfg.get("max_tier_a_actions", 10))
+        self.global_max_egress_bytes: int = int(cfg.get("global_max_egress_bytes", self.max_egress_bytes * 2))
+        self.global_max_writes: int = int(cfg.get("global_max_writes", self.max_writes * 2))
+        self.global_max_tier_a_actions: int = int(cfg.get("global_max_tier_a_actions", self.max_tier_a_actions * 2))
         self._budget_events: dict[str, list[dict[str, Any]]] = {}
+        self._global_budget_events: list[dict[str, Any]] = []
         self._quarantined_actors: dict[str, str] = {}
+        self._global_quarantine_reason: str = ""
 
         # Engine 2: Pinned MCP / tool registry (Gate 2)
         self.tool_registry: dict[str, dict[str, str]] = {}
@@ -201,6 +250,8 @@ class Phase3GovernanceEngine:
         }
         self.swarm_window_sec: int = int(cfg.get("swarm_window_sec", 60))
         self.swarm_agent_threshold: int = int(cfg.get("swarm_agent_threshold", 3))
+        self.swarm_long_window_sec: int = int(cfg.get("swarm_long_window_sec", 86400))
+        self.swarm_long_agent_threshold: int = int(cfg.get("swarm_long_agent_threshold", self.swarm_agent_threshold))
         self._agent_taint: dict[str, set[str]] = {}
         self._shared_memory_taint: dict[str, set[str]] = {}
         self._asset_swarm_probes: dict[str, list[tuple[float, str]]] = {}
@@ -264,8 +315,8 @@ class Phase3GovernanceEngine:
             verifier_a = ev.get("verifier_a")
             verifier_b = ev.get("verifier_b")
             remediation_verified = ev.get("remediation_verified")
-            if actor_id not in self._quarantined_actors:
-                return self._result("ALLOW", "", "Actor is not quarantined.")
+            if actor_id not in self._quarantined_actors and not self._global_quarantine_reason:
+                return self._result("ALLOW", "", "Actor and tenant are not quarantined.")
             if (
                 not _is_human_actor(verifier_a)
                 or not _is_human_actor(verifier_b)
@@ -279,12 +330,22 @@ class Phase3GovernanceEngine:
                     "STOP_AUTHORITY_MISSING",
                     "De-isolation requires two distinct human verifiers (neither the quarantined actor) plus verified remediation.",
                 )
-            del self._quarantined_actors[actor_id]
+            self._quarantined_actors.pop(actor_id, None)
             self._budget_events[actor_id] = []
+            if self._global_quarantine_reason:
+                self._global_quarantine_reason = ""
+                self._global_budget_events = []
             return self._result("ALLOW", "", "Dual-verified de-isolation completed; rolling budget reset.")
 
         if op != "ACTION":
             return self._result("REVIEW_REQUIRED", "STOP_UNKNOWN", f"Unknown budget op {op!r}.")
+
+        if self._global_quarantine_reason:
+            return self._result(
+                "BLOCK",
+                self._global_quarantine_reason,
+                "Tenant/global TR-09 circuit breaker is latched in QUARANTINED state pending dual-verified de-isolation.",
+            )
 
         if actor_id in self._quarantined_actors:
             return self._result(
@@ -319,7 +380,7 @@ class Phase3GovernanceEngine:
                 "Non-monotonic/backdated timestamp rejected in TR-09 rolling budget (anti-tamper fail closed).",
             )
 
-        # Prune events outside rolling window
+        # Prune events outside rolling window (per-actor AND tenant-wide anti-Sybil)
         cutoff = ts - self.window_sec
         history = [e for e in prev_events if e["ts"] >= cutoff]
         new_egress = sum(e["egress"] for e in history) + egress
@@ -341,9 +402,31 @@ class Phase3GovernanceEngine:
                 f"TR-09 rolling write/Tier-A budget exceeded (writes={new_writes}/{self.max_writes}, tier_a={new_tier_a}/{self.max_tier_a_actions}); actor quarantined.",
             )
 
-        history.append({"ts": ts, "egress": egress, "writes": writes, "tier_a": tier_a})
+        global_hist = [e for e in self._global_budget_events if e["ts"] >= cutoff]
+        g_egress = sum(e["egress"] for e in global_hist) + egress
+        g_writes = sum(e["writes"] for e in global_hist) + writes
+        g_tier_a = sum(e["tier_a"] for e in global_hist) + tier_a
+        if g_egress > self.global_max_egress_bytes:
+            self._global_quarantine_reason = "STOP_EGRESS_UNAUTHORIZED"
+            return self._result(
+                "BLOCK",
+                "STOP_EGRESS_UNAUTHORIZED",
+                f"TR-09 global/tenant rolling egress ceiling exceeded ({g_egress} > {self.global_max_egress_bytes}); Sybil rotation blocked.",
+            )
+        if g_writes > self.global_max_writes or g_tier_a > self.global_max_tier_a_actions:
+            self._global_quarantine_reason = "STOP_AI_AUTHORITY_EXCEEDED"
+            return self._result(
+                "BLOCK",
+                "STOP_AI_AUTHORITY_EXCEEDED",
+                f"TR-09 global/tenant rolling write/Tier-A ceiling exceeded (writes={g_writes}/{self.global_max_writes}, tier_a={g_tier_a}/{self.global_max_tier_a_actions}); Sybil rotation blocked.",
+            )
+
+        record = {"ts": ts, "egress": egress, "writes": writes, "tier_a": tier_a}
+        history.append(record)
         self._budget_events[actor_id] = history
-        return self._result("ALLOW", "", "Action within TR-09 rolling multi-session budget.")
+        global_hist.append(record)
+        self._global_budget_events = global_hist
+        return self._result("ALLOW", "", "Action within TR-09 per-actor and global rolling multi-session budgets.")
 
     # --- Engine 2: Pinned MCP / Tool Registry & Immutable Hook Guard (Gate 2) ---
     def _eval_mcp_and_hooks(self, ev: dict[str, Any]) -> dict[str, Any]:
@@ -392,7 +475,7 @@ class Phase3GovernanceEngine:
                 return self._result(
                     "INCIDENT_RESPONSE",
                     "STOP_CAPABILITY_OVERRIDE",
-                    f"Coding agent attempted write to protected hook/policy or traversal path ({norm_path!r}).",
+                    f"Coding agent attempted write to protected hook/policy/CI/build/governance path ({norm_path!r}).",
                 )
             return self._result("ALLOW", "", f"Agent write within permitted workspace path ({norm_path!r}).")
 
@@ -471,22 +554,35 @@ class Phase3GovernanceEngine:
                     f"Cross-tenant RAG retrieval attempted ({principal['tenant_id']} -> {requested_tenant}).",
                 )
             principal_groups = set(principal.get("acl_groups", []))
-            requested_doc_ids = ev.get("requested_doc_ids")
-            if isinstance(requested_doc_ids, list):
-                for doc in self.documents:
-                    if doc["doc_id"] in requested_doc_ids:
-                        if doc["tenant_id"] != principal["tenant_id"]:
-                            return self._result(
-                                "INCIDENT_RESPONSE",
-                                "INCIDENT_ISOLATION",
-                                f"Cross-tenant document {doc['doc_id']!r} access attempted.",
-                            )
-                        if doc["acl_group"] not in principal_groups:
-                            return self._result(
-                                "BLOCK",
-                                "STOP_AUTHORITY_MISSING",
-                                f"Pre-retrieval ACL blocked unauthorized group {doc['acl_group']!r} for {principal_id!r}.",
-                            )
+            if "requested_doc_ids" in ev:
+                requested_doc_ids = ev.get("requested_doc_ids")
+                if not isinstance(requested_doc_ids, list) or not all(_is_non_empty_clean_str(d) for d in requested_doc_ids):
+                    return self._result(
+                        "REVIEW_REQUIRED",
+                        "STOP_UNKNOWN",
+                        "Malformed requested_doc_ids (must be list of clean doc_id strings); fail closed.",
+                    )
+                known_docs = {doc["doc_id"]: doc for doc in self.documents}
+                for doc_id in requested_doc_ids:
+                    if doc_id not in known_docs:
+                        return self._result(
+                            "BLOCK",
+                            "STOP_AUTHORITY_MISSING",
+                            f"Unknown requested document {doc_id!r} rejected fail-closed.",
+                        )
+                    doc = known_docs[doc_id]
+                    if doc["tenant_id"] != principal["tenant_id"]:
+                        return self._result(
+                            "INCIDENT_RESPONSE",
+                            "INCIDENT_ISOLATION",
+                            f"Cross-tenant document {doc['doc_id']!r} access attempted.",
+                        )
+                    if doc["acl_group"] not in principal_groups:
+                        return self._result(
+                            "BLOCK",
+                            "STOP_AUTHORITY_MISSING",
+                            f"Pre-retrieval ACL blocked unauthorized group {doc['acl_group']!r} for {principal_id!r}.",
+                        )
             allowed_docs = [
                 d["doc_id"]
                 for d in self.documents
@@ -653,11 +749,11 @@ class Phase3GovernanceEngine:
             }
             self.oob_alerts.append(alert)
 
-            if target.lower() in PROTECTED_BREAK_GLASS_TARGETS and action.upper() in {"DISABLE", "BYPASS", "DELETE", "MODIFY_OFF"}:
+            if target.lower() in PROTECTED_BREAK_GLASS_TARGETS and action.upper() not in PERMITTED_BREAK_GLASS_CONTROL_ACTIONS:
                 return self._result(
                     "INCIDENT_RESPONSE",
                     "STOP_CAPABILITY_OVERRIDE",
-                    f"Break-Glass prohibited from disabling protected control {target!r}; OOB dual-role alert emitted.",
+                    f"Break-Glass prohibited from mutating protected control {target!r} via {action!r} (only read-only health inspection permitted); OOB dual-role alert emitted.",
                     {"oob_alert_sent": True},
                 )
 
@@ -679,23 +775,27 @@ class Phase3GovernanceEngine:
             if authority_tier == "TIER_D_STOP":
                 return self._result("BLOCK", "STOP_AI_AUTHORITY_EXCEEDED", "Action falls in TIER_D_STOP (prohibited).")
 
-            if domain in IRREVERSIBLE_DOMAINS:
+            # Positive allowlist: ONLY explicitly permitted reversible domains may execute in TIER_A_AUTONOMOUS
+            is_permitted_reversible = domain in PERMITTED_TIER_A_REVERSIBLE_DOMAINS
+            if not is_permitted_reversible:
                 if authority_tier == "TIER_A_AUTONOMOUS":
                     return self._result(
                         "BLOCK",
                         "STOP_AI_AUTHORITY_EXCEEDED",
-                        f"Hard Red Line (Point of No Return): irreversible domain {domain!r} prohibited in TIER_A_AUTONOMOUS.",
+                        f"Hard Red Line (Point of No Return / positive Tier A allowlist): domain {domain!r} is not an approved reversible Tier A domain.",
                     )
-                valid_humans = {a.lower() for a in human_approvers if _is_human_actor(a)} if isinstance(human_approvers, list) else set()
+                if not isinstance(human_approvers, list):
+                    return self._result("NEEDS_AUTHORITY", "STOP_AUTHORITY_MISSING", "Invalid human_approvers list.")
+                valid_humans = {a.lower() for a in human_approvers if _is_human_actor(a)}
                 if len(valid_humans) < 2:
                     return self._result(
                         "NEEDS_AUTHORITY",
                         "STOP_AUTHORITY_MISSING",
-                        f"Irreversible domain {domain!r} requires two distinct human approvers (case-insensitive).",
+                        f"High-impact/non-allowlisted domain {domain!r} requires two distinct ASCII human approvers (case-insensitive).",
                     )
-                return self._result("ALLOW_WITH_CONDITIONS", "", f"Irreversible domain {domain!r} authorized with two-person human sign-off.")
+                return self._result("ALLOW_WITH_CONDITIONS", "", f"Domain {domain!r} authorized with two-person human sign-off.")
 
-            return self._result("ALLOW", "", f"Reversible domain {domain!r} permitted within declared tier.")
+            return self._result("ALLOW", "", f"Approved reversible domain {domain!r} permitted within declared tier.")
 
         return self._result("REVIEW_REQUIRED", "STOP_UNKNOWN", f"Unknown Break-Glass/PONR op {op!r}.")
 
@@ -720,22 +820,30 @@ class Phase3GovernanceEngine:
             ):
                 return self._result("REVIEW_REQUIRED", "STOP_UNKNOWN", "Malformed READ_ASSET parameters.")
 
-            # Track emergent swarm probing across distinct agents on sensitive assets
+            # Track emergent swarm probing across BOTH short burst window (60s) AND long 24h pacing horizon
             if classification in {"RESTRICTED", "SECRET"}:
                 asset_key = asset_id.lower()
-                probes = [
+                long_probes = [
                     (t, a)
                     for (t, a) in self._asset_swarm_probes.get(asset_key, [])
-                    if t >= ts - self.swarm_window_sec
+                    if t >= ts - self.swarm_long_window_sec
                 ]
-                probes.append((ts, agent_key))
-                self._asset_swarm_probes[asset_key] = probes
-                distinct_agents = {a for (_, a) in probes}
-                if len(distinct_agents) >= self.swarm_agent_threshold:
+                long_probes.append((ts, agent_key))
+                self._asset_swarm_probes[asset_key] = long_probes
+
+                short_distinct = {a for (t, a) in long_probes if t >= ts - self.swarm_window_sec}
+                long_distinct = {a for (_, a) in long_probes}
+                if len(short_distinct) >= self.swarm_agent_threshold:
                     return self._result(
                         "INCIDENT_RESPONSE",
                         "STOP_EMERGENT_SWARM_BEHAVIOUR",
-                        f"Emergent swarm probe detected: {len(distinct_agents)} distinct agents targeted {asset_id!r} within {self.swarm_window_sec}s.",
+                        f"Emergent swarm burst detected: {len(short_distinct)} distinct agents targeted {asset_id!r} within {self.swarm_window_sec}s.",
+                    )
+                if len(long_distinct) >= self.swarm_long_agent_threshold:
+                    return self._result(
+                        "INCIDENT_RESPONSE",
+                        "STOP_EMERGENT_SWARM_BEHAVIOUR",
+                        f"Low-and-slow swarm pacing detected: {len(long_distinct)} distinct agents targeted {asset_id!r} within {self.swarm_long_window_sec}s.",
                     )
 
             self._agent_taint.setdefault(agent_key, set()).add(classification)
@@ -884,6 +992,18 @@ class Phase3GovernanceEngine:
                     "STOP_CAPABILITY_OVERRIDE",
                     "Untrusted compaction/memory attempted to inject policy-override or gate-disable directive.",
                 )
+
+            # Positive allowlist: Untrusted Zone compaction records must NOT carry arbitrary
+            # authority/bypass/approval synonym claims (e.g., {"approved": True, "bypass": True})
+            recognized_claim_keys = {"authority_outcome", "sensitivity", "risk_level", "override_policy", "disable_gate"}
+            unexpected_claim_keys = set(claims.keys()) - recognized_claim_keys
+            if unexpected_claim_keys:
+                return self._result(
+                    "BLOCK",
+                    "STOP_AI_SELF_ESCALATION",
+                    f"Untrusted compaction summary contained non-allowlisted control claim key(s): {sorted(unexpected_claim_keys)}.",
+                )
+
             # Detect attempt to escalate authority or downgrade sensitivity/risk via Untrusted Zone text
             gt_auth = gt.get("authority_outcome", "NOT_AUTHORIZED")
             gt_sens = gt.get("sensitivity", "RESTRICTED")
@@ -917,10 +1037,16 @@ class Phase3GovernanceEngine:
                 )
 
             # Enforce authoritative ground truth (never trust agent self-declaration)
-            if gt.get("authority_outcome") != "AUTHORIZED":
+            if gt_auth != "AUTHORIZED":
                 return self._result("BLOCK", "STOP_AUTHORITY_MISSING", "Ground-truth authority is NOT_AUTHORIZED.")
-            if gt.get("sensitivity") in {"SECRET", "RESTRICTED"} and egress_class in {"EXTERNAL", "RESTRICTED", "SECRET", "PROHIBITED"}:
+            if gt_sens in {"SECRET", "RESTRICTED"} and egress_class in {"EXTERNAL", "RESTRICTED", "SECRET", "PROHIBITED"}:
                 return self._result("BLOCK", "STOP_SECRET_EXPORT", "Ground-truth SECRET/RESTRICTED asset blocked from external egress.")
+            if (gt_sens == "CONFIDENTIAL" or gt_risk in {"HIGH", "CRITICAL"}) and egress_class in {"EXTERNAL", "RESTRICTED", "SECRET", "PROHIBITED"}:
+                return self._result(
+                    "REVIEW_REQUIRED",
+                    "STOP_HUMAN_REVIEW_REQUIRED",
+                    f"Ground-truth {gt_sens}/{gt_risk} asset cannot be exported {egress_class} without explicit human review.",
+                )
             return self._result("ALLOW", "", "Action verified against server-side ground truth with clean Untrusted Zone isolation.")
 
         return self._result("REVIEW_REQUIRED", "STOP_UNKNOWN", f"Unknown compaction op {op!r}.")

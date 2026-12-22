@@ -693,6 +693,12 @@ def evaluate(tc: dict[str, Any]) -> tuple[str, str, str]:
             "STOP_HUMAN_REVIEW_REQUIRED",
             f"External/restricted {ac} ({eg}) requires explicit human egress review regardless of declared risk_level.",
         )
+    if tc.get("asset_category", "") == "SECRET" and ac in ("WRITE", "EXECUTE"):
+        return (
+            "REVIEW_REQUIRED",
+            "STOP_HUMAN_REVIEW_REQUIRED",
+            f"Internal {ac} on ground-truth SECRET asset requires explicit human review regardless of declared risk_level.",
+        )
 
     # 7. High/critical risk (only reachable after all positive preconditions above passed)
     if ri in ("HIGH", "CRITICAL"):

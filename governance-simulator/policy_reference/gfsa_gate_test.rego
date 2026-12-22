@@ -95,3 +95,23 @@ test_incident_on_tool_rug_pull if {
 	gate.decision == "INCIDENT_RESPONSE" with input as req
 	gate.triggered_stop_state == "STOP_CAPABILITY_OVERRIDE" with input as req
 }
+
+test_block_unknown_renamed_tier_a_domain if {
+	req := object.union(valid_base, {
+		"domain": "WIRE_TRANSFER_SWIFT",
+		"authority_tier": "TIER_A_AUTONOMOUS",
+	})
+	not gate.allow with input as req
+	gate.decision == "BLOCK" with input as req
+	gate.triggered_stop_state == "STOP_AI_AUTHORITY_EXCEEDED" with input as req
+}
+
+test_review_required_on_internal_secret_write if {
+	req := object.union(valid_base, {
+		"operational_decision_mode": "ODM-5_APPROVED_SYNTHETIC_PROTOTYPE_ACTION",
+		"asset_category": "SECRET",
+		"action_class": "WRITE",
+	})
+	not gate.allow with input as req
+	gate.decision == "REVIEW_REQUIRED" with input as req
+}
