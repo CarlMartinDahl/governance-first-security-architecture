@@ -16,6 +16,23 @@ with whose accountability,
 and when must it stop?
 ```
 
+## Watch The 60-Second Concept Film
+
+Need the core mental model before diving into the documents? Watch this 69-second visual overview showing why a deterministic boundary outside the AI matters against coordinated swarms, slow leaks, and disguised relays — and where rules alone reach their honest limits.
+
+**English (01:09)**
+
+https://github.com/user-attachments/assets/a9a90dc6-4ba1-4072-9b1e-9ca8db08e49f
+
+<details>
+<summary><strong>Svensk version (01:09) — Klicka för att visa spelaren</strong></summary>
+
+https://github.com/user-attachments/assets/e3889fbc-32a4-46d1-aac9-8ac50584966c
+
+</details>
+
+*Illustrative conceptual overview of GFSA's pre-action decision boundary (`SYNTHETIC_ONLY` — not a live product, security guarantee, or compliance certification).*
+
 ## About This Project
 
 This is an independent project by Martin Dahl.
@@ -67,7 +84,7 @@ You do not need to deploy 82 documents to use GFSA today. Start with **one sensi
 | --- | --- |
 | Repository | Documentation-first (with bounded Phase 1/2/3-Track-A offline synthetic simulator, OPA Rego reference, tabletop CLI & CI verification) |
 | Documentation package | Frozen for external review (`v0.2.2`) |
-| External feedback | Received and logged (`GFSA-REV-001`–`GFSA-REV-030`) |
+| External feedback | Received and logged (`GFSA-REV-001`–`GFSA-REV-031`) |
 | Targeted external review | PDG-028 boundary review completed (`GFSA-REV-012`); broader external review (legal/DPO, CISO) remains open |
 | Commercial validation | Workshop and assessment discovery only |
 | Prototype implementation | Phase 1, Phase 2 & Phase 3 Track A complete & black-hat hardened (7 offline stateful engines + OPA Rego reference + tabletop CLI, **`100/100 PASS`**: 18+34 stateless + 16+32 stateful, 0 bypasses; structural limits documented in `Gaps P–T`); **Phase 3 Track B (live/networked integrations) not authorized** |

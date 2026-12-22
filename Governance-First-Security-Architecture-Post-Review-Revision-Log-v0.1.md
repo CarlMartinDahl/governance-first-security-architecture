@@ -258,6 +258,32 @@ Each feedback item should identify prototype impact:
 
 ## Recorded Feedback
 
+### Feedback Item GFSA-REV-031
+
+```text
+feedback_id: GFSA-REV-031
+reviewer_id: OWNER-EXPLAINER-FILM-2026-12-22 (Martin Dahl)
+reviewer_type: Owner-initiated executive communication improvement (non-normative bilingual visual overview embedded in README.md; zero change to architecture controls, simulator logic, or Track B lock)
+date_received: 2026-12-22
+source_document: Bilingual 69-second conceptual explainer films ("Tellus & Gränsen" / "Tellus & The Border", EN & SV) hosted via GitHub issue #31 user-attachments
+feedback_summary: Decision-makers (boards, executives, legal/risk leads) visiting the repository benefit from grasping GFSA's core mental model in one minute before reading ~95 technical/governance reference documents. Embedded native inline English (01:09) and collapsible Swedish (01:09) 3D-vector concept films near the top of README.md illustrating known internal identities, coordinated multi-agent swarms, Gate 1 boundary enforcement, Gate 4 rolling budget quarantine with two-person override protection, X-Ray lineage tracking on disguised relays, and honest human accountability limits — accompanied by an explicit SYNTHETIC_ONLY non-production disclaimer.
+source_reference: GitHub Issue #31 (Films)
+affected_document: README.md; Governance-First-Security-Architecture-Post-Review-Revision-Log-v0.1.md
+affected_section: README.md "Watch The 60-Second Concept Film" & Current Status; Revision Log GFSA-REV-031
+feedback_category: DOCUMENTATION_CLARITY
+severity: LOW
+action_type: CLARIFY_TEXT
+decision: ACCEPT
+assigned_owner: Project owner
+required_reviewer: ROLE_GOVERNANCE_REVIEWER
+status: RESOLVED
+resolution_summary: Embedded both GitHub-hosted MP4 concept films (EN inline + SV expandable) in README.md with zero binary bloat in git history, closed temporary upload issue #31, and removed temporary local studio branch film-studio-local.
+linked_change: Branch docs/embed-60s-concept-films-en-sv
+do_not_claim_impact: The concept film is a non-normative illustrative overview only; it does not claim live runtime enforcement, security validation, compliance certification, or Phase 3 Track B authorization.
+prototype_impact: NONE
+notes: Hosted via GitHub user-attachments (<10 MB per MP4) to preserve a clean, lightweight git repository.
+```
+
 ### Feedback Item GFSA-REV-030
 
 ```text
