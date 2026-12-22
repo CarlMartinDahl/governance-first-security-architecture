@@ -101,7 +101,15 @@ Stateless cached tokens (e.g., long-TTL JWTs) and long-lived streaming connectio
 - **Hard Session Kill (≤ 60 Seconds):** Revoking or suspending a human account, service account, or agent identity must actively **sever all open long-lived connections** (WebSocket, gRPC, MCP sessions, credential-proxy leases) within **60 seconds** of revocation trigger, and invalidate all associated OAuth refresh tokens simultaneously.
 - **Verification In Audit Trail:** A credential compromise or offboarding revocation is not recorded as complete until both token invalidation and active-stream termination are confirmed.
 
-This section remediates Gap D identified in GFSA-RED-TEAM-FINDINGS-v0.1 and the Revocation-Gap benchmark in `GFSA-REV-024`.
+### Approved-Versus-Observed State Reconciliation & Backup Revocation Owner
+
+Written authorization and live platform state frequently diverge in practice (for example, an approved `Read-only` reviewer role inadvertently provisioned as `Write`, or a pending invite treated as active access):
+
+- **Mandatory Non-Mutating Reconciliation:** After every access grant, role change, or privilege adjustment, the **observed live platform role/permission** must be reconciled against the **approved governance record** before the access state is trusted. Any mismatch is a material governance finding requiring immediate remediation or a time-bounded, owner-approved exception — never silently tolerated.
+- **Named Backup Revocation Owner:** Every credential class and external/elevated access record must assign a **named backup revocation owner** alongside the primary accountability owner so emergency suspension and revocation never stall when the primary owner is unavailable, on leave, or has departed.
+- **Strict Separation Of Legal And Technical Access Approval:** Legal or confidentiality sufficiency review confirms contractual/regulatory prerequisites only and **never** grants technical access; technical provisioning confirms platform capability only and **never** decides legal or privacy sufficiency.
+
+This section remediates Gap D identified in GFSA-RED-TEAM-FINDINGS-v0.1, the Revocation-Gap benchmark in `GFSA-REV-024`, and operational reconciliation/continuity hardening in `GFSA-REV-027`.
 
 ## Credential Lifecycle
 
@@ -204,6 +212,7 @@ For each active credential class, the following must be recorded and kept curren
 | Scope | Systems and capabilities accessible |
 | Expiry or rotation interval | When the credential must be renewed or rotated |
 | Accountability owner | Named internal individual |
+| Backup revocation owner | Named secondary internal individual authorized to suspend/revoke if primary owner is unavailable |
 | Issuance date | Date credential was issued |
 | Last rotation date | Date of most recent rotation |
 | Status | Active, suspended, revoked |

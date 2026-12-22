@@ -77,6 +77,22 @@ Highest sensitivity. Unauthorised disclosure causes severe harm or triggers heig
 | Disposal | Standard deletion | Secure deletion | Secure deletion + confirmation | Cryptographic erasure or physical destruction + certificate |
 | Bulk export | Permitted | Logged | Logged + approved | Logged + dual approval + audit trail |
 
+### 6.1 Tiered External Disclosure Ladder, Pre-Sharing Redaction & Reference-Only Hygiene
+
+External sharing must follow progressive minimum disclosure rather than binary all-or-nothing sharing. Default posture for non-public material is **`Level 0 — No Disclosure`** until an accountable owner authorizes a specific higher level:
+
+| Disclosure Tier | Permitted Content | Pre-Sharing Gate |
+|---|---|---|
+| **Level 0 — No Disclosure** | Default internal-only state; no external release | N/A (default safe state) |
+| **Level 1 — Public-Safe Summary** | High-level conceptual overview scrubbed of internal specifics | Owner confirmation; no Confidential/Restricted content |
+| **Level 2 — Limited Brief** | Scoped problem/architecture summary for initial external discussion | Named owner approval + pre-sharing redaction check |
+| **Level 3 — Redacted / Neutral Reviewer Packet** | Scoped technical/governance review material with identifiers, secrets, and raw agreements removed | Named owner approval + confidentiality prerequisite where Confidential + redaction pass |
+| **Level 4 — Full Authorized Package** | Full internal detail strictly bound to a defined purpose and recipient | Explicit governance authorization + verified legal/privacy prerequisite + logged scope & expiry |
+
+Before moving material across an external boundary, apply one of five explicit redaction actions to every sensitive element: **Remove** (delete completely), **Generalize** (replace specifics with generic class/range), **Summarize** (state high-level takeaway only), **Withhold** (omit entire section/artifact), or **Defer** (hold pending separate legal/owner decision).
+
+**Reference-Only Artifact Hygiene (Never Store Raw Legal Or Identity Artifacts In Repos/Logs):** Repositories, engineering issue trackers, and routine audit logs must **never** store raw signed contracts/NDAs, government identity documents, privileged legal advice, or unredacted personal data. Record **opaque references only** (e.g., `agreement_ref_id`, verification status, effective/expiry date, and approving role), keeping raw legal and identity artifacts strictly inside their designated authoritative system of record.
+
 ---
 
 ## 7. Personal Data (Risk-Based GDPR Overlay)

@@ -75,6 +75,7 @@ Standing privileged access — where an account holds elevated permissions conti
 - Access is provisioned at request time and automatically revoked at window expiry
 - The requesting individual documents the purpose at time of request; this is logged in Audit and Accountability
 - Where the technology does not support just-in-time provisioning, standing access is permitted only with compensating controls: session recording, enhanced monitoring, and quarterly access review
+- **Mandatory Exception Expiry & Reconfirmation:** Every standing-access, higher-permission, or ambiguous access exception must carry a hard expiry/review date and **expire automatically by default** unless explicitly reconfirmed in writing by an accountable authority before expiry; indefinite or open-ended exceptions are prohibited
 - All just-in-time access requests are reviewed weekly for patterns; anomalous request frequency is escalated
 
 ---
