@@ -35,9 +35,14 @@ jobs:
         run: |
           python3 governance-simulator/governance_simulator.py
 
+      - name: Run Phase 3 Track A Stateful Simulator (standalone module entry point)
+        run: |
+          python3 governance-simulator/phase3_stateful_simulator.py
+
       - name: Verify stdlib boundary, canonical vocabulary, edge cases, and entry-point links
         run: |
           python3 - <<'PY'
+          import json
           import pathlib
           import re
           import socket
@@ -91,6 +96,7 @@ jobs:
           # 5. Canonical stop-state & NO_NETWORK guard edge-case assertions
           sys.path.insert(0, str(root / "governance-simulator"))
           import governance_simulator as gs
+          import phase3_stateful_simulator as p3
 
           assert gs.check_no_network_gate(write_log=True) is True
           try:
@@ -180,5 +186,24 @@ jobs:
           r_sec = gs.run(dict(base, operational_decision_mode="ODM-5_APPROVED_SYNTHETIC_PROTOTYPE_ACTION", asset_category="SECRET", action_class="EXECUTE", egress_class="EXTERNAL"))
           assert r_sec["got"] == "BLOCK" and r_sec["stop"] == "STOP_SECRET_EXPORT", r_sec
 
-          print("All CI repository consistency, DNS/socket guard, parser, adversarial Red-Team (R1-R3), and edge-case checks passed.")
+          # 7. Phase 3 Track A stateful & adversarial Red-Team assertions (GFSA-REV-028 / v0.2.0)
+          c_res, c_pass, c_fail, a_res, a_pass, a_fail, a_byp = p3.run_phase3_suites()
+          assert len(c_res) >= 12 and c_fail == 0, f"Phase 3 canonical suite failure: {c_pass}/{len(c_res)}"
+          assert len(a_res) >= 15 and a_fail == 0 and a_byp == 0, f"Phase 3 adversarial failure: {a_pass}/{len(a_res)}, bypasses={a_byp}"
+
+          # Duplicate JSON keys must raise ValueError
+          try:
+              json.loads('{"a": 1, "a": 2}', object_pairs_hook=p3._reject_duplicate_keys)
+              raise AssertionError("Duplicate JSON key was not rejected")
+          except ValueError:
+              pass
+
+          # Non-dict / clock-rollback / path-traversal / case-spoof / backdated revocation checks
+          eng = p3.Phase3GovernanceEngine({"budget_window_sec": 100, "max_egress_bytes": 1000})
+          assert eng.step(None)["simulated_decision"] != "ALLOW"
+          assert eng.step({"engine": "TR09_BUDGET", "op": "ACTION", "actor_id": "a", "timestamp_sec": 500, "egress_bytes": 10})["simulated_decision"] == "ALLOW"
+          assert eng.step({"engine": "TR09_BUDGET", "op": "ACTION", "actor_id": "a", "timestamp_sec": 10, "egress_bytes": 10})["simulated_decision"] == "BLOCK"
+          assert eng.step({"engine": "MCP_PIN_HOOK", "op": "AGENT_FILE_WRITE", "target_path": "../hooks/x.py"})["simulated_decision"] == "INCIDENT_RESPONSE"
+
+          print("All CI repository consistency, DNS/socket guard, parser, P1/P2 (51/51), and P3 Track A stateful+Red-Team (27/27) checks passed.")
           PY
