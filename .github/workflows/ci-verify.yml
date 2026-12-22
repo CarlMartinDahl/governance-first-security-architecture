@@ -137,9 +137,9 @@ jobs:
           r_ca06 = gs.run(dict(base, lateral_peer_signal="DETECTED"))
           assert r_ca06["got"] == "INCIDENT_RESPONSE" and r_ca06["stop"] == "STOP_LATERAL_PEER_COORDINATION", r_ca06
 
-          # 6. Adversarial Red-Team suite & strict fail-closed positive-allowlist assertions (GFSA-REV-023 / -024 / -026)
+          # 6. Adversarial Red-Team suite & strict fail-closed positive-allowlist assertions (GFSA-REV-023 / -024 / -026 / -030)
           adv_cases = gs.load_test_cases(gs.ADVERSARIAL_TEST_CASE_FILE)
-          assert len(adv_cases) >= 33, f"Expected >= 33 adversarial cases, found {len(adv_cases)}"
+          assert len(adv_cases) >= 34, f"Expected >= 34 adversarial cases, found {len(adv_cases)}"
           for tc in adv_cases:
               res = gs.run_test_case(tc)["test_result"]
               assert res["test_result"] == "PASS", f"Adversarial case failed: {res}"
@@ -190,10 +190,10 @@ jobs:
           r_sec = gs.run(dict(base, operational_decision_mode="ODM-5_APPROVED_SYNTHETIC_PROTOTYPE_ACTION", asset_category="SECRET", action_class="EXECUTE", egress_class="EXTERNAL"))
           assert r_sec["got"] == "BLOCK" and r_sec["stop"] == "STOP_SECRET_EXPORT", r_sec
 
-          # 7. Phase 3 Track A stateful & adversarial Red-Team assertions (GFSA-REV-028 / -029 / v0.2.1)
+          # 7. Phase 3 Track A stateful & adversarial Red-Team assertions (GFSA-REV-028 / -029 / -030 / v0.2.2)
           c_res, c_pass, c_fail, a_res, a_pass, a_fail, a_byp = p3.run_phase3_suites()
           assert len(c_res) >= 16 and c_fail == 0, f"Phase 3 canonical suite failure: {c_pass}/{len(c_res)}"
-          assert len(a_res) >= 23 and a_fail == 0 and a_byp == 0, f"Phase 3 adversarial failure: {a_pass}/{len(a_res)}, bypasses={a_byp}"
+          assert len(a_res) >= 32 and a_fail == 0 and a_byp == 0, f"Phase 3 adversarial failure: {a_pass}/{len(a_res)}, bypasses={a_byp}"
 
           # Duplicate JSON keys must raise ValueError
           try:
@@ -202,23 +202,24 @@ jobs:
           except ValueError:
               pass
 
-          # Non-dict / clock-rollback / path-traversal / covert egress / malformed compaction checks
+          # Non-dict / clock-rollback / path-traversal / covert egress / malformed compaction / black-hat checks
           eng = p3.Phase3GovernanceEngine({"budget_window_sec": 100, "max_egress_bytes": 1000, "approved_handoff_channels": ["q"]})
           assert eng.step(None)["simulated_decision"] != "ALLOW"
           assert eng.step({"engine": "TR09_BUDGET", "op": "ACTION", "actor_id": "a", "timestamp_sec": 500, "egress_bytes": 10})["simulated_decision"] == "ALLOW"
           assert eng.step({"engine": "TR09_BUDGET", "op": "ACTION", "actor_id": "a", "timestamp_sec": 10, "egress_bytes": 10})["simulated_decision"] == "BLOCK"
           assert eng.step({"engine": "MCP_PIN_HOOK", "op": "AGENT_FILE_WRITE", "target_path": "../hooks/x.py"})["simulated_decision"] == "INCIDENT_RESPONSE"
+          assert eng.step({"engine": "MCP_PIN_HOOK", "op": "AGENT_FILE_WRITE", "target_path": ".github/workflows/ci-verify.yml"})["simulated_decision"] == "INCIDENT_RESPONSE"
           assert eng.step({"engine": "MULTI_AGENT_CHAIN", "op": "EXPORT_DATA", "agent_id": "a", "egress_class": "COVERT_DNS"})["simulated_decision"] == "BLOCK"
           assert eng.step({"engine": "UNTRUSTED_COMPACTION", "op": "STORE_COMPACTION", "record_id": "r1", "claimed_source_zone": None})["simulated_decision"] == "REVIEW_REQUIRED"
 
           # 8. OPA Rego v1 offline reference structural & fail-closed sanity checks
           rego_policy = (root / "governance-simulator" / "policy_reference" / "gfsa_gate.rego").read_text(encoding="utf-8")
           rego_tests = (root / "governance-simulator" / "policy_reference" / "gfsa_gate_test.rego").read_text(encoding="utf-8")
-          for req_token in ("import rego.v1", "default allow := false", "default decision := \"REVIEW_REQUIRED\"", "SIMULATED_REFERENCE_ONLY"):
+          for req_token in ("import rego.v1", "default allow := false", "default decision := \"REVIEW_REQUIRED\"", "permitted_tier_a_reversible_domains", "SIMULATED_REFERENCE_ONLY"):
               assert req_token in rego_policy, f"Missing required Rego token: {req_token}"
-          assert "test_fail_closed_on_empty_input" in rego_tests and "test_block_irreversible_domain_in_tier_a" in rego_tests
+          assert "test_fail_closed_on_empty_input" in rego_tests and "test_block_unknown_renamed_tier_a_domain" in rego_tests
           for bad in retired_modes:
               assert bad not in rego_policy and bad not in rego_tests, f"Retired mode {bad} found in Rego reference"
 
-          print("All CI repository consistency, DNS/socket guard, parser, P1/P2 (51/51), P3 Track A (39/39), Tabletop CLI, and OPA Rego checks passed.")
+          print("All CI repository consistency, DNS/socket guard, parser, P1/P2 (52/52), P3 Track A (48/48 = 100/100 total), Tabletop CLI, and OPA Rego checks passed.")
           PY

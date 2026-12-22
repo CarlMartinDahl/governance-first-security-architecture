@@ -101,22 +101,42 @@ The Governance Authority acknowledges Gap O as an explicit open risk. The archit
 
 ---
 
-## 5. Open Gaps Summary
+## 5. Gaps P–T — Residual Structural Attack Surfaces Beyond Policy Gates (`GFSA-REV-030` / `v0.2.2`)
+
+A black-hat adversarial self-audit conducted against `v0.2.1` (`GFSA-REV-030`) proved two distinct lessons: (1) nine concrete simulator bypasses caused by residual blacklists, missing tenant-global ceilings, Unicode homoglyphs, and type confusion were immediately remediated in code (`RT-34` and `P3-RT-24`–`P3-RT-32`, verified at `100 PASS / 0 FAIL`); and (2) **five deeper structural attack surfaces cannot be solved by a deterministic policy gate alone** and must remain explicitly visible as open architectural risks for any real-world deployment:
+
+| Gap ID | Structural Attack Surface | Why A Policy Gate Alone Cannot Fully Close It | Required Architectural Countermeasure (Outside The Gate) | Status |
+|---|---|---|---|---|
+| **Gap P** | **Semantic & Steganographic Exfiltration (*"Lethal Trifecta"* Covert Channels)** | If an agent can simultaneously read `SECRET`/`RESTRICTED` data and emit authorized `ALLOW` external text (emails, PR comments, URLs), it can encode secrets via word choice, formatting, or timing without triggering keyword/DLP rules. | **Structural Role Isolation:** Never grant a single agent identity (or shared-memory pipeline) both `SECRET`/`RESTRICTED` read access and unconstrained external egress; strip/normalize output channels where feasible. | **Open — Structural Limit** |
+| **Gap Q** | **Upstream Ground-Truth / Asset-Register / IdP Poisoning** | GFSA enforces server-side ground-truth classification (`SECRET`, `NOT_AUTHORIZED`) outside the agent — so a sophisticated attacker targets the upstream CMDB, IdP, or classification tagger to silently relabel `SECRET` as `PUBLIC`. | **Control-Plane Dual Custody & Drift Auditing:** Require two-person approval, immutable change logs, and anomaly alerts on any classification downgrade or IdP role/group mutation (`Trust-Boundaries` B-18). | **Open — Requires Live Control-Plane Hardening** |
+| **Gap R** | **TOCTOU (*Time-of-Check to Time-of-Use*) & DNS-Rebinding** | A gate verifies a tool digest, file path, or destination IP at check time `t0`, but the target payload, symlink, or DNS record mutates before execution at `t0 + 50 ms`. | **Execution-Time Pinning:** Execute tools strictly by immutable content-addressed digest/artifact store, resolve and pin destination IPs inside the egress proxy itself, and forbid mutable symlinks in agent workspaces. | **Open — Requires Runtime Enforcement (Track B)** |
+| **Gap S** | **AitM Session Hijacking & Collusion Against Dual Human Approval** | Two-person approval fails if an attacker steals two ambient session cookies via infostealer/AitM phishing or floods approvers into rubber-stamping (`PR-03`). | **Per-Action Phishing-Resistant Step-Up (FIDO2/WebAuthn):** Require fresh hardware-bound step-up cryptographic sign-off bound to the exact action digest (never ambient SSO cookies), paired with `PR-03` fatigue throttling. | **Open — Requires Live IdP Integration (Track B)** |
+| **Gap T** | **Below-the-Gate Host / Runtime / Side-Channel Escape** | If an AI workload executes inside the same OS process, container, or host network namespace as ambient secrets, environment variables, or unfiltered egress, it bypasses the governance gate completely at the OS layer. | **Hard Workload Sandboxing:** Isolate agent runtimes in ephemeral microVMs/containers with zero ambient secrets, read-only rootfs, and mandatory network routing exclusively through the non-bypassable egress/key proxy. | **Open — Requires Infrastructure Isolation (Track B)** |
+
+---
+
+## 6. Open Gaps Summary
 
 | Gap ID | Short Description | Status |
 |---|---|---|
 | Gap O | CA-06 empirical validation not performed; two structural detection boundary scenarios open | Partially remediated — open |
+| Gap P | Semantic / steganographic exfiltration through authorized egress (*Lethal Trifecta*) | Open — structural limit (mitigated by role isolation) |
+| Gap Q | Upstream ground-truth / asset-register / IdP poisoning | Open — requires live control-plane dual custody |
+| Gap R | TOCTOU & DNS-rebinding between gate check and execution | Open — requires execution-time pinning (Track B) |
+| Gap S | AitM session theft & collusion against two-person approval | Open — requires FIDO2 per-action step-up (Track B) |
+| Gap T | Below-the-gate host / OS / runtime side-channel escape | Open — requires microVM/container isolation (Track B) |
 
 ---
 
-## 6. Related Documents
+## 7. Related Documents
 
 - CA-06-Lateral-Peer-Coordination-Rule-v0.1
 - CA-06-Control-Test-v0.1
 - Machine-Time-Threat-Model-v0.1
 - Pre-Authorized-Circuit-Breaker-Policy-v0.1
 - Monitoring-And-Detection-Operations-v0.1
-- Post-Review-Revision-Log-v0.1 (GFSA-REV-009)
+- Trust-Boundaries-v0.1 (Boundary 18)
+- Post-Review-Revision-Log-v0.1 (`GFSA-REV-009`, `GFSA-REV-030`)
 - Threat-Model-v0.1
 
 ---

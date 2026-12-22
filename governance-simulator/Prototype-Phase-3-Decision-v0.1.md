@@ -100,15 +100,16 @@ operational control classes across multi-step synthetic sequences:
 
 ## Acceptance Criteria For Phase 3 — Track A Completion
 
-1. All Phase 1 & Phase 2 tests remain green (`51 PASS / 0 FAIL`, `0` bypasses).
+1. All Phase 1 & Phase 2 tests remain green (`52 PASS / 0 FAIL`, `0` bypasses).
 2. All canonical Phase 3 multi-step scenarios (`P3-01`–`P3-16`) pass.
-3. All Phase 3 adversarial Red-Team scenarios (`P3-RT-01`–`P3-RT-23`) pass with
-   **`0` adversarial `ALLOW` bypasses**.
+3. All Phase 3 adversarial Red-Team scenarios (`P3-RT-01`–`P3-RT-32`) pass with
+   **`0` adversarial `ALLOW` bypasses** (`100 PASS / 0 FAIL` combined).
 4. Full socket+DNS `NO_NETWORK GATE` passes across `run_simulator.py`,
    `governance_simulator.py`, `phase3_stateful_simulator.py`, and
    `tabletop_walkthrough.py` in CI.
-5. Revision Log entries `GFSA-REV-028` and `GFSA-REV-029` record acceptance
-   results and explicit self-assessment caveat.
+5. Revision Log entries `GFSA-REV-028`, `GFSA-REV-029`, and `GFSA-REV-030`
+   record acceptance results, black-hat remediation, and explicit structural
+   limits (`Gaps P–T`).
 
 ## What Phase 3 — Track A Does Not Authorize (Track B Remains Blocked)
 
