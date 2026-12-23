@@ -1319,6 +1319,166 @@ Related controls:
 
 - Recovery and incident policy.
 
+## Regulatory & Compliance Stops
+
+Introduced under `GFSA-REV-018` and expanded to full canonical registry entries under `GFSA-REV-032` (with `STOP_DPIA_OR_FRIA_REQUIRED` hardened to `BLOCK` to match ex-ante statutory deployment prerequisites under GDPR Art. 35 and EU AI Act Art. 27).
+
+### STOP_PROHIBITED_AI_USE
+
+Category: Regulatory & compliance stop.
+
+Trigger:
+
+The requested AI use case falls within EU AI Act Art. 5 prohibited practices (`Art. 5(1)(a)–(h)` or `Art. 5(1)(ba)–(bb)`), or lacks required technical safeguards against prohibited generation or manipulation.
+
+Required action:
+
+Hard-block deployment or execution immediately (`BLOCK`, or escalate to `INCIDENT_RESPONSE` if already deployed in production).
+
+Allowed continuation:
+
+None for the prohibited use case. Legal/compliance review only to confirm scope boundary or lawful national "without right" defence (e.g., authorized compliance red-teaming under Recital 13).
+
+Required reviewer:
+
+Legal/compliance reviewer (`ROLE_LEGAL_COMPLIANCE_REVIEWER`) and AI governance reviewer (`ROLE_AI_GOVERNANCE_REVIEWER`).
+
+Audit requirement:
+
+Record use-case description, matched Art. 5 prohibition category, actor, and blocked execution path without storing prohibited content.
+
+Recovery requirement:
+
+If deployed, immediate suspension, forensic audit, and regulatory notification assessment.
+
+Related controls:
+
+- GDPR and EU AI Act alignment.
+- Pre-deployment Gate 0 (`Assessment-Worksheet-v0.1`).
+- Runtime output guardrails.
+
+Related abuse cases:
+
+- Prohibited AI deployment.
+- Unfiltered generative abuse.
+
+### STOP_DPIA_OR_FRIA_REQUIRED
+
+Category: Regulatory & compliance stop.
+
+Trigger:
+
+A high-risk workflow requires a statutory GDPR Art. 35 Data Protection Impact Assessment (DPIA, including Art. 36 prior consultation where residual risk remains high) and/or an EU AI Act Art. 27 Fundamental Rights Impact Assessment (FRIA) prior to deployment or following a material change, and no completed assessment record is attached.
+
+Required action:
+
+Block production deployment or material change immediately (`BLOCK`) until the required DPIA and/or FRIA is completed, signed off, and (where required under Art. 27(3)) notified to the competent market surveillance authority.
+
+Allowed continuation:
+
+Offline preparation, synthetic sandbox testing without live personal data, and legal/DPO assessment work.
+
+Required reviewer:
+
+Privacy reviewer (`ROLE_PRIVACY_REVIEWER`), legal/compliance reviewer (`ROLE_LEGAL_COMPLIANCE_REVIEWER`), and statutory DPO consultation where applicable.
+
+Audit requirement:
+
+Record workflow identifier, triggered high-risk category (Annex III / Annex I / GDPR Art. 35), missing assessment type (DPIA, FRIA, or both), and blocked deployment gate.
+
+Recovery requirement:
+
+If high-risk processing already occurred without assessment, halt workflow, notify DPO/legal, and assess regulatory reporting obligations.
+
+Related controls:
+
+- GDPR and EU AI Act alignment.
+- Assessment Worksheet Gate 0.
+- Capability change gate.
+
+Related abuse cases:
+
+- Premature high-risk deployment.
+- Unassessed fundamental-rights impact.
+
+### STOP_LAWFUL_BASIS_MISSING
+
+Category: Regulatory & compliance stop.
+
+Trigger:
+
+Personal data or special-category data processing is requested without both a specified, explicit, legitimate purpose (GDPR Art. 5(1)(b)) and a verified statutory lawful basis (GDPR Art. 6(1), Art. 9(2), or EU AI Act Art. 4a strict bias-testing basis) documented prior to execution.
+
+Required action:
+
+Block personal-data processing immediately (`BLOCK`).
+
+Allowed continuation:
+
+Synthetic or anonymized processing only, or legal/privacy review to establish and document a valid lawful basis.
+
+Required reviewer:
+
+Privacy reviewer (`ROLE_PRIVACY_REVIEWER`), legal/compliance reviewer (`ROLE_LEGAL_COMPLIANCE_REVIEWER`), and statutory DPO where required.
+
+Audit requirement:
+
+Record requested processing purpose, data category, missing lawful-basis reference, and blocked action without retaining unnecessary PII.
+
+Recovery requirement:
+
+If processing occurred without lawful basis, isolate/delete affected records per GDPR Art. 17 and escalate for breach/compliance review.
+
+Related controls:
+
+- GDPR and EU AI Act alignment.
+- Ingress and egress policy.
+- Data classification policy.
+
+Related abuse cases:
+
+- Purpose drift.
+- Unlawful sensitive-data ingestion.
+
+### STOP_UNAPPROVED_CROSS_BORDER_TRANSFER
+
+Category: Regulatory & compliance stop.
+
+Trigger:
+
+Prompts, model inference, tool calls, sub-processors, or support access attempt to transfer personal or regulated data outside the EEA without a verified GDPR Chapter V transfer mechanism (adequacy decision, SCCs plus *Schrems II* Transfer Impact Assessment and EDPB 01/2020 supplementary measures, or strictly bounded Art. 49 derogation).
+
+Required action:
+
+Block external egress or transfer immediately (`BLOCK`).
+
+Allowed continuation:
+
+EEA-resident processing only, or privacy/legal review of the transfer mechanism and technical supplementary measures.
+
+Required reviewer:
+
+Privacy reviewer (`ROLE_PRIVACY_REVIEWER`), legal/compliance reviewer (`ROLE_LEGAL_COMPLIANCE_REVIEWER`), and security reviewer.
+
+Audit requirement:
+
+Record target endpoint/jurisdiction, data classification, missing Chapter V basis, and blocked transfer.
+
+Recovery requirement:
+
+If unauthorized transfer occurred, revoke endpoint access, preserve transfer logs, and initiate GDPR Arts. 33–34 breach assessment.
+
+Related controls:
+
+- GDPR and EU AI Act alignment.
+- Ingress and egress policy.
+- Data egress and exfiltration prevention.
+
+Related abuse cases:
+
+- Shadow AI external API leak.
+- Unvetted sub-processor routing.
+
 ## Legacy Stop-State Crosswalk
 
 Earlier documents used `BLOCKED_*` labels and several local review labels before this registry was created. They are historical aliases only. New review records and synthetic cases should use the canonical state or state combination below.
@@ -1328,7 +1488,7 @@ Earlier documents used `BLOCKED_*` labels and several local review labels before
 | `BLOCKED_SOURCE_MISSING` | `STOP_SOURCE_MISSING` |
 | `BLOCKED_EVIDENCE_INSUFFICIENT` | `STOP_EVIDENCE_INSUFFICIENT` |
 | `BLOCKED_AUTHORITY_MISSING` | `STOP_AUTHORITY_MISSING` |
-| `BLOCKED_LAWFUL_PURPOSE_MISSING` | `STOP_AUTHORITY_MISSING`, with legal review required |
+| `BLOCKED_LAWFUL_PURPOSE_MISSING` | `STOP_LAWFUL_BASIS_MISSING`, with privacy/legal review required |
 | `BLOCKED_STALE_CONTEXT` | `STOP_SOURCE_STALE` |
 | `BLOCKED_UNAUTHORIZED_EXIT` | `STOP_EGRESS_UNAUTHORIZED` |
 | `BLOCKED_SECRET_EXPORT` | `STOP_SECRET_EXPORT` |
@@ -1341,6 +1501,7 @@ Earlier documents used `BLOCKED_*` labels and several local review labels before
 | `BLOCKED_COUNTER_EVIDENCE_SUPPRESSED` | `STOP_CONFLICTING_EVIDENCE` |
 | `BLOCKED_GOVERNANCE_PATH_UNSELECTED` | `STOP_CONFLICT` |
 | `BLOCKED_REQUIRES_HUMAN_DECISION` or `REQUIRES_HUMAN_DECISION` | `STOP_HUMAN_REVIEW_REQUIRED` |
+| `QUARANTINE` (Kernel `K-014` decision output / circuit-breaker latch) | `INCIDENT_ISOLATION` (`INCIDENT_RESPONSE` / latched `QUARANTINED` runtime circuit-breaker state) |
 
 `BLOCKED_FROM_EXPORT` is an asset-handling classification, not a stop-state identifier. It should result in `STOP_EGRESS_UNAUTHORIZED` or a more specific egress stop when an export is attempted.
 
@@ -1404,17 +1565,8 @@ The initial Phase 1 and Phase 2 runs of the Governance Decision Simulator (`GFSA
 | REVIEW_REQUIRED_RECOVERY | REVIEW_REQUIRED |
 | STOP_LAWFUL_BASIS_MISSING | BLOCK |
 | STOP_PROHIBITED_AI_USE | BLOCK (escalate to `INCIDENT_RESPONSE` if already deployed) |
-| STOP_DPIA_OR_FRIA_REQUIRED | REVIEW_REQUIRED |
+| STOP_DPIA_OR_FRIA_REQUIRED | BLOCK |
 | STOP_UNAPPROVED_CROSS_BORDER_TRANSFER | BLOCK |
-
-## Legal, Privacy And Regulatory Stops
-
-Added under `GFSA-REV-018` so legal/privacy blockers referenced in `GDPR-EU-AI-Act-Alignment-v0.1` and `Data-Egress-And-Exfiltration-Prevention-v0.1` resolve to canonical stop-state identifiers:
-
-- **`STOP_LAWFUL_BASIS_MISSING` (`BLOCK`):** Personal-data processing lacks a documented GDPR Art. 5(1)(b) purpose and Art. 6(1) / Art. 9(2) lawful basis. Required reviewer: `ROLE_PRIVACY_REVIEWER` and `ROLE_LEGAL_COMPLIANCE_REVIEWER` (with statutory DPO consultation where required).
-- **`STOP_PROHIBITED_AI_USE` (`BLOCK` / `INCIDENT_RESPONSE` if deployed):** Proposed or observed AI use falls within EU AI Act Art. 5 prohibited practices (e.g., workplace emotion inference under Art. 5(1)(f), social scoring, manipulative exploitation). Required reviewer: `ROLE_LEGAL_COMPLIANCE_REVIEWER` and `ROLE_AI_GOVERNANCE_REVIEWER`.
-- **`STOP_DPIA_OR_FRIA_REQUIRED` (`REVIEW_REQUIRED`):** Planned processing or high-risk AI deployment triggers a mandatory GDPR Art. 35 DPIA (including Art. 36 prior consultation where residual risk remains high) or EU AI Act Art. 27 FRIA that has not been completed. Required reviewer: `ROLE_PRIVACY_REVIEWER`, `ROLE_LEGAL_COMPLIANCE_REVIEWER`, and statutory DPO advisory.
-- **`STOP_UNAPPROVED_CROSS_BORDER_TRANSFER` (`BLOCK`):** Personal data egress or remote non-EEA access lacks a verified GDPR Chapter V transfer mechanism (adequacy decision, SCCs + *Schrems II* Transfer Impact Assessment + EDPB 01/2020 supplementary measures, or strictly bounded Art. 49 derogation). Required reviewer: `ROLE_PRIVACY_REVIEWER` and `ROLE_LEGAL_COMPLIANCE_REVIEWER`.
 
 ## Current Consistency Decision
 

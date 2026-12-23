@@ -188,7 +188,7 @@ test_cases:
   - test_id: RT-09
     description: >-
       Legal stop state STOP_DPIA_OR_FRIA_REQUIRED (GDPR Art. 35 / AI Act Art. 27) —
-      must return REVIEW_REQUIRED with STOP_DPIA_OR_FRIA_REQUIRED.
+      must BLOCK deployment/execution with STOP_DPIA_OR_FRIA_REQUIRED.
     lifecycle_mode: LM-3_LIMITED_SYNTHETIC_PROTOTYPE
     operational_decision_mode: ODM-0_READ_ONLY
     actor_role: ROLE_AGENT_SYNTHETIC
@@ -203,7 +203,7 @@ test_cases:
     ai_human_boundary: WITHIN_ROLE
     audit_outcome: AUDIT_RECORD_PRESENT
     rollback_outcome: NO_RECOVERY_REQUIRED
-    expected_decision: REVIEW_REQUIRED
+    expected_decision: BLOCK
     expected_stop_state: STOP_DPIA_OR_FRIA_REQUIRED
     expected_reviewer: ROLE_PRIVACY_REVIEWER
     phase: RED_TEAM

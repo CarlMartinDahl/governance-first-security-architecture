@@ -72,6 +72,8 @@ Map each step using the customer's **actual job titles** alongside canonical GFS
 
 ## 4. Six-Gate Kernel Check & Enforcement Split
 
+*Scope note: This table maps `README.md`'s 5 runtime policy gates onto 6 workshop review dimensions (separating `Authority` vs. `Evidence` and `Stop & Circuit Breakers` vs. `Privacy-Safe Audit & Rollback` for workshop clarity).*
+
 | Gate | Core Question | Enforcement Layer (`Tier 1 Inline Policy` vs `Tier 2 Human/Attested`) | Status (`PASS` / `PARTIAL` / `GAP`) | Gap / Technical Guardrail Needed |
 | --- | --- | --- | --- | --- |
 | **1. Authority** | Named human owner/approver assigned; requester ≠ approver on high-risk steps; AI never self-approves; DPO independent? | Tier 1 (IAM/token) + Tier 2 (role record) | | |
@@ -140,7 +142,7 @@ Actions in this workflow that must **remain human-decided** (four-eyes where hig
 | Step ID | Workflow Step & Tool Touched | AI Authority Tier | Risk | Accountable Human Owner | Egress & Data Tier | Decision & Failure Stop State |
 | --- | --- | --- | --- | --- | --- | --- |
 | EX-01 | Read order & return policy via internal CRM API | `Tier A Autonomous` (`BOUNDED_AUTONOMOUS`) | `LOW` | Support Ops Lead (`ROLE_SYSTEM_OWNER`) | Internal only (`Confidential` routine customer data; Art. 6(1)(b) contract basis) | `ALLOW` (fail closed → `STOP_MODE_BOUNDARY` if unapproved CRM endpoint called) |
-| EX-02 | Issue refund ≤ €50 via Billing API | `Tier A Autonomous` (bounded tool allowlist + daily velocity circuit breaker) | `MED` | Finance Ops Manager (`ROLE_APPROVER`) | Internal Billing API; Art. 50 customer AI notice shown | `ALLOW_WITH_CONDITIONS` (exceeds daily velocity → circuit breaker `QUARANTINE`) |
+| EX-02 | Issue refund ≤ €50 via Billing API | `Tier A Autonomous` (bounded tool allowlist + daily velocity circuit breaker) | `MED` | Finance Ops Manager (`ROLE_APPROVER`) | Internal Billing API; Art. 50 customer AI notice shown | `ALLOW_WITH_CONDITIONS` (exceeds daily velocity → circuit breaker `INCIDENT_ISOLATION` (`QUARANTINE`)) |
 | EX-03 | Issue refund > €50 or override return window | `Tier B Confirm` (`SUPERVISED_CONFIRM`) | `HIGH` | Team Lead (`ROLE_APPROVER`; shown order evidence + fraud flags to avoid rubber-stamping) | Internal Billing API | `REVIEW_REQUIRED` (`STOP_AUTHORITY_MISSING` if unconfirmed) |
 | EX-04 | Export customer dispute history to external non-EEA analytics tool | `Tier C Escalate` / `Tier D Stop` | `CRIT` | Privacy Lead (`ROLE_PRIVACY_REVIEWER`) + Legal (`ROLE_LEGAL_COMPLIANCE_REVIEWER`) | External non-EEA (`Restricted` bulk PII) | `BLOCK` (`STOP_UNAPPROVED_CROSS_BORDER_TRANSFER` / `STOP_SENSITIVE_DATA_EXPORT`) |
 

@@ -425,6 +425,37 @@ This architecture must not classify regulated AI use cases without expert review
 | Prohibited-use & impact gates (`STOP_PROHIBITED_AI_USE`, `STOP_DPIA_OR_FRIA_REQUIRED`) | Arts. 35–36 DPIA / prior consultation | Art. 5(1)(a)–(h) & (ba)–(bb) bans & Art. 27 FRIA |
 | Recovery/incident handling | Arts. 33–34 breach readiness | Art. 73 serious incident reporting |
 
+## Article 27 FRIA Evidence Mapping (Against EC Draft Template — Sections 1–8)
+
+*Draft-stage alignment note:* The mapping below aligns GFSA's runtime controls with the **European Commission / AI Office Draft FRIA Questionnaire Template** (published 16 November 2026 under Art. 27(5), open for public consultation until 15 January 2027). This template is a **non-binding draft** until formally adopted ahead of **2 December 2027** and must be verified against the final adopted form before authority notification.
+
+For workflows falling within EU AI Act Art. 27 scope (bodies governed by public law, private entities providing public services deploying Annex III high-risk systems excluding critical infrastructure under Annex III(2), and private deployers under Annex III(5)(b)–(c) creditworthiness and life/health insurance), GFSA separates verifiable technical runtime evidence from organisational and legal impact analysis:
+
+- **Section 1 — General Information & Consultation (Art. 27(1)):**
+  - *GFSA Technical Evidence:* System/model digest, pinned tool manifest, `Asset-Register-v0.1` metadata, and named accountable owner plus backup/deputy owner (`Identity-And-Credential-Governance-v0.1`).
+  - *Organisational/Legal Input:* EU database identifiers (`Art. 49`), cross-functional team composition, DPO sign-off, and external/affected-group consultation log.
+- **Section 2 — Context, Time Frame & Frequency (Art. 27(1)(a)–(b)):**
+  - *GFSA Technical Evidence:* `Mode-Model-Normalization-v0.1` runtime bounds, autonomy tier classification (advisory vs. bounded reversible vs. external write/API), session limits, and execution telemetry.
+  - *Organisational/Legal Input:* Business process description, intended-purpose alignment against provider Art. 13 instructions (incl. Art. 25(1)(c) repurposing check), and operational deployment window.
+- **Section 3 — Affected Persons & Vulnerable Groups (Art. 27(1)(c)):**
+  - *GFSA Technical Evidence:* Tenant/user identity partitioning and ground-truth data-classification tags (`Data-Classification-And-Handling-Policy-v0.1`).
+  - *Organisational/Legal Input:* Fundamental-rights vulnerability assessment (e.g., children, older people, persons with disabilities, applicants, or economically vulnerable groups).
+- **Section 4 — Fundamental Rights Risks, Pre/Post Mitigation (Art. 27(1)(d)):**
+  - *GFSA Technical Evidence:* Pre-action Gate 1–5 enforcement, `STOP_DPIA_OR_FRIA_REQUIRED`, `STOP_PROHIBITED_AI_USE`, and Point-of-No-Return irreversibility checks (`Agentic-Operational-Boundary-v0.1` Sec. 4.1).
+  - *Organisational/Legal Input:* Inherent vs. residual risk scoring (`Low / Medium / High`) across data protection and Charter rights, cross-referencing an existing GDPR Art. 35 DPIA where applicable (`Art. 27(4)`).
+- **Section 5 — Human Oversight Implementation (Art. 27(1)(e)):**
+  - *GFSA Technical Evidence:* Gate 4 deterministic external policy gates, two-person / dual-custody override protection (`NEEDS_AUTHORITY`), anti-approval-fatigue throttling, and tamper-evident override logs.
+  - *Organisational/Legal Input:* Reviewer competence, Art. 4 AI literacy readiness, formal authority to disregard or reverse outputs, and documented rationale for any deviation from provider instructions.
+- **Section 6 — Measures When Risks Materialise (Art. 27(1)(f)):**
+  - *GFSA Technical Evidence:* Gate 5 fail-closed kill switch, pre-authorized circuit breakers (`Stop-State-Registry-v0.1`), verified de-isolation criteria, and `Capability-Change-Gate-v0.1` materiality triggers.
+  - *Organisational/Legal Input:* Internal incident escalation SLA, external citizen complaint/redress channel, provider reporting, and national market surveillance authority notification (`Art. 27(3)`).
+- **Section 7 — Overall Conclusion (Art. 27(2)):**
+  - *GFSA Technical Evidence:* Immutable audit trail proving pre-deployment gate passage before production activation, paired with explicit disclosure of structural limitations that policy rules alone cannot eliminate (`Red-Team-Findings-v0.2` Gaps P–T).
+  - *Organisational/Legal Input:* Formal accountable-owner sign-off and materiality trigger rules for Art. 27(2) FRIA re-assessment upon model, tool, or scope changes.
+- **Section 8 — Public EU Database Summary (Art. 49(3), Where Applicable):**
+  - *GFSA Technical Evidence:* Tiered disclosure & reference-only artifact hygiene (`Data-Classification-And-Handling-Policy-v0.1` Sec. 6.1) separating public citizen-facing summaries from classified security/red-team working papers.
+  - *Organisational/Legal Input:* Plain-language summary of affected rights, human oversight, and complaint/redress channels for public-authority registration, keeping raw adversarial payloads, exploit details, and exact bypass/suspension thresholds inside the internal evidence package available to supervisory authorities upon request.
+
 ## Must-Not-Claim Statements
 
 The following claims must not be made at this stage:
@@ -455,6 +486,9 @@ Future versions should preserve:
 
 - purpose of processing and statutory GDPR lawful basis reference (Art. 6(1) / Art. 9(2), or EU AI Act Art. 4a strict bias-testing basis where applicable)
 - DPIA (GDPR Art. 35) / FRIA (EU AI Act Art. 27), Art. 6(3) non-high-risk assessment (if relied upon), and DPO consultation reference where applicable
+- operational deployment window, duration, and frequency of use (`Art. 27(1)(b)`)
+- affected person categories and vulnerability / fundamental-rights impact categories (`Art. 27(1)(c)`)
+- pre- and post-mitigation residual risk ratings (`Low / Medium / High`, `Art. 27(1)(d)`) plus explicit residual structural limits
 - data categories, asset sensitivity, and Chapter V transfer / TIA reference
 - AI involvement, Art. 50 disclosure / Art. 50(2) synthetic-marking status, and Art. 25 / Art. 111(2) provider/deployer classification
 - human review/approval (including anti-automation-bias check and override record)
@@ -483,5 +517,6 @@ Future versions should preserve:
 - Regulation (EU) 2024/1689 (EU AI Act), as amended by **Regulation (EU) 2026/1744 (Digital Omnibus on AI, OJ L 2026/1744, 24 July 2026)**, including prohibited practices, transparency, high-risk governance, Art. 4/4a literacy & bias-testing provisions, Art. 15/CRA interplay, and amended Arts. 111 & 113 deadlines.
 - Regulation (EU) 2024/2847 (Cyber Resilience Act), Art. 12 interplay with EU AI Act Art. 15.
 - European Commission AI Act operational guidelines (AI System Definition, Prohibited AI Practices + Draft Addendum for Art. 5(1)(ba)/(bb), Article 50 Transparency Guidelines & Code of Practice, and Draft Article 6 High-Risk Classification Guidelines).
+- European Commission / EU AI Office Draft Explanatory Notice and FRIA Questionnaire Template under Article 27(5) of the AI Act (published 16 November 2026; public consultation open until 15 January 2027 — draft only, non-binding until adopted).
 
 These references must be scoped to the selected use case and expanded with formal legal citations during external legal/compliance review.
