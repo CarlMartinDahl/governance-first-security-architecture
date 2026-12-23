@@ -1,18 +1,18 @@
 # Governance-First Security Architecture
 ## Red Team Findings
 **Document ID:** GFSA-RED-TEAM-FINDINGS-v0.2
-**Version:** 0.2 — Gap O Addition
+**Version:** 0.2.2 (rev. GFSA-REV-033)
 **Status:** Draft
-**Date:** 2026-09-26
+**Date:** 2026-12-23
 **Classification:** Internal — Restricted
 **Owner:** Governance Authority
-**Supersedes:** GFSA-RED-TEAM-FINDINGS-v0.1 (gaps A through N)
+**Supersedes:** GFSA-RED-TEAM-FINDINGS-v0.1 (Gaps A through I)
 
 ---
 
 ## 1. Purpose
 
-This document records findings from analytical red-team exercises conducted against the Governance-First Security Architecture. All exercises are paper-based analytical assessments — no live systems, real agents, or real data are involved. The methodology treats the governance documentation as the attack surface: each finding identifies a scenario in which the documented controls fail to detect, contain, or prevent a specific threat.
+This document records findings from red-team exercises conducted against the Governance-First Security Architecture. Exercises combine paper-based analytical assessments and bounded offline synthetic simulator stress tests (`NO_NETWORK`, `SYNTHETIC_ONLY`) — no live systems, real agents, or real data are involved. The methodology treats both the governance documentation and its deterministic offline policy logic as the attack surface: each finding identifies a scenario in which documented controls or policy gates fail to detect, contain, or prevent a specific threat.
 
 Findings are recorded with:
 - A gap identifier (Gap A onward)
@@ -20,7 +20,7 @@ Findings are recorded with:
 - The control that was expected to apply and why it failed
 - The remediation status
 
-This document does not record findings that were immediately resolved before documentation. Only gaps that required a governance document addition or change are recorded here.
+This document does not record findings that were immediately resolved before documentation. Only gaps that required a governance document addition, code hardening, or explicit residual-risk disclosure are recorded here.
 
 ---
 
@@ -28,33 +28,35 @@ This document does not record findings that were immediately resolved before doc
 
 | Version | Date | Change |
 |---|---|---|
-| v0.1 | 2026-09-25 | Initial release; Gaps A through N |
-| v0.2 | 2026-09-26 | Gap O added following CA-06 control test and GFSA-REV-009 external review feedback |
+| v0.1 | 2026-09-25 | Initial release; paper-based Scenarios 1–4 (`Gaps A` through `I`) |
+| v0.2 | 2026-09-26 | Round-2 analytical gaps (`Gaps J` through `N`) and `Gap O` (CA-06 empirical validation) added following `GFSA-REV-009` external review feedback |
+| v0.2.2 | 2026-12-22 | Black-hat adversarial stress test (`GFSA-REV-030`): 9 simulator bypasses closed (`100 PASS / 0 FAIL`) and 5 residual structural attack surfaces (`Gaps P` through `T`) documented |
+| v0.2.2 (rev. `GFSA-REV-033`) | 2026-12-23 | Restored exact `Gaps A–I` (`v0.1`) and `Gaps J–N` (`v0.2`) lineage in Section 3 (flagging `Gap K` as honestly open), added `Gap U` (semantic steering within permitted Tier A actions), and linked `Gaps P–U` to EU AI Act Art. 27 FRIA residual-risk analysis |
 
 ---
 
-## 3. v0.1 Gap Summary (Gaps A–N)
+## 3. Consolidated Prior Gap Summary (Gaps A–N)
 
-Gaps A through N were identified and documented in v0.1. They are summarised here for reference. For full detail, the original v0.1 document should be consulted if retained. Where a gap has been remediated, the remediating document is noted.
+Gaps A through I were identified in `GFSA-RED-TEAM-FINDINGS-v0.1` (paper-based Scenarios 1–4), and Gaps J through N were identified in the round-2 `v0.2` analytical assessment. They are summarised here for reference against their authoritative remediation documents. *(Note: an earlier `v0.2` revision inadvertently substituted a generic topic list in this table; `GFSA-REV-033` restores exact lineage to `v0.1` and the remediating policy documents.)*
 
-| Gap ID | Short Description | Status | Remediating Document |
-|---|---|---|---|
-| Gap A | Threat model did not include agentic threat taxonomy | Remediated | Threat-Model-v0.1 (agentic section) |
-| Gap B | Stop-State-Registry did not include agentic stop conditions | Remediated | Stop-State-Registry-v0.1 (agentic stops added) |
-| Gap C | No cross-agent correlation rule set; individual agent detection only | Remediated | Monitoring-And-Detection-Operations-v0.1 Section 5.4 (CA-01 through CA-05) |
-| Gap D | Role Registry lacked independence requirements | Remediated | Roles-And-Responsibilities-v0.1 |
-| Gap E | No supply chain abuse case coverage | Remediated | Supply-Chain-Abuse-Cases-v0.1 |
-| Gap F | No vendor offboarding procedure | Remediated | Vendor-Offboarding-And-Revocation-v0.1 |
-| Gap G | No social engineering governance | Remediated | Social-Engineering-Policy-v0.1 |
-| Gap H | No secrets sprawl control | Remediated | Secrets-Sprawl-And-Hardcoded-Credentials-v0.1 |
-| Gap I | No log integrity control | Remediated | Log-Integrity-And-Tamper-Evidence-v0.1 |
-| Gap J | No ransomware recovery procedure | Remediated | Ransomware-Recovery-Policy-v0.1 |
-| Gap K | No privileged access management | Remediated | Privileged-Access-Management-Policy-v0.1 |
-| Gap L | No insider threat governance | Remediated | Insider-Threat-Governance-v0.1 |
-| Gap M | No cryptographic standards policy | Remediated | Cryptographic-Standards-Policy-v0.1 |
-| Gap N | No AI model supply chain integrity control | Remediated | AI-Model-And-Supply-Chain-Integrity-v0.1 |
+| Gap ID | Source | Short Description | Status | Remediating Document |
+|---|---|---|---|---|
+| Gap A | v0.1 | Missing explicit `Untrusted Zone` boundary for fetched external content | Remediated | `System-Prompt-Governance-Layer-v0.1` (Sec. 6) |
+| Gap B | v0.1 | Missing minimum supervised observation period after model update | Remediated | `Agent-Baseline-Profile-v0.1` (Sec. 5) |
+| Gap C | v0.1 | No cross-agent anomaly correlation for sub-threshold pipeline deviations | Remediated | `Monitoring-And-Detection-Operations-v0.1` (Sec. 5.4, `CA-01`–`CA-05`) |
+| Gap D | v0.1 | Missing hard maximum lifetime for inter-agent tokens (token replay window) | Remediated | `Identity-And-Credential-Governance-v0.1` (15-min TTL & session binding) |
+| Gap E | v0.1 | Missing explicit prohibition on logging authentication tokens in cleartext | Remediated | `Log-Integrity-And-Tamper-Evidence-v0.1` |
+| Gap F | v0.1 | Raw gateway and agent audit logs not classified as privileged access | Remediated | `Privileged-Access-Management-Policy-v0.1` (Tier 2 JIT access) |
+| Gap G | v0.1 | Continuous revalidation covered agent identity but not persistent memory integrity | Remediated | `Continuous-Validation-Policy-v0.1` |
+| Gap H | v0.1 | Persistent memory lacked source provenance stamping & low-authority write boundary | Remediated | `Agentic-Operational-Boundary-v0.1` (Sec. 8) |
+| Gap I | v0.1 | Point-in-time anomaly detection lacked longitudinal drift trend analysis | Remediated | `Agent-Baseline-Profile-v0.1` (Sec. 6, rolling 30-day window) |
+| Gap J | v0.2 | Implicit/contextual prompt injection without imperative phrasing lacked explicit control | Remediated | `System-Prompt-Governance-Layer-v0.1` (Sec. 6 & Sec. 10) |
+| Gap K | v0.2 | `CA-03` pipeline anomaly thresholds referenced in Operational Mandate rather than `Restricted` non-agent-readable config | **Open (policy refinement pending)** | `Monitoring-And-Detection-Operations-v0.1` (Sec. 5.4 — pending threshold-access separation) |
+| Gap L | v0.2 | Operational Mandates lacked explicit minimum specificity requirement banning vague mandates ("general tasks") | Remediated (`GFSA-REV-033`) | `Agentic-Operational-Boundary-v0.1` (Sec. 5) |
+| Gap M | v0.2 | Passive observation could miss trigger-based dormant model behaviour | Remediated | `Agent-Baseline-Profile-v0.1` (Sec. 5, mandatory adversarial stimulation) |
+| Gap N | v0.2 | Rolling 30-day window lacked cumulative drift comparison against static approved baseline | Remediated | `Agent-Baseline-Profile-v0.1` (Sec. 6, cumulative drift metric) |
 
-All Gaps A through N are remediated as of v0.1.
+All `v0.1` Gaps A through I, plus `v0.2` Gaps J, L, M, and N, are remediated in documentation; Gap K remains openly tracked for policy refinement in `Monitoring-And-Detection-Operations-v0.1`.
 
 ---
 
@@ -101,9 +103,9 @@ The Governance Authority acknowledges Gap O as an explicit open risk. The archit
 
 ---
 
-## 5. Gaps P–T — Residual Structural Attack Surfaces Beyond Policy Gates (`GFSA-REV-030` / `v0.2.2`)
+## 5. Gaps P–U — Residual Structural Attack Surfaces Beyond Policy Gates (`GFSA-REV-030` & `GFSA-REV-033`)
 
-A black-hat adversarial self-audit conducted against `v0.2.1` (`GFSA-REV-030`) proved two distinct lessons: (1) nine concrete simulator bypasses caused by residual blacklists, missing tenant-global ceilings, Unicode homoglyphs, and type confusion were immediately remediated in code (`RT-34` and `P3-RT-24`–`P3-RT-32`, verified at `100 PASS / 0 FAIL`); and (2) **five deeper structural attack surfaces cannot be solved by a deterministic policy gate alone** and must remain explicitly visible as open architectural risks for any real-world deployment:
+A black-hat adversarial self-audit conducted against `v0.2.1` (`GFSA-REV-030`), extended by cross-model governance review (`GFSA-REV-033`), established two distinct lessons: (1) nine concrete simulator bypasses caused by residual blacklists, missing tenant-global ceilings, Unicode homoglyphs, and type confusion were immediately remediated in code (`RT-34` and `P3-RT-24`–`P3-RT-32`, verified at `100 PASS / 0 FAIL`); and (2) **six deeper structural attack surfaces cannot be solved by a deterministic policy gate alone** and must remain explicitly visible as open architectural risks for any real-world deployment:
 
 | Gap ID | Structural Attack Surface | Why A Policy Gate Alone Cannot Fully Close It | Required Architectural Countermeasure (Outside The Gate) | Status |
 |---|---|---|---|---|
@@ -112,6 +114,9 @@ A black-hat adversarial self-audit conducted against `v0.2.1` (`GFSA-REV-030`) p
 | **Gap R** | **TOCTOU (*Time-of-Check to Time-of-Use*) & DNS-Rebinding** | A gate verifies a tool digest, file path, or destination IP at check time `t0`, but the target payload, symlink, or DNS record mutates before execution at `t0 + 50 ms`. | **Execution-Time Pinning:** Execute tools strictly by immutable content-addressed digest/artifact store, resolve and pin destination IPs inside the egress proxy itself, and forbid mutable symlinks in agent workspaces. | **Open — Requires Runtime Enforcement (Track B)** |
 | **Gap S** | **AitM Session Hijacking & Collusion Against Dual Human Approval** | Two-person approval fails if an attacker steals two ambient session cookies via infostealer/AitM phishing or floods approvers into rubber-stamping (`PR-03`). | **Per-Action Phishing-Resistant Step-Up (FIDO2/WebAuthn):** Require fresh hardware-bound step-up cryptographic sign-off bound to the exact action digest (never ambient SSO cookies), paired with `PR-03` fatigue throttling. | **Open — Requires Live IdP Integration (Track B)** |
 | **Gap T** | **Below-the-Gate Host / Runtime / Side-Channel Escape** | If an AI workload executes inside the same OS process, container, or host network namespace as ambient secrets, environment variables, or unfiltered egress, it bypasses the governance gate completely at the OS layer. | **Hard Workload Sandboxing:** Isolate agent runtimes in ephemeral microVMs/containers with zero ambient secrets, read-only rootfs, and mandatory network routing exclusively through the non-bypassable egress/key proxy. | **Open — Requires Infrastructure Isolation (Track B)** |
+| **Gap U** | **Semantic Steering & Indirect Prompt Injection Within Permitted Tier A Actions** | An agent processing untrusted `PUBLIC` or `INTERNAL` external content (such as an applicant's PDF or incoming email) can be steered by embedded instructions to produce a misleading or biased output within an explicitly permitted `TIER_A_AUTONOMOUS` action (such as `DRAFT_RESPONSE` or `DOC_SUMMARY`), without triggering secret-egress rules (`Gap P`), upstream metadata poisoning (`Gap Q`), TOCTOU mutation (`Gap R`), or authority escalation. | **Schema-Constrained Outputs, UI Provenance & Anti-Automation-Bias:** Enforce strict schema-constrained outputs for Tier A actions where feasible, surface explicit untrusted-source provenance badges in the operator UI alongside anti-automation-bias controls (`EU AI Act Art. 14(4)(b)`), and prohibit unverified Tier A drafts from serving as authoritative inputs into downstream high-risk or `GDPR Art. 22` decisions. | **Open — Structural Limit (mitigated by UI provenance & anti-automation-bias controls)** |
+
+**EU AI Act Article 27 FRIA Residual-Risk Bridge *(Draft-Stage Alignment Note)*:** For high-risk workflows within EU AI Act Art. 27 scope, `Gaps P–U` serve as direct technical input to the **post-mitigation residual-risk assessment** (Part 4 *Fundamental Rights Risks — Pre/Post Mitigation* and Part 7 *Overall Conclusion* of the European Commission / AI Office Draft FRIA Template; see `GDPR-EU-AI-Act-Alignment-v0.1` and `Assessment-Worksheet-v0.1`). A deployer adopting GFSA's 5 deterministic policy gates must explicitly assess and document how each applicable structural residual risk (`Gaps P–U`) is bounded outside the policy gate before production sign-off. *This mapping is preparatory alignment guidance only — not legal advice or compliance certification.*
 
 ---
 
@@ -119,12 +124,14 @@ A black-hat adversarial self-audit conducted against `v0.2.1` (`GFSA-REV-030`) p
 
 | Gap ID | Short Description | Status |
 |---|---|---|
+| Gap K | `CA-03` pipeline anomaly thresholds referenced in Operational Mandate rather than `Restricted` non-agent-readable config | Open — policy refinement pending (`Monitoring-And-Detection-Operations-v0.1`) |
 | Gap O | CA-06 empirical validation not performed; two structural detection boundary scenarios open | Partially remediated — open |
 | Gap P | Semantic / steganographic exfiltration through authorized egress (*Lethal Trifecta*) | Open — structural limit (mitigated by role isolation) |
 | Gap Q | Upstream ground-truth / asset-register / IdP poisoning | Open — requires live control-plane dual custody |
 | Gap R | TOCTOU & DNS-rebinding between gate check and execution | Open — requires execution-time pinning (Track B) |
 | Gap S | AitM session theft & collusion against two-person approval | Open — requires FIDO2 per-action step-up (Track B) |
 | Gap T | Below-the-gate host / OS / runtime side-channel escape | Open — requires microVM/container isolation (Track B) |
+| Gap U | Semantic steering / indirect prompt injection within permitted `TIER_A_AUTONOMOUS` actions | Open — structural limit (mitigated by UI provenance & anti-automation-bias controls) |
 
 ---
 
@@ -135,8 +142,12 @@ A black-hat adversarial self-audit conducted against `v0.2.1` (`GFSA-REV-030`) p
 - Machine-Time-Threat-Model-v0.1
 - Pre-Authorized-Circuit-Breaker-Policy-v0.1
 - Monitoring-And-Detection-Operations-v0.1
+- Agentic-Operational-Boundary-v0.1 (`Gap H`, `Gap L`, Point of No Return)
+- System-Prompt-Governance-Layer-v0.1 (`Gap A`, `Gap J`, Untrusted Zone)
 - Trust-Boundaries-v0.1 (Boundary 18)
-- Post-Review-Revision-Log-v0.1 (`GFSA-REV-009`, `GFSA-REV-030`)
+- GDPR-EU-AI-Act-Alignment-v0.1 (Art. 27 FRIA Evidence Mapping & Residual Risk)
+- Assessment-Worksheet-v0.1 (Pre-Deployment & Workshop Risk Assessment)
+- Post-Review-Revision-Log-v0.1 (`GFSA-REV-009`, `GFSA-REV-030`, `GFSA-REV-033`)
 - Threat-Model-v0.1
 
 ---

@@ -441,16 +441,16 @@ For workflows falling within EU AI Act Art. 27 scope (bodies governed by public 
   - *GFSA Technical Evidence:* Tenant/user identity partitioning and ground-truth data-classification tags (`Data-Classification-And-Handling-Policy-v0.1`).
   - *Organisational/Legal Input:* Fundamental-rights vulnerability assessment (e.g., children, older people, persons with disabilities, applicants, or economically vulnerable groups).
 - **Section 4 — Fundamental Rights Risks, Pre/Post Mitigation (Art. 27(1)(d)):**
-  - *GFSA Technical Evidence:* Pre-action Gate 1–5 enforcement, `STOP_DPIA_OR_FRIA_REQUIRED`, `STOP_PROHIBITED_AI_USE`, and Point-of-No-Return irreversibility checks (`Agentic-Operational-Boundary-v0.1` Sec. 4.1).
+  - *GFSA Technical Evidence:* Pre-action Gate 1–5 enforcement, `STOP_DPIA_OR_FRIA_REQUIRED`, `STOP_PROHIBITED_AI_USE`, Point-of-No-Return irreversibility checks (`Agentic-Operational-Boundary-v0.1` Sec. 4.1), and explicit structural residual-risk catalog (`Red-Team-Findings-v0.2` Gaps P–U, including `Gap U` semantic steering in permitted Tier A drafts).
   - *Organisational/Legal Input:* Inherent vs. residual risk scoring (`Low / Medium / High`) across data protection and Charter rights, cross-referencing an existing GDPR Art. 35 DPIA where applicable (`Art. 27(4)`).
 - **Section 5 — Human Oversight Implementation (Art. 27(1)(e)):**
-  - *GFSA Technical Evidence:* Gate 4 deterministic external policy gates, two-person / dual-custody override protection (`NEEDS_AUTHORITY`), anti-approval-fatigue throttling, and tamper-evident override logs.
-  - *Organisational/Legal Input:* Reviewer competence, Art. 4 AI literacy readiness, formal authority to disregard or reverse outputs, and documented rationale for any deviation from provider instructions.
+  - *GFSA Technical Evidence:* Gate 4 deterministic external policy gates, two-person / dual-custody override protection (`NEEDS_AUTHORITY`), anti-approval-fatigue throttling, untrusted-source UI provenance badges (`Gap U`), and tamper-evident override logs.
+  - *Organisational/Legal Input:* Reviewer competence, Art. 4 AI literacy readiness, Art. 14(4)(b) anti-automation-bias safeguards, formal authority to disregard or reverse outputs, and documented rationale for any deviation from provider instructions.
 - **Section 6 — Measures When Risks Materialise (Art. 27(1)(f)):**
   - *GFSA Technical Evidence:* Gate 5 fail-closed kill switch, pre-authorized circuit breakers (`Stop-State-Registry-v0.1`), verified de-isolation criteria, and `Capability-Change-Gate-v0.1` materiality triggers.
   - *Organisational/Legal Input:* Internal incident escalation SLA, external citizen complaint/redress channel, provider reporting, and national market surveillance authority notification (`Art. 27(3)`).
 - **Section 7 — Overall Conclusion (Art. 27(2)):**
-  - *GFSA Technical Evidence:* Immutable audit trail proving pre-deployment gate passage before production activation, paired with explicit disclosure of structural limitations that policy rules alone cannot eliminate (`Red-Team-Findings-v0.2` Gaps P–T).
+  - *GFSA Technical Evidence:* Immutable audit trail proving pre-deployment gate passage before production activation, paired with explicit disclosure of structural limitations that policy rules alone cannot eliminate (`Red-Team-Findings-v0.2` Gaps P–U).
   - *Organisational/Legal Input:* Formal accountable-owner sign-off and materiality trigger rules for Art. 27(2) FRIA re-assessment upon model, tool, or scope changes.
 - **Section 8 — Public EU Database Summary (Art. 49(3), Where Applicable):**
   - *GFSA Technical Evidence:* Tiered disclosure & reference-only artifact hygiene (`Data-Classification-And-Handling-Policy-v0.1` Sec. 6.1) separating public citizen-facing summaries from classified security/red-team working papers.

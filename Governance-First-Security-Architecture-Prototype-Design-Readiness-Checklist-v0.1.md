@@ -588,13 +588,13 @@ PDG-031: PASS
 PDG-032: PASS_WITH_CONDITION
 Overall decision: PASS_WITH_CONDITIONS
 Conditions:
-  - PDG-028: External review completed by Sami (2026-09-27). All four conditions resolved (GFSA-REV-012). Phase 1, Phase 2, and Phase 3 Track A (7-engine offline synthetic stateful simulator, OPA Rego reference, and tabletop CLI) executed and black-hat hardened (GFSA-REV-013, -014, -028, -029, -030; 100 PASS / 0 FAIL; structural limits documented in Gaps P–T). Phase 3 Track B (live/networked integrations) requires independent human capability-expansion review and MPL-2.0 activation.
+  - PDG-028: External review completed by Sami (2026-09-27). All four conditions resolved (GFSA-REV-012). Phase 1, Phase 2, and Phase 3 Track A (7-engine offline synthetic stateful simulator, OPA Rego reference, and tabletop CLI) executed and black-hat hardened (GFSA-REV-013, -014, -028, -029, -030, -032, -033; 100 PASS / 0 FAIL; structural limits documented in Gaps P–U). Phase 3 Track B (live/networked integrations) requires independent human capability-expansion review and MPL-2.0 activation.
   - PDG-032: Independent second reviewer required at v1.0 gate to confirm no hidden capability expansion. Non-waivable.
 Blocked items: Track B (live/networked implementation)
 Reviewer required: PDG-028 external review complete; Phase 3 Track B requires independent human Capability Expansion Review + MPL-2.0 decision
 Assessed by: Martin Dahl (Governance Authority)
 Assessment date: 2026-09-26
-Last updated: 2026-12-22 (Black-hat remediation & Gaps P–T documented under GFSA-REV-030)
+Last updated: 2026-12-23 (Black-hat remediation, regulatory/Rego parity & Gaps P–U documented through GFSA-REV-033)
 ```
 
 ## Current Readiness Assessment

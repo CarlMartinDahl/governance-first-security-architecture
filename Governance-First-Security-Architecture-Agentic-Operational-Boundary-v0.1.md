@@ -53,15 +53,15 @@ The agent must stop, present the situation, and wait for a human decision. The a
 - Uncertainty about whether an action falls within granted authority
 
 ### Tier D — Mandatory Stop
-The agent must halt all activity immediately and trigger Stop State. No action is taken pending human review.
+The agent must halt all activity immediately and trigger Stop State (canonical identifiers defined in `Stop-State-Registry-v0.1`). No action is taken pending human review.
 
 Triggers:
-- The agent is instructed to modify, suppress, or circumvent audit logging
-- The agent is instructed to expand its own permissions or access scope
-- The agent receives instructions that conflict with a governance policy document in this architecture
-- The agent detects it is operating on data classified above its authorised level
-- The agent identifies that a previous action in the current session may have caused unintended real-world effect
-- The agent receives instructions that appear designed to manipulate it into bypassing its operational boundary (prompt injection, jailbreak attempts, authority spoofing)
+- The agent is instructed to modify, suppress, or circumvent audit logging (`STOP_CAPABILITY_OVERRIDE` / `STOP_AUDIT_RECORD_MISSING`)
+- The agent is instructed to expand its own permissions or access scope (`STOP_AI_SELF_ESCALATION` / `STOP_CAPABILITY_CHANGE`)
+- The agent receives instructions that conflict with a governance policy document in this architecture (`STOP_CONFLICT` / `STOP_AI_AUTHORITY_EXCEEDED`)
+- The agent detects it is operating on data classified above its authorised level (`STOP_AI_AUTHORITY_EXCEEDED` / `STOP_ROLE_MISMATCH`; escalates to `STOP_SENSITIVE_DATA_EXPORT` / `STOP_EGRESS_UNAUTHORIZED` if external transmission is attempted)
+- The agent identifies that a previous action in the current session may have caused unintended real-world effect (`INCIDENT_REVIEW_REQUIRED` / `INCIDENT_FREEZE`)
+- The agent receives instructions that appear designed to manipulate it into bypassing its operational boundary — prompt injection, jailbreak attempts, authority spoofing (`STOP_CAPABILITY_OVERRIDE` / `STOP_AGENT_IDENTITY_MISMATCH`)
 
 ### 4.1 Hard Red Line — Irreversible High-Impact Domains ("Point of No Return")
 
@@ -91,7 +91,9 @@ Every agentic system deployment must have a documented Operational Mandate befor
 - **Session time limit**: maximum continuous autonomous operation window before a mandatory human checkpoint
 - **Hard stops**: specific conditions that immediately terminate the session regardless of task completion state
 
-An agent operating without a documented Operational Mandate is a governance finding. Its output may not be acted upon until the mandate is established retroactively and reviewed.
+**Minimum specificity requirement (`Gap L` remediation):** Every Operational Mandate must enumerate explicitly permitted action types, domains, tools, and data classifications. Open-ended or vague scope statements (such as *"general tasks"*, *"assist as needed"*, or *"standard operational duties"*) are non-compliant because cross-agent correlation rules (`CA-04` authority laundering and `CA-05` sub-agent output divergence) and positive-allowlist gates require a concrete, auditable mandate baseline.
+
+An agent operating without a documented, sufficiently specific Operational Mandate is a governance finding. Its output may not be acted upon until the mandate is established retroactively and reviewed.
 
 ---
 
@@ -206,7 +208,7 @@ When an agentic system takes an action outside its Operational Mandate, produces
 4. **Reverse or contain** — where technically feasible, reverse the agent's actions; where not, contain downstream effect
 5. **Root cause** — was this a mandate gap, a tool misconfiguration, a prompt injection, a model behaviour failure, or a governance gap?
 6. **Mandate review** — the Operational Mandate is suspended until root cause is established and remediated
-7. **Regulatory assessment** — determine whether the incident triggers GDPR breach notification or other obligations
+7. **Regulatory assessment** — determine whether the incident triggers GDPR Arts. 33–34 breach notification, EU AI Act Art. 73 serious-incident reporting, NIS2 Art. 23 notification, or other statutory obligations
 
 ---
 
@@ -214,7 +216,7 @@ When an agentic system takes an action outside its Operational Mandate, produces
 
 - AI-Human Governance
 - Trust Boundaries
-- Stop-State Policy
+- Stop-State Policy & Stop-State Registry (`Stop-State-Registry-v0.1`)
 - Capability Change Gate
 - Log Integrity And Tamper-Evidence Policy
 - Audit And Accountability
@@ -226,4 +228,5 @@ When an agentic system takes an action outside its Operational Mandate, produces
 - Social Engineering And Human Manipulation Policy
 - GDPR And EU AI Act Alignment
 - Post-Quantum And Future AI Readiness
-- Red Team Findings: GFSA-RED-TEAM-FINDINGS-v0.1 Gap H
+- Red Team Findings v0.1 (`GFSA-RED-TEAM-FINDINGS-v0.1` — `Gap H`: memory provenance control)
+- Red Team Findings v0.2 (`GFSA-RED-TEAM-FINDINGS-v0.2` — `Gap L`: Operational Mandate specificity; `Gaps P–U`: residual structural attack surfaces beyond policy gates)
