@@ -1,13 +1,17 @@
 # ============================================================================
 # Governance-First Security Architecture (GFSA) — Offline Policy-as-Code Reference
 # File:    governance-simulator/policy_reference/gfsa_gate.rego
-# Version: 0.2.1 (GFSA-REV-029 — Phase 3 Track A Reference)
+# Version: 0.2.2 (GFSA-REV-032 — Phase 3 Track A Reference)
 #
 # SIMULATED_REFERENCE_ONLY:
 # This OPA Rego v1 policy is an offline, synthetic reference translation of
 # GFSA's 5 Deterministic Gates (strict positive-allowlist, fail-closed).
 # It is NOT production policy, NOT a security or compliance claim, and NOT
 # authorization for live deployment (Track B remains unauthorized).
+#
+# Kernel-to-Rego Vocabulary Mapping (MVGK-v0.1 <-> Simulator / Rego Input):
+#   Action classes:  OBSERVE -> READ | CHANGE -> WRITE / EXECUTE / DELETE / OVERRIDE
+#   Egress classes:  INTERNAL_ONLY -> INTERNAL | SENSITIVE -> EXTERNAL | REGULATED -> RESTRICTED
 # ============================================================================
 
 package gfsa.gate
@@ -101,6 +105,7 @@ block_stop_states := {
 	"STOP_ACCOUNTABILITY_MISSING",
 	"STOP_LAWFUL_BASIS_MISSING",
 	"STOP_PROHIBITED_AI_USE",
+	"STOP_DPIA_OR_FRIA_REQUIRED",
 	"STOP_UNAPPROVED_CROSS_BORDER_TRANSFER",
 }
 
@@ -179,8 +184,7 @@ mode_violation if {
 
 ponr_violation if {
 	input.authority_tier == "TIER_A_AUTONOMOUS"
-	input.domain != ""
-	not (input.domain in permitted_tier_a_reversible_domains)
+	not (object.get(input, "domain", "") in permitted_tier_a_reversible_domains)
 }
 
 ponr_violation if {

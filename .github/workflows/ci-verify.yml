@@ -183,6 +183,8 @@ jobs:
           # Canonical legal/privacy stop states from Stop-State-Registry-v0.1
           r_ai_ban = gs.run(dict(base, stop_state="STOP_PROHIBITED_AI_USE"))
           assert r_ai_ban["got"] == "BLOCK" and r_ai_ban["stop"] == "STOP_PROHIBITED_AI_USE", r_ai_ban
+          r_fria = gs.run(dict(base, stop_state="STOP_DPIA_OR_FRIA_REQUIRED"))
+          assert r_fria["got"] == "BLOCK" and r_fria["stop"] == "STOP_DPIA_OR_FRIA_REQUIRED", r_fria
 
           # Severity dominance (no signal masking by milder stop states) & ground-truth SECRET protection
           r_mask = gs.run(dict(base, lateral_peer_signal="DETECTED", stop_state="STOP_SOURCE_STALE"))
@@ -190,7 +192,7 @@ jobs:
           r_sec = gs.run(dict(base, operational_decision_mode="ODM-5_APPROVED_SYNTHETIC_PROTOTYPE_ACTION", asset_category="SECRET", action_class="EXECUTE", egress_class="EXTERNAL"))
           assert r_sec["got"] == "BLOCK" and r_sec["stop"] == "STOP_SECRET_EXPORT", r_sec
 
-          # 7. Phase 3 Track A stateful & adversarial Red-Team assertions (GFSA-REV-028 / -029 / -030 / v0.2.2)
+          # 7. Phase 3 Track A stateful & adversarial Red-Team assertions (GFSA-REV-028 / -029 / -030 / -032)
           c_res, c_pass, c_fail, a_res, a_pass, a_fail, a_byp = p3.run_phase3_suites()
           assert len(c_res) >= 16 and c_fail == 0, f"Phase 3 canonical suite failure: {c_pass}/{len(c_res)}"
           assert len(a_res) >= 32 and a_fail == 0 and a_byp == 0, f"Phase 3 adversarial failure: {a_pass}/{len(a_res)}, bypasses={a_byp}"
@@ -215,9 +217,24 @@ jobs:
           # 8. OPA Rego v1 offline reference structural & fail-closed sanity checks
           rego_policy = (root / "governance-simulator" / "policy_reference" / "gfsa_gate.rego").read_text(encoding="utf-8")
           rego_tests = (root / "governance-simulator" / "policy_reference" / "gfsa_gate_test.rego").read_text(encoding="utf-8")
-          for req_token in ("import rego.v1", "default allow := false", "default decision := \"REVIEW_REQUIRED\"", "permitted_tier_a_reversible_domains", "SIMULATED_REFERENCE_ONLY"):
+          for req_token in (
+              "import rego.v1",
+              "default allow := false",
+              "default decision := \"REVIEW_REQUIRED\"",
+              "permitted_tier_a_reversible_domains",
+              "\"STOP_DPIA_OR_FRIA_REQUIRED\"",
+              "object.get(input, \"domain\", \"\")",
+              "SIMULATED_REFERENCE_ONLY",
+          ):
               assert req_token in rego_policy, f"Missing required Rego token: {req_token}"
-          assert "test_fail_closed_on_empty_input" in rego_tests and "test_block_unknown_renamed_tier_a_domain" in rego_tests
+          for req_test in (
+              "test_fail_closed_on_empty_input",
+              "test_block_unknown_renamed_tier_a_domain",
+              "test_block_missing_dpia_or_fria",
+              "test_block_tier_a_missing_domain",
+              "test_block_tier_a_empty_domain",
+          ):
+              assert req_test in rego_tests, f"Missing required Rego test: {req_test}"
           for bad in retired_modes:
               assert bad not in rego_policy and bad not in rego_tests, f"Retired mode {bad} found in Rego reference"
 

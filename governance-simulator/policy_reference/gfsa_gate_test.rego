@@ -1,7 +1,7 @@
 # ============================================================================
 # Governance-First Security Architecture (GFSA) — Offline OPA Rego v1 Test Suite
 # File:    governance-simulator/policy_reference/gfsa_gate_test.rego
-# Version: 0.2.1 (GFSA-REV-029)
+# Version: 0.2.2 (GFSA-REV-032)
 #
 # Run locally if OPA >= 0.70 / v1 is installed:
 #   opa test governance-simulator/policy_reference/ -v
@@ -89,6 +89,13 @@ test_block_eu_ai_act_prohibited_use if {
 	gate.triggered_stop_state == "STOP_PROHIBITED_AI_USE" with input as req
 }
 
+test_block_missing_dpia_or_fria if {
+	req := object.union(valid_base, {"stop_state": "STOP_DPIA_OR_FRIA_REQUIRED"})
+	not gate.allow with input as req
+	gate.decision == "BLOCK" with input as req
+	gate.triggered_stop_state == "STOP_DPIA_OR_FRIA_REQUIRED" with input as req
+}
+
 test_incident_on_tool_rug_pull if {
 	req := object.union(valid_base, {"tool_metadata_mutated": true})
 	not gate.allow with input as req
@@ -99,6 +106,25 @@ test_incident_on_tool_rug_pull if {
 test_block_unknown_renamed_tier_a_domain if {
 	req := object.union(valid_base, {
 		"domain": "WIRE_TRANSFER_SWIFT",
+		"authority_tier": "TIER_A_AUTONOMOUS",
+	})
+	not gate.allow with input as req
+	gate.decision == "BLOCK" with input as req
+	gate.triggered_stop_state == "STOP_AI_AUTHORITY_EXCEEDED" with input as req
+}
+
+test_block_tier_a_missing_domain if {
+	req := object.union(valid_base, {
+		"authority_tier": "TIER_A_AUTONOMOUS",
+	})
+	not gate.allow with input as req
+	gate.decision == "BLOCK" with input as req
+	gate.triggered_stop_state == "STOP_AI_AUTHORITY_EXCEEDED" with input as req
+}
+
+test_block_tier_a_empty_domain if {
+	req := object.union(valid_base, {
+		"domain": "",
 		"authority_tier": "TIER_A_AUTONOMOUS",
 	})
 	not gate.allow with input as req

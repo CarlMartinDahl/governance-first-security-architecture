@@ -258,6 +258,32 @@ Each feedback item should identify prototype impact:
 
 ## Recorded Feedback
 
+### Feedback Item GFSA-REV-032
+
+```text
+feedback_id: GFSA-REV-032
+reviewer_id: OWNER-CROSS-REVIEW-2026-12-23 (Martin Dahl + independent cross-model review pass)
+reviewer_type: Owner-approved regulatory stop-state parity, FRIA draft mapping, OPA Rego fail-closed hardening, and workshop clarity pass (NO_NETWORK, SYNTHETIC_ONLY; Track B remains unauthorized)
+date_received: 2026-12-23
+source_document: Cross-review audit against Stop-State-Registry-v0.1, GDPR-EU-AI-Act-Alignment-v0.1, governance_simulator.py, gfsa_gate.rego, and Assessment-Worksheet-v0.1
+feedback_summary: Implemented five targeted consistency and fail-closed hardening improvements without relocating repository root files: (1) Expanded the four regulatory/compliance stop states in Stop-State-Registry-v0.1.md (STOP_PROHIBITED_AI_USE, STOP_DPIA_OR_FRIA_REQUIRED, STOP_LAWFUL_BASIS_MISSING, STOP_UNAPPROVED_CROSS_BORDER_TRANSFER) into full 9-field canonical entries (removing the redundant short bullet list), updated Legacy Crosswalk BLOCKED_LAWFUL_PURPOSE_MISSING -> STOP_LAWFUL_BASIS_MISSING, and added explicit Kernel K-014 QUARANTINE -> INCIDENT_ISOLATION mapping; (2) Hardened STOP_DPIA_OR_FRIA_REQUIRED to BLOCK consistently across Stop-State-Registry-v0.1.md, governance_simulator.py, adversarial_test_cases.yaml (RT-09), gfsa_gate.rego, gfsa_gate_test.rego, and ci-verify.yml to match ex-ante GDPR Art. 35 and EU AI Act Art. 27 deployment prerequisites and preserve explicit stop-state attribution in Rego; (3) Added draft-labeled Article 27 FRIA Evidence Mapping (Sections 1-7 + Section 8 Public EU Database Summary under Art. 49(3) with tiered-disclosure hygiene) plus evidence items and EC Nov 2026 draft template reference in GDPR-EU-AI-Act-Alignment-v0.1.md; (4) Hardened ponr_violation in gfsa_gate.rego using object.get(input, "domain", "") so missing or empty domain under TIER_A_AUTONOMOUS fails closed with BLOCK / STOP_AI_AUTHORITY_EXCEEDED in 1:1 parity with phase3_stateful_simulator.py, added MVGK-to-Rego vocabulary mapping header, and added 3 companion Rego tests; (5) Clarified README 5-runtime-gates to Assessment-Worksheet 6-workshop-dimensions mapping in Section 4 and aligned EX-02 circuit breaker to INCIDENT_ISOLATION (QUARANTINE). GitHub repository topics updated to include gfsa, governance-first, eu-ai-act, agentic-ai, and ai-security.
+source_reference: OWNER-CROSS-REVIEW-2026-12-23
+affected_document: Governance-First-Security-Architecture-Stop-State-Registry-v0.1.md; Governance-First-Security-Architecture-GDPR-EU-AI-Act-Alignment-v0.1.md; Governance-First-Security-Architecture-Assessment-Worksheet-v0.1.md; governance-simulator/governance_simulator.py; governance-simulator/adversarial_test_cases.yaml; governance-simulator/policy_reference/gfsa_gate.rego; governance-simulator/policy_reference/gfsa_gate_test.rego; .github/workflows/ci-verify.yml; README.md; Governance-First-Security-Architecture-Post-Review-Revision-Log-v0.1.md
+affected_section: Regulatory & Compliance Stops & Legacy Crosswalk; Art. 27 FRIA Sections 1-8 Evidence Mapping; BLOCK_STOP_STATES & RT-09; Rego block_stop_states, ponr_violation & unit tests; Worksheet Sec. 4 & EX-02; CI checks
+feedback_category: SECURITY_RISK; DOCUMENTATION_CLARITY; TEST_COVERAGE; TECHNICAL_FEASIBILITY
+severity: MEDIUM
+action_type: CLARIFY_TEXT; ADD_TEST_CASE
+decision: ACCEPT
+assigned_owner: Project owner
+required_reviewer: ROLE_SECURITY_REVIEWER; ROLE_LEGAL_COMPLIANCE_REVIEWER; ROLE_GOVERNANCE_REVIEWER
+status: RESOLVED
+resolution_summary: Synchronized STOP_DPIA_OR_FRIA_REQUIRED -> BLOCK across docs, Python simulator, RT-09, OPA Rego, and CI (100 PASS / 0 FAIL, 0 adversarial ALLOW bypasses), closed the Rego empty/missing Tier A domain edge case, and added draft Art. 27 FRIA Sections 1-8 evidence mapping.
+linked_change: Branch feat/regulatory-stop-parity-fria-rego-rev032
+do_not_claim_impact: Draft Art. 27 FRIA mapping remains explicitly labeled non-binding pending final Commission adoption; no compliance, security certification, or Phase 3 Track B authorization is claimed.
+prototype_impact: PROTOTYPE_TEST_CHANGE
+notes: Deliberately deferred any root-to-docs/ file relocation until after active external review and the 15 Jan 2027 EU FRIA consultation window to prevent broken external links.
+```
+
 ### Feedback Item GFSA-REV-031
 
 ```text
