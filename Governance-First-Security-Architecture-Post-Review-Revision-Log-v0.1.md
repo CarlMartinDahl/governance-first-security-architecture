@@ -258,6 +258,32 @@ Each feedback item should identify prototype impact:
 
 ## Recorded Feedback
 
+### Feedback Item GFSA-REV-034
+
+```text
+feedback_id: GFSA-REV-034
+reviewer_id: OWNER-GAP-K-CLOSURE-2026-12-23 (Martin Dahl + cross-model confirmation)
+reviewer_type: Owner-approved policy remediation closing Gap K (CA-03 detection-threshold isolation) surfaced during GFSA-REV-033 lineage audit (documentation-only; zero change to simulator code or Track B lock)
+date_received: 2026-12-23
+source_document: Gap K open item surfaced during GFSA-REV-033 lineage verification against Monitoring-And-Detection-Operations-v0.1.md Sec. 5.4
+feedback_summary: Closed the sole remaining documentation-level gap among Gaps A-N (Gap K) by removing CA-03 pipeline anomaly alert thresholds and cross-agent correlation scoring parameters from agent-readable Operational Mandates in Monitoring-And-Detection-Operations-v0.1.md Sec. 5.4 and relocating them to Restricted detection-engine configuration governed under Tier 2 Privileged Access (Privileged-Access-Management-Policy-v0.1). Added explicit non-agent-readability constraints, alignment with GFSA's FRIA Section 8 tiered-disclosure rule (external summaries may confirm the control exists without disclosing exact tripwire thresholds), and an honest defense-in-depth caveat clarifying that threshold confidentiality complements — and never replaces — deterministic rolling ceilings (TR-09) and 24-hour swarm horizons. Updated Red-Team-Findings-v0.2.md so all 14 prior analytical gaps (Gaps A-N) are Remediated and Section 6 Open Gaps Summary contains exclusively the genuine empirical and structural limits (Gap O and Gaps P-U).
+source_reference: OWNER-GAP-K-CLOSURE-2026-12-23
+affected_document: Governance-First-Security-Architecture-Monitoring-And-Detection-Operations-v0.1.md; Governance-First-Security-Architecture-Red-Team-Findings-v0.2.md; README.md; Governance-First-Security-Architecture-Prototype-Design-Readiness-Checklist-v0.1.md; Governance-First-Security-Architecture-Post-Review-Revision-Log-v0.1.md
+affected_section: Monitoring-And-Detection-Operations-v0.1 Sec. 5.4 (CA-03 & Threshold Confidentiality) & Sec. 11; Red-Team-Findings-v0.2 Header/Sec. 2/Sec. 3/Sec. 6/Sec. 7; README Current Status; Readiness Checklist footer
+feedback_category: SECURITY_RISK; MISSING_CONTROL; DOCUMENTATION_CLARITY
+severity: MEDIUM
+action_type: CLARIFY_TEXT; ADD_WARNING
+decision: ACCEPT
+assigned_owner: Project owner
+required_reviewer: ROLE_SECURITY_REVIEWER; ROLE_GOVERNANCE_REVIEWER
+status: RESOLVED
+resolution_summary: Isolated CA-03 detection thresholds into Restricted Tier 2 non-agent-readable configuration with explicit defense-in-depth caveat, closing Gap K (14/14 of Gaps A-N now remediated; open register cleanly bounded to empirical Gap O and structural Gaps P-U).
+linked_change: Branch docs/close-gap-k-ca03-threshold-isolation-rev034
+do_not_claim_impact: Threshold confidentiality is explicitly bounded as defense-in-depth only (never a standalone primary control); Gap O empirical validation and Gaps P-U structural limits remain open and Phase 3 Track B remains unauthorized.
+prototype_impact: NO_PROTOTYPE_IMPACT
+notes: Aligns internal detection-configuration protection symmetrically with external tiered disclosure under EU AI Act Art. 27 / Art. 49(3) FRIA Section 8.
+```
+
 ### Feedback Item GFSA-REV-033
 
 ```text

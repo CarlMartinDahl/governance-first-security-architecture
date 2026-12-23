@@ -1,7 +1,7 @@
 # Governance-First Security Architecture
 ## Red Team Findings
 **Document ID:** GFSA-RED-TEAM-FINDINGS-v0.2
-**Version:** 0.2.2 (rev. GFSA-REV-033)
+**Version:** 0.2.2 (rev. GFSA-REV-034)
 **Status:** Draft
 **Date:** 2026-12-23
 **Classification:** Internal — Restricted
@@ -32,6 +32,7 @@ This document does not record findings that were immediately resolved before doc
 | v0.2 | 2026-09-26 | Round-2 analytical gaps (`Gaps J` through `N`) and `Gap O` (CA-06 empirical validation) added following `GFSA-REV-009` external review feedback |
 | v0.2.2 | 2026-12-22 | Black-hat adversarial stress test (`GFSA-REV-030`): 9 simulator bypasses closed (`100 PASS / 0 FAIL`) and 5 residual structural attack surfaces (`Gaps P` through `T`) documented |
 | v0.2.2 (rev. `GFSA-REV-033`) | 2026-12-23 | Restored exact `Gaps A–I` (`v0.1`) and `Gaps J–N` (`v0.2`) lineage in Section 3 (flagging `Gap K` as honestly open), added `Gap U` (semantic steering within permitted Tier A actions), and linked `Gaps P–U` to EU AI Act Art. 27 FRIA residual-risk analysis |
+| v0.2.2 (rev. `GFSA-REV-034`) | 2026-12-23 | Closed `Gap K` in `Monitoring-And-Detection-Operations-v0.1` Sec. 5.4 (`CA-03` thresholds isolated into `Restricted` Tier 2 non-agent-readable config); all 14 analytical gaps (`Gaps A–N`) now remediated, leaving only empirical/structural open limits (`Gap O` and `Gaps P–U`) |
 
 ---
 
@@ -51,12 +52,12 @@ Gaps A through I were identified in `GFSA-RED-TEAM-FINDINGS-v0.1` (paper-based S
 | Gap H | v0.1 | Persistent memory lacked source provenance stamping & low-authority write boundary | Remediated | `Agentic-Operational-Boundary-v0.1` (Sec. 8) |
 | Gap I | v0.1 | Point-in-time anomaly detection lacked longitudinal drift trend analysis | Remediated | `Agent-Baseline-Profile-v0.1` (Sec. 6, rolling 30-day window) |
 | Gap J | v0.2 | Implicit/contextual prompt injection without imperative phrasing lacked explicit control | Remediated | `System-Prompt-Governance-Layer-v0.1` (Sec. 6 & Sec. 10) |
-| Gap K | v0.2 | `CA-03` pipeline anomaly thresholds referenced in Operational Mandate rather than `Restricted` non-agent-readable config | **Open (policy refinement pending)** | `Monitoring-And-Detection-Operations-v0.1` (Sec. 5.4 — pending threshold-access separation) |
+| Gap K | v0.2 | `CA-03` pipeline anomaly thresholds referenced in Operational Mandate rather than `Restricted` non-agent-readable config | Remediated (`GFSA-REV-034`) | `Monitoring-And-Detection-Operations-v0.1` (Sec. 5.4 — `Restricted` Tier 2 config, non-agent-readable) |
 | Gap L | v0.2 | Operational Mandates lacked explicit minimum specificity requirement banning vague mandates ("general tasks") | Remediated (`GFSA-REV-033`) | `Agentic-Operational-Boundary-v0.1` (Sec. 5) |
 | Gap M | v0.2 | Passive observation could miss trigger-based dormant model behaviour | Remediated | `Agent-Baseline-Profile-v0.1` (Sec. 5, mandatory adversarial stimulation) |
 | Gap N | v0.2 | Rolling 30-day window lacked cumulative drift comparison against static approved baseline | Remediated | `Agent-Baseline-Profile-v0.1` (Sec. 6, cumulative drift metric) |
 
-All `v0.1` Gaps A through I, plus `v0.2` Gaps J, L, M, and N, are remediated in documentation; Gap K remains openly tracked for policy refinement in `Monitoring-And-Detection-Operations-v0.1`.
+All fourteen prior analytical gaps (`v0.1` Gaps A–I and `v0.2` Gaps J–N) are remediated in documentation; the only open entries in this register are the empirical and structural limits documented in `Gap O` and `Gaps P–U`.
 
 ---
 
@@ -124,7 +125,6 @@ A black-hat adversarial self-audit conducted against `v0.2.1` (`GFSA-REV-030`), 
 
 | Gap ID | Short Description | Status |
 |---|---|---|
-| Gap K | `CA-03` pipeline anomaly thresholds referenced in Operational Mandate rather than `Restricted` non-agent-readable config | Open — policy refinement pending (`Monitoring-And-Detection-Operations-v0.1`) |
 | Gap O | CA-06 empirical validation not performed; two structural detection boundary scenarios open | Partially remediated — open |
 | Gap P | Semantic / steganographic exfiltration through authorized egress (*Lethal Trifecta*) | Open — structural limit (mitigated by role isolation) |
 | Gap Q | Upstream ground-truth / asset-register / IdP poisoning | Open — requires live control-plane dual custody |
@@ -141,13 +141,13 @@ A black-hat adversarial self-audit conducted against `v0.2.1` (`GFSA-REV-030`), 
 - CA-06-Control-Test-v0.1
 - Machine-Time-Threat-Model-v0.1
 - Pre-Authorized-Circuit-Breaker-Policy-v0.1
-- Monitoring-And-Detection-Operations-v0.1
+- Monitoring-And-Detection-Operations-v0.1 (`Gap C`, `Gap K`)
 - Agentic-Operational-Boundary-v0.1 (`Gap H`, `Gap L`, Point of No Return)
 - System-Prompt-Governance-Layer-v0.1 (`Gap A`, `Gap J`, Untrusted Zone)
 - Trust-Boundaries-v0.1 (Boundary 18)
 - GDPR-EU-AI-Act-Alignment-v0.1 (Art. 27 FRIA Evidence Mapping & Residual Risk)
 - Assessment-Worksheet-v0.1 (Pre-Deployment & Workshop Risk Assessment)
-- Post-Review-Revision-Log-v0.1 (`GFSA-REV-009`, `GFSA-REV-030`, `GFSA-REV-033`)
+- Post-Review-Revision-Log-v0.1 (`GFSA-REV-009`, `GFSA-REV-030`, `GFSA-REV-033`, `GFSA-REV-034`)
 - Threat-Model-v0.1
 
 ---

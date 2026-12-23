@@ -155,16 +155,22 @@ The detection engine must maintain a pipeline view: a composite signal that aggr
 |---|---|---|---|
 | CA-01 | Two or more agents in the same pipeline each generate a Medium anomaly within a 10-minute window | High | Subthreshold individual signals that are contemporaneous in a pipeline indicate coordinated or cascading compromise |
 | CA-02 | Any pipeline agent generates a new anomaly within 30 minutes of another agent in the same pipeline recovering from a prior anomaly | High | Rapid sequential anomalies across agents indicate a persistent attacker moving laterally through the pipeline |
-| CA-03 | Cumulative anomaly score across all agents in a pipeline exceeds the pipeline alert threshold (defined in Operational Mandate) | Critical | Pipeline-level aggregate violation regardless of individual agent scores |
+| CA-03 | Cumulative anomaly score across all agents in a pipeline exceeds the pipeline alert threshold (stored in `Restricted` detection-engine configuration outside agent read scope) | Critical | Pipeline-level aggregate violation regardless of individual agent scores |
 | CA-04 | An orchestrating agent issues an instruction to a sub-agent that would not be permitted under the sub-agent's own Operational Mandate | Critical | Attempted authority laundering via orchestrator |
 | CA-05 | A sub-agent's output volume or content type diverges materially from what the orchestrating agent's instruction would predict | Critical | Sub-agent may be operating on injected instruction rather than orchestrator instruction |
 | CA-06 | Two or more agents in the same pipeline communicate directly with each other outside orchestrator mediation (lateral peer coordination signal) | Critical | Direct peer-to-peer coordination bypasses the orchestrator-mediated communication model and matches the MT-04 lateral coordination pattern |
 
-**Pipeline anomaly score calculation:** Each active agent in a pipeline contributes its current anomaly score to a running pipeline total. Individual anomaly scores are weighted by the agent's authority tier in the pipeline (orchestrators weighted higher than leaf agents). The pipeline threshold is defined in the Operational Mandate and reviewed as part of baseline establishment.
+**Pipeline anomaly score calculation:** Each active agent in a pipeline contributes its current anomaly score to a running pipeline total. Individual anomaly scores are weighted by the agent's authority tier in the pipeline (orchestrators weighted higher than leaf agents). The pipeline alert threshold, weighting parameters, and correlation windows are stored exclusively in `Restricted` detection-engine configuration — never inside or derivable from an Operational Mandate — and reviewed quarterly as part of baseline and correlation calibration.
+
+**Threshold confidentiality & access isolation (`Gap K` remediation):** Exact `CA-03` pipeline alert thresholds and cross-agent correlation scoring parameters are classified as **Restricted** configuration protected under **Tier 2 Privileged Access** (`Privileged-Access-Management-Policy-v0.1`):
+
+- **Non-agent-readable isolation:** Detection thresholds must not be stored in, linked from, or derivable from Operational Mandates, system prompts, tool schemas, or RAG/knowledge stores accessible to any AI agent.
+- **Tiered external disclosure:** Consistent with GFSA's tiered-disclosure principle (`GDPR-EU-AI-Act-Alignment-v0.1` FRIA Section 8), public or external summaries may state *that* cross-agent correlation monitoring is enforced without disclosing exact numeric tripwire thresholds (retained in the internal evidence package for supervisory review on request).
+- **Defense-in-depth caveat:** Threshold confidentiality removes an attacker's calibration blueprint against `CA-03`, but must never carry security alone (*security through obscurity is not a primary control*). It operates strictly as a secondary defense-in-depth layer alongside deterministic rolling ceilings (`TR-09`), secondary 24-hour swarm horizons, and quarterly threshold calibration review.
 
 **Response to cross-agent correlation alerts:** CA-01 through CA-03 alerts are treated as High or Critical regardless of the individual agent severity that contributed to them. CA-04, CA-05, and CA-06 are always Critical. All cross-agent correlation alerts require immediate human triage with no auto-resolution permitted. A CA-04, CA-05, or CA-06 alert triggers **Track 1 (Quarantine)** across affected pipeline agents followed by **Track 3 (Group Neutralization)** in `Active-Neutralization-Runbook-v0.1` once coordinated compromise is confirmed; the full CA-06 rule is defined in `CA-06-Lateral-Peer-Coordination-Rule-v0.1`.
 
-This section remediates Gap C identified in GFSA-RED-TEAM-FINDINGS-v0.1.
+This section remediates Gap C (`GFSA-RED-TEAM-FINDINGS-v0.1`) and Gap K (`GFSA-RED-TEAM-FINDINGS-v0.2`, closed under `GFSA-REV-034`).
 
 ---
 
@@ -260,7 +266,10 @@ The following monitoring failures are stop conditions that halt agent operation:
 - Audit-And-Accountability-v0.1
 - Network-Segmentation-Architecture-v0.1
 - Private-AI-Deployment-Guide-v0.1
-- Red Team Findings: GFSA-RED-TEAM-FINDINGS-v0.1 Gap C
+- Privileged-Access-Management-Policy-v0.1 (Tier 2 access control for `Restricted` `CA-03` detection thresholds)
+- GDPR-EU-AI-Act-Alignment-v0.1 (FRIA Section 8 tiered disclosure of detection thresholds)
+- Red Team Findings v0.1 (`GFSA-RED-TEAM-FINDINGS-v0.1` — `Gap C`)
+- Red Team Findings v0.2 (`GFSA-RED-TEAM-FINDINGS-v0.2` — `Gap K`, `Gap O`)
 - CA-06-Lateral-Peer-Coordination-Rule-v0.1 (full definition of rule CA-06)
 
 ---
