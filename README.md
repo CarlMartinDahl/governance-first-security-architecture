@@ -1,6 +1,6 @@
 # Governance-First Security Architecture Project
 
-The Governance-First Security Architecture Project is a documentation-only architecture project for controlling sensitive human- and AI-assisted decisions before technical capability is allowed to act.
+The Governance-First Security Architecture Project is a documentation-first architecture project (paired with a bounded offline synthetic simulator and OPA Rego reference) for controlling sensitive human- and AI-assisted decisions before technical capability is allowed to act.
 
 The project asks a different first question:
 
@@ -54,7 +54,7 @@ Most security and AI-governance documents fail the same test: they sound impress
 
 ## How It Works In Practice — The 5 Deterministic Gates
 
-You do not need to memorize ~95 reference documents to understand or use GFSA. In operational practice, the entire core model reduces to **one deterministic policy gate built in plain code *outside* the AI** (an AI Gateway / Policy Engine — never an LLM policing itself). Every agentic or AI-assisted action must pass **five millisecond checks before execution**:
+You do not need to memorize all 82 architecture documents to understand or use GFSA. In operational practice, the entire core model reduces to **one deterministic policy gate built in plain code *outside* the AI** (an AI Gateway / Policy Engine — never an LLM policing itself). Every agentic or AI-assisted action must pass **five deterministic millisecond policy checks before execution**:
 
 | Gate | Question Checked (Deterministically) | On Failure |
 |---|---|---|
@@ -64,13 +64,15 @@ You do not need to memorize ~95 reference documents to understand or use GFSA. I
 | **4. Risk, Rolling Budget & Two-Person Authority** | Is the action low-risk, reversible (Tier A), and within the agent's **rolling multi-session cumulative budget** (`TR-09`)? If it widens capability, opens egress, or carries high risk, has a *separate* named approver signed off (with anti-approval-fatigue throttling on `PR-03`)? | `NEEDS_AUTHORITY` / `NEEDS_CAPABILITY_REVIEW` |
 | **5. Fail-Closed Kill Switch, Anti-Pollution Audit & Verified De-Isolation** | Is the control plane healthy and attested (with an **out-of-band kill switch** and **M-of-N dual-custody Break-Glass**), are circuit breakers clear (requiring **dual verification + verified patch/reboot** before lifting Critical isolation), and is a rate-limited, privacy-minimised audit record written? | **Fail closed** (`BLOCK` / `LOCKDOWN` / `INCIDENT_RESPONSE`) |
 
+*Pre-Deployment Regulatory Gate 0:* Before any high-risk or personal-data workflow is even admitted to runtime Gates 1–5, GFSA also enforces four canonical `BLOCK` legal/privacy stop states in [Stop-State-Registry-v0.1.md](Governance-First-Security-Architecture-Stop-State-Registry-v0.1.md) and [GDPR-EU-AI-Act-Alignment-v0.1.md](Governance-First-Security-Architecture-GDPR-EU-AI-Act-Alignment-v0.1.md): `STOP_PROHIBITED_AI_USE` (EU AI Act Art. 5), `STOP_DPIA_OR_FRIA_REQUIRED` (GDPR Art. 35 / EU AI Act Art. 27), `STOP_LAWFUL_BASIS_MISSING` (GDPR Arts. 6/9), and `STOP_UNAPPROVED_CROSS_BORDER_TRANSFER` (GDPR Chapter V).
+
 Beyond the 5 per-action gates, GFSA defines **7 high-stakes architectural benchmarks** where real-world deployments typically fail: **Control Plane & Root-of-Trust integrity** (`Trust-Boundaries` Boundary 18), **M-of-N Break-Glass dual custody** (`Privileged-Access-Management` Sec. 9), **Multi-Tenant & RAG query-time ACL isolation** (`Data-Classification` Sec. 8.1), **Shadow AI discovery & egress controls** (`Data-Egress` Sec. 6.1), **≤ 60 s Token & Active-Session Revocation** (`Identity-And-Credential-Governance`), **Ground-Truth Classification outside the agent** (`Minimal-Viable-Governance-Kernel` K-003/K-006), and a **Hard Red Line for Irreversible Domains ("Point of No Return")** (`Agentic-Operational-Boundary` Sec. 4.1).
 
 You can run the deterministic, **positive-allowlist fail-closed** rules offline right now across **100 synthetic test cases & multi-step scenarios** — **18 canonical workflow cases (`STC-001`–`STC-018`)**, **34 stateless Red-Team regression cases (`RT-01`–`RT-34`)**, plus **Phase 3 Track A stateful multi-step simulation across 7 engines (`16` canonical `P3-01`–`P3-16` + `32` stateful Red-Team `P3-RT-01`–`P3-RT-32`, incl. black-hat Sybil rotation, Unicode homoglyph, CI/build-file hijack, low-and-slow swarm pacing, and positive-allowlist Point-of-No-Return hardening; `0` adversarial `ALLOW` bypasses)** — via `python3 governance-simulator/run_simulator.py` (Python 3.10+ stdlib only, zero network & DNS blocked in-process). For live CISO/review workshops, run `python3 governance-simulator/tabletop_walkthrough.py`; for cloud/gateway policy engineers, see [gfsa_gate.rego](governance-simulator/policy_reference/gfsa_gate.rego); and for honest documentation of the **6 structural attack surfaces that no policy gate alone can close** (`Gaps P–U`: steganography, poisoned Ground Truth, TOCTOU, AitM approval hijacking, host escape, and semantic steering within permitted Tier A actions), see [Red-Team-Findings-v0.2.md](Governance-First-Security-Architecture-Red-Team-Findings-v0.2.md).
 
 ## Start Small — 5 Questions You Can Ask Tomorrow Morning
 
-You do not need to deploy 82 documents to use GFSA today. Start with **one sensitive AI workflow**, a **2–3 hour run** of the [Assessment Worksheet](Governance-First-Security-Architecture-Assessment-Worksheet-v0.1.md) (including the 10-minute High-Stakes Red-Flag Check), and five plain diagnostic questions (detailed alongside plain answers to CISO, Legal/DPO, Engineer, and Executive objections in the [Workshop Offer](Governance-First-Security-Architecture-Governance-Decision-Assessment-Workshop-Offer-v0.1.md)):
+You do not need to deploy all 82 architecture documents to use GFSA today. Start with **one sensitive AI workflow**, a **2–3 hour run** of the [Assessment Worksheet](Governance-First-Security-Architecture-Assessment-Worksheet-v0.1.md) (including the 10-minute High-Stakes Red-Flag Check), and five plain diagnostic questions (detailed alongside plain answers to CISO, Legal/DPO, Engineer, and Executive objections in the [Workshop Offer](Governance-First-Security-Architecture-Governance-Decision-Assessment-Workshop-Offer-v0.1.md)):
 
 1. If an employee or agent credential is compromised at 12:00:00, are all tokens and open streams guaranteed dead by 12:01:00?
 2. Can our RAG search or shared cache technically leak Customer A's or HR's documents into another user's prompt?
@@ -84,7 +86,7 @@ You do not need to deploy 82 documents to use GFSA today. Start with **one sensi
 | --- | --- |
 | Repository | Documentation-first (with bounded Phase 1/2/3-Track-A offline synthetic simulator, OPA Rego reference, tabletop CLI & CI verification) |
 | Documentation package | Frozen for external review (`v0.2.2`) |
-| External feedback | Received and logged (`GFSA-REV-001`–`GFSA-REV-034`) |
+| External feedback | Received and logged (`GFSA-REV-001`–`GFSA-REV-035`) |
 | Targeted external review | PDG-028 boundary review completed (`GFSA-REV-012`); broader external review (legal/DPO, CISO) remains open |
 | Commercial validation | Workshop and assessment discovery only |
 | Prototype implementation | Phase 1, Phase 2 & Phase 3 Track A complete & black-hat hardened (7 offline stateful engines + OPA Rego reference + tabletop CLI, **`100/100 PASS`**: 18+34 stateless + 16+32 stateful, 0 bypasses; structural limits documented in `Gaps P–U`); **Phase 3 Track B (live/networked integrations) not authorized** |
@@ -138,7 +140,7 @@ This repository is review and thinking material, not deployable software.
 | Reuse concepts such as stop states, role boundaries, decision matrices, or egress classes | Permitted under CC BY-SA 4.0 with attribution and share-alike obligations where applicable |
 | Deploy the documentation as a live control plane | Not supported or authorized |
 | Claim security, GDPR compliance, EU AI Act compliance, certification, or production readiness | Prohibited by the project claim boundary |
-| Build a prototype or operational system from the package | Requires a new documented owner decision; Phase 1 and Phase 2 of the synthetic simulator are accepted, Phase 3 is not authorized |
+| Build a prototype or operational system from the package | Requires a new documented owner decision; Phase 1, Phase 2, and Phase 3 Track A (offline synthetic) are accepted, while Phase 3 Track B (live/networked integrations) is not authorized |
 
 The primary review audience includes CISOs, AI-governance leads, legal and risk functions, security reviewers, and enterprise architects who need to explain decision authority, required evidence, stop conditions, egress limits, and accountability.
 
@@ -232,7 +234,7 @@ Requested attribution: `Governance-First Security Architecture Project by Martin
 
 The complete standard legal code is in [LICENSE](LICENSE). Project attribution, scope notes, third-party exclusions, and claim boundaries are in [NOTICE.md](NOTICE.md) and [ATTRIBUTION.md](ATTRIBUTION.md).
 
-The repository includes the owner-approved, synthetic-only Governance Decision Simulator under [governance-simulator/](governance-simulator/), accepted through the PDG-028 and Phase 1/2 governance decisions. No further code is accepted without a new review-gate decision. If additional software is later authorized, original project code is intended to use [Mozilla Public License 2.0](https://www.mozilla.org/MPL/2.0/); that license is not active and does not authorize implementation now.
+The repository includes the owner-approved, synthetic-only Governance Decision Simulator under [governance-simulator/](governance-simulator/), accepted through the PDG-028, Phase 1/2, and Phase 3 Track A governance decisions (Phase 3 Track B live/networked integrations remain unauthorized). No further code is accepted without a new review-gate decision. If additional software is later authorized, original project code is intended to use [Mozilla Public License 2.0](https://www.mozilla.org/MPL/2.0/); that license is not active and does not authorize implementation now.
 
 ## Originator And Canonical Maintainer
 
