@@ -107,9 +107,10 @@ operational control classes across multi-step synthetic sequences:
 4. Full socket+DNS `NO_NETWORK GATE` passes across `run_simulator.py`,
    `governance_simulator.py`, `phase3_stateful_simulator.py`, and
    `tabletop_walkthrough.py` in CI.
-5. Revision Log entries `GFSA-REV-028`, `GFSA-REV-029`, and `GFSA-REV-030`
-   record acceptance results, black-hat remediation, and explicit structural
-   limits (`Gaps P–T`).
+5. Revision Log entries `GFSA-REV-028`, `GFSA-REV-029`, `GFSA-REV-030`,
+   `GFSA-REV-032`, and `GFSA-REV-033` record acceptance results, black-hat
+   remediation, regulatory/Rego parity, and explicit structural limits
+   (`Gaps P–U`).
 
 ## What Phase 3 — Track A Does Not Authorize (Track B Remains Blocked)
 

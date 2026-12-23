@@ -294,7 +294,7 @@ A gap register entry for a staffing or independence gap is not a finding that th
 | Document | Relationship |
 | --- | --- |
 | Role Registry v0.1 | This document extends the Role Registry with competence, staffing, and independence requirements. The Role Registry defines what roles may do. This document defines who may hold them. |
-| Red Team Findings v0.2 | Gap S (sign-off authority concentration) identified the absence of the independence requirements now defined in this document. |
+| Red Team Findings v0.2 | Early pre-consolidation sign-off authority concentration review finding motivated the role-independence requirements defined in this document (note: canonical `Gap S` in `Red-Team-Findings-v0.2` denotes AitM session hijacking & collusion against dual human approval, which these independence controls complement). |
 | Capability Change Gate v0.1 | High-risk capability changes require role assignments that satisfy the independence requirements in this document. |
 | Active Neutralization Runbook v0.1 | Incident Reviewer assignments must satisfy the staffing and independence requirements in this document. |
 | AI Model And Supply Chain Integrity v0.1 | Supply chain update approvals are high-risk decisions subject to governance chain independence requirements. |
