@@ -84,7 +84,7 @@ You do not need to deploy 82 documents to use GFSA today. Start with **one sensi
 | --- | --- |
 | Repository | Documentation-first (with bounded Phase 1/2/3-Track-A offline synthetic simulator, OPA Rego reference, tabletop CLI & CI verification) |
 | Documentation package | Frozen for external review (`v0.2.2`) |
-| External feedback | Received and logged (`GFSA-REV-001`–`GFSA-REV-033`) |
+| External feedback | Received and logged (`GFSA-REV-001`–`GFSA-REV-034`) |
 | Targeted external review | PDG-028 boundary review completed (`GFSA-REV-012`); broader external review (legal/DPO, CISO) remains open |
 | Commercial validation | Workshop and assessment discovery only |
 | Prototype implementation | Phase 1, Phase 2 & Phase 3 Track A complete & black-hat hardened (7 offline stateful engines + OPA Rego reference + tabletop CLI, **`100/100 PASS`**: 18+34 stateless + 16+32 stateful, 0 bypasses; structural limits documented in `Gaps P–U`); **Phase 3 Track B (live/networked integrations) not authorized** |
