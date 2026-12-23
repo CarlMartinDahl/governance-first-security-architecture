@@ -258,6 +258,32 @@ Each feedback item should identify prototype impact:
 
 ## Recorded Feedback
 
+### Feedback Item GFSA-REV-035
+
+```text
+feedback_id: GFSA-REV-035
+reviewer_id: OWNER-README-AUDIT-2026-12-23 (Martin Dahl)
+reviewer_type: Owner-initiated README.md currency & self-consistency pass (documentation-only; zero change to simulator code or Track B lock)
+date_received: 2026-12-23
+source_document: Full line-by-line review of README.md prompted by owner check on "How It Works In Practice — The 5 Deterministic Gates"
+feedback_summary: Resolved six currency and internal-consistency discrepancies in README.md: (1) Aligned opening sentence (line 3) from "documentation-only" to "documentation-first" (matching lines 42 and 85); (2) Harmonized document counts between line 57 (~95 reference documents) and line 73 (82 documents) to consistent "all 82 architecture documents", and refined "five millisecond checks" to "five deterministic millisecond policy checks" (reflecting that Gate 4 policy evaluation takes milliseconds even when human two-person approval is required); (3) Added a concise Pre-Deployment Regulatory Gate 0 note directly below the 5-Gate table surfacing the four canonical BLOCK regulatory stop states (STOP_PROHIBITED_AI_USE, STOP_DPIA_OR_FRIA_REQUIRED, STOP_LAWFUL_BASIS_MISSING, STOP_UNAPPROVED_CROSS_BORDER_TRANSFER); (4) Fixed stale Phase 3 wording in Practical Use Boundary (line 141) and License (line 235) so they accurately state Phase 1, Phase 2, and Phase 3 Track A (offline synthetic) are accepted while Phase 3 Track B (live/networked) remains unauthorized (matching Current Status line 90).
+source_reference: OWNER-README-AUDIT-2026-12-23
+affected_document: README.md; Governance-First-Security-Architecture-Post-Review-Revision-Log-v0.1.md
+affected_section: README.md opening sentence, How It Works In Practice (5 Gates + Gate 0 note), Start Small, Current Status, Practical Use Boundary, and License
+feedback_category: DOCUMENTATION_CLARITY; TERMINOLOGY; PROTOTYPE_BOUNDARY
+severity: LOW
+action_type: CLARIFY_TEXT
+decision: ACCEPT
+assigned_owner: Project owner
+required_reviewer: ROLE_GOVERNANCE_REVIEWER
+status: RESOLVED
+resolution_summary: Harmonized README.md internally across all sections, surfaced Regulatory Gate 0 stop states alongside the 5 runtime gates, and eliminated the stale Phase 3 boundary contradiction in Practical Use Boundary and License.
+linked_change: Branch docs/readme-consistency-sync-rev035
+do_not_claim_impact: No claim expansion; strengthens claim precision by clarifying that millisecond timing applies to deterministic policy evaluation and that Phase 3 Track B remains unauthorized everywhere in README.md.
+prototype_impact: NO_PROTOTYPE_IMPACT
+notes: Pure README.md internal-consistency pass with verified local link checks.
+```
+
 ### Feedback Item GFSA-REV-034
 
 ```text
